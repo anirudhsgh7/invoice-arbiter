@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 2 — database and domain model. The application shell and schema are ready; invoice intake, extraction, matching, and decisions are not connected yet.
+> **Status:** Phase 3 — sample invoice corpus and seeded demo data. The application shell, database schema, and demo fixtures are ready; invoice intake, extraction, matching, and decisions are not connected yet.
 
 ## What it is
 
@@ -24,6 +24,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Lucide icons
 - Recharts and Framer Motion (installed for upcoming phases)
 - Planned: Google Gemini via the Vercel AI SDK
+- Fixtures: `pdf-lib` + `sharp`; extraction verification: `unpdf`
 
 ## Getting started
 
@@ -38,6 +39,7 @@ npm install
 cp .env.example .env.local
 # Fill in the pooled and direct Neon connection strings
 npm run db:migrate
+npm run demo:reset
 npm run dev
 ```
 
@@ -51,7 +53,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `DATABASE_URL_UNPOOLED` | Direct Neon connection used by migrations, reset, and verification |
 | `DB_LOG_QUERIES` | Optional: set to `true` to log SQL in local development |
 
-Both database URLs must include `sslmode=require`. The pooled host contains `-pooler`; the direct host does not.
+Both database URLs must include `sslmode=require` (or a stricter mode). The pooled host contains `-pooler`; the direct host does not.
 
 ## Database
 
@@ -71,16 +73,19 @@ npm run db:generate   # generate SQL from schema changes
 # review the generated migration
 npm run db:migrate    # apply pending migrations
 npm run db:check      # confirm tables and enums exist
-npm run db:verify     # run transactional CRUD/constraint checks and roll back
+npm run db:verify     # transactional CRUD/constraint checks, always rolled back
 ```
 
 Do not use `drizzle-kit push` against a shared or production database. Never edit an applied migration; add a new one.
 
-### Reset
+### Reset and seed
 
 ```bash
 npm run db:reset            # interactive; type RESET to confirm
 npm run db:reset -- --force # non-interactive local reset
+npm run db:seed             # seed only an empty database
+npm run db:seed -- --force  # replace domain data
+npm run demo:reset          # full local reset + seed
 ```
 
 Reset drops the `public` and `drizzle` schemas, recreates them, and re-applies all migrations. It refuses to run in production unless `ALLOW_PROD_RESET=1` is set. **This deletes all data.**
@@ -103,6 +108,27 @@ Conventions:
 - The original PDF is stored as base64 text in Postgres for the demo (4 MB cap). This is a deliberate demo tradeoff, not a production file-storage recommendation.
 - Duplicate detection uses `file_hash` and `(vendor_id, normalized_invoice_number)`; duplicate submissions create a new run linked to the original.
 
+## Sample corpus
+
+Five committed PDFs live in `public/samples/`:
+
+| Sample | Scenario | Expected |
+| --- | --- | --- |
+| `01-northwind-clean.pdf` | Clean digital invoice, explicit PO | Auto-approved |
+| `02-helios-scan-missing-number.pdf` | Image-only scan, missing invoice number | Needs review |
+| `03-brightline-duplicate.pdf` | Duplicate of seeded `BL-8841` | Rejected |
+| `04-cascade-split-overrun.pdf` | Split invoice over PO remaining | Needs review |
+| `05-meridian-ambiguous-po.pdf` | Implied PO with near-tied candidates | Needs review |
+
+```bash
+npm run samples:generate   # regenerate committed PDFs
+npm run samples:verify     # validate size, text layer, hashes, and catalog
+```
+
+The seeded dataset contains 10 vendors, 11 purchase orders, 12 historical runs, and 108 run events. The duplicate original and split-invoice prior are seeded deliberately so the demo scenarios work without running earlier invoices live.
+
+Sample metadata and expected outcomes live in `lib/samples/`. The catalog is shared by future UI and tests and does not import server-only code.
+
 ## Scripts
 
 | Command | Purpose |
@@ -116,8 +142,12 @@ Conventions:
 | `npm run db:migrate` | Apply pending migrations |
 | `npm run db:check` | Verify required tables and enums |
 | `npm run db:verify` | Verify CRUD, indexes, and foreign keys in a rolled-back transaction |
+| `npm run db:seed` | Seed or replace demo domain data |
 | `npm run db:reset` | Drop, recreate, and migrate the database |
 | `npm run db:studio` | Open Drizzle Studio |
+| `npm run samples:generate` | Regenerate the committed sample PDFs |
+| `npm run samples:verify` | Verify the sample corpus and catalog |
+| `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
 
@@ -149,13 +179,19 @@ lib/
     client.ts          Server-only pooled DB client
     index.ts           Server-side DB exports
     json.ts            JSON value types
+  samples/             Sample catalog, fixtures, and expected outcomes
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
 drizzle/               Generated migrations and metadata
+public/samples/        Five committed invoice PDFs
 scripts/
+  generate-samples.ts  PDF generation
+  verify-samples.ts    Corpus verification
+  db-seed.ts           Demo data seeding
   db-check.ts          Schema presence check
   db-verify.ts         Transactional verification
   db-reset.ts          Guarded destructive reset
+  lib/                 PDF and seed-data helpers
 ```
 
 ## Design system
@@ -168,7 +204,7 @@ scripts/
 ## Roadmap
 
 1. ~~Database and domain model~~ (Phase 2)
-2. Sample invoice corpus and reference PO data
+2. ~~Sample invoice corpus and reference dataset~~ (Phase 3)
 3. PDF intake and Gemini extraction
 4. Validation, vendor/PO matching, and decision engine
 5. Live run view, run report, and dashboard
