@@ -16,6 +16,8 @@ import {
   type ExtractionOutcome,
   type IntakeResult,
 } from "@/lib/pipeline/types";
+import { validateExtraction } from "@/lib/validation/validate";
+import type { ValidationResult } from "@/lib/validation/types";
 
 export const maxDuration = 120;
 
@@ -24,6 +26,7 @@ const MAX_MULTIPART_BYTES = 4_500_000;
 function successResponse(
   runId: string,
   outcome: ExtractionOutcome,
+  validation: ValidationResult,
 ): Response {
   return Response.json(
     {
@@ -63,6 +66,7 @@ function successResponse(
         totalCents: outcome.extraction.totalCents,
         confidence: outcome.extraction.confidence,
       },
+      validation,
       provider: {
         model: outcome.model,
         promptVersion: outcome.promptVersion,
@@ -128,15 +132,14 @@ export async function POST(request: Request): Promise<Response> {
       return errorResponse(result.failure.error, runId);
     }
 
-    let runId: string;
+    const validation = validateExtraction({
+      raw: result.outcome.raw,
+      extraction: result.outcome.extraction,
+    });
 
-    try {
-      runId = await persistSuccessfulRun(result.outcome);
-    } catch (error) {
-      return errorResponse(PipelineError.from(error), null);
-    }
+    const runId = await persistSuccessfulRun(result.outcome, validation);
 
-    return successResponse(runId, result.outcome);
+    return successResponse(runId, result.outcome, validation);
   } catch (error) {
     const pipelineError = PipelineError.from(error);
 

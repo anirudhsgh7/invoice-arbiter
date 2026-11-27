@@ -9,6 +9,13 @@ import type {
   ExtractionOutcome,
   TaxMode,
 } from "../lib/pipeline/types";
+import {
+  normalizeInvoiceNumber,
+  normalizePoNumber,
+  normalizeVendorName,
+} from "../lib/validation/normalize";
+import type { ValidationResult } from "../lib/validation/types";
+import { validateExtraction } from "../lib/validation/validate";
 
 type CliOptions = {
   sampleId: SampleId | null;
@@ -64,14 +71,6 @@ function normalizeName(value: string | null): string | null {
     .trim();
 }
 
-function normalizeInvoiceNumber(value: string | null): string | null {
-  return value === null ? null : value.toUpperCase().replace(/\s+/g, "");
-}
-
-function normalizePoNumber(value: string | null): string | null {
-  return value === null ? null : value.toUpperCase().replace(/[\s-]+/g, "");
-}
-
 function quantityNumber(value: string | null): number | null {
   if (value === null) {
     return null;
@@ -106,7 +105,7 @@ function assertConfidence(value: number, label: string): void {
   );
 }
 
-function validateOutcome(
+function assertExtractionOutcome(
   sample: SampleDefinition,
   outcome: ExtractionOutcome,
 ): void {
@@ -115,8 +114,8 @@ function validateOutcome(
   assertEqual(outcome.read.method, sample.expected.extractionMethod, "method");
   assertEqual(extraction.documentType, "invoice", "document type");
   assertEqual(
-    normalizeName(extraction.vendorName),
-    normalizeName(sample.expected.vendorName),
+    normalizeVendorName(extraction.vendorName),
+    normalizeVendorName(sample.expected.vendorName),
     "vendor",
   );
   assertEqual(
@@ -223,6 +222,97 @@ function validateOutcome(
   }
 }
 
+function assertValidation(
+  sample: SampleDefinition,
+  validation: ValidationResult,
+): void {
+  assertEqual(
+    validation.normalized.normalizedInvoiceNumber,
+    normalizeInvoiceNumber(sample.expected.invoiceNumber),
+    "normalized invoice number",
+  );
+  assertEqual(
+    validation.normalized.normalizedPoNumber,
+    normalizePoNumber(sample.expected.poNumber),
+    "normalized PO number",
+  );
+  assertEqual(
+    normalizeVendorName(validation.normalized.vendorName),
+    normalizeVendorName(sample.expected.vendorName),
+    "normalized vendor",
+  );
+  assertEqual(
+    validation.normalized.currency,
+    sample.invoice.currency,
+    "normalized currency",
+  );
+  assertEqual(
+    validation.normalized.taxMode,
+    expectedTaxMode(sample),
+    "normalized tax mode",
+  );
+  assertEqual(
+    validation.normalized.invoiceDate,
+    sample.invoice.invoiceDate,
+    "normalized invoice date",
+  );
+  assertEqual(
+    validation.normalized.dueDate,
+    sample.invoice.dueDate,
+    "normalized due date",
+  );
+  assertEqual(
+    validation.normalized.subtotalCents,
+    sample.invoice.subtotalCents,
+    "normalized subtotal",
+  );
+  assertEqual(
+    validation.normalized.taxCents,
+    sample.invoice.taxCents,
+    "normalized tax",
+  );
+  assertEqual(
+    validation.normalized.shippingCents,
+    sample.invoice.shippingCents,
+    "normalized shipping",
+  );
+  assertEqual(
+    validation.normalized.totalCents,
+    sample.expected.totalCents,
+    "normalized total",
+  );
+  assertEqual(
+    validation.normalized.lineItems.length,
+    sample.invoice.lineItems.length,
+    "normalized line item count",
+  );
+
+  assert(
+    validation.extractionQuality >= 0.8,
+    `validation quality: expected at least 0.8, got ${validation.extractionQuality}`,
+  );
+  assertEqual(
+    validation.rejectRecommended,
+    false,
+    "reject recommended",
+  );
+
+  if (sample.id === "missing-number-scan") {
+    assertEqual(validation.reviewRequired, true, "review required");
+    assertEqual(validation.issues.length, 1, "validation issue count");
+    assertEqual(
+      validation.issues[0]?.code,
+      "MISSING_INVOICE_NUMBER",
+      "validation issue",
+    );
+    assertEqual(validation.coverage, 0.857, "coverage");
+  } else {
+    assertEqual(validation.reviewRequired, false, "review required");
+    assertEqual(validation.issues.length, 0, "validation issue count");
+    assertEqual(validation.coverage, 1, "coverage");
+  }
+}
+
 function formatMoney(cents: number | null): string {
   if (cents === null) {
     return "n/a";
@@ -238,7 +328,10 @@ function formatTokens(tokens: number | null): string {
   return tokens === null ? "n/a" : tokens.toLocaleString("en-US");
 }
 
-function sanitizedOutcome(outcome: ExtractionOutcome) {
+function sanitizedOutcome(
+  outcome: ExtractionOutcome,
+  validation: ValidationResult,
+) {
   return {
     read: {
       method: outcome.read.method,
@@ -247,6 +340,7 @@ function sanitizedOutcome(outcome: ExtractionOutcome) {
       imageCoverage: outcome.read.imageCoverage,
     },
     extraction: outcome.extraction,
+    validation,
     provider: {
       model: outcome.model,
       promptVersion: outcome.promptVersion,
@@ -305,12 +399,19 @@ async function main(): Promise<void> {
         continue;
       }
 
-      validateOutcome(sample, result.outcome);
+      assertExtractionOutcome(sample, result.outcome);
+
+      const validation = validateExtraction({
+        raw: result.outcome.raw,
+        extraction: result.outcome.extraction,
+      });
+
+      assertValidation(sample, validation);
 
       results.push({
         sampleId: sample.id,
         ok: true,
-        ...sanitizedOutcome(result.outcome),
+        ...sanitizedOutcome(result.outcome, validation),
       });
 
       passed += 1;
@@ -325,6 +426,8 @@ async function main(): Promise<void> {
             `${(outcome.durationMs / 1000).toFixed(1)}s`,
             `${formatTokens(outcome.usage.totalTokens)} tok`,
             formatMoney(outcome.extraction.totalCents),
+            `q=${validation.extractionQuality.toFixed(3)}`,
+            validation.reviewRequired ? "REVIEW" : "OK",
             "PASS",
           ].join("  "),
         );

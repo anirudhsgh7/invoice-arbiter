@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 4 — invoice intake and AI extraction are implemented and verified. PDFs are validated, classified, and extracted through Gemini; validation, matching, and decisions are next.
+> **Status:** Phase 5 — invoice normalization and deterministic validation are implemented and verified. Extraction now produces canonical fields, a check ledger, and extraction-quality scores; vendor/PO matching and decisions are next.
 
 ## What it is
 
@@ -25,6 +25,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Recharts and Framer Motion (installed for upcoming phases)
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
+- Tests: Vitest for deterministic validation units; scenario tests arrive in Phase 7
 
 ## Getting started
 
@@ -142,15 +143,35 @@ curl -X POST http://localhost:3000/api/runs -F "sampleId=happy"
 curl -X POST http://localhost:3000/api/runs -F "file=@invoice.pdf;type=application/pdf"
 ```
 
-Intake validates the PDF, computes its SHA-256, and stores the original bytes. `unpdf` reads the text layer; digital invoices use the Gemini text path, while image-only scans send the PDF to Gemini's vision path. The model returns a schema-constrained extraction with per-field confidence and evidence. Successful Phase 4 runs are persisted as `processing` until the validation, matching, and decision phases complete the lifecycle.
+Intake validates the PDF, computes its SHA-256, and stores the original bytes. `unpdf` reads the text layer; digital invoices use the Gemini text path, while image-only scans send the PDF to Gemini's vision path. The model returns a schema-constrained extraction with per-field confidence and evidence. Successful runs are persisted as `processing` until matching and decision phases complete the lifecycle.
 
 ```bash
-npm run extract:samples              # extract all five samples against the real model
+npm run extract:samples              # extract and validate all five samples against the real model
 npm run extract:samples -- --sample missing-number-scan
-npm run extract:samples -- --json    # print sanitized extraction JSON
+npm run extract:samples -- --json    # print sanitized extraction and validation JSON
 ```
 
 The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference.
+
+## Validation
+
+Phase 5 normalizes the extraction and checks it before matching:
+
+- Vendor names, invoice numbers, PO references, currencies, quantities, and dates are canonicalized.
+- Required fields and the document type are checked.
+- Line, subtotal, and invoice-total arithmetic are checked in integer cents with a 5-cent tolerance.
+- Tax modes (`separated`, `included`, `exempt`, `unknown`) and date sanity are checked.
+- Coverage, evidence, model confidence, and extraction quality are scored.
+- The result is persisted in `runs.validation_json` with a check ledger and issue list.
+- `runs.normalized_invoice_number` is populated for duplicate detection; no decision is made in Phase 5.
+
+Validation is deterministic and never calls an LLM. Unit tests:
+
+```bash
+npm run test:validation
+```
+
+The Helios scan validates as `MISSING_INVOICE_NUMBER` and requires review; the clean, duplicate, split, and ambiguous samples validate without unrelated issues.
 
 ## Scripts
 
@@ -170,7 +191,8 @@ The extraction CLI never writes to the database. It asserts the catalog's exact 
 | `npm run db:studio` | Open Drizzle Studio |
 | `npm run samples:generate` | Regenerate the committed sample PDFs |
 | `npm run samples:verify` | Verify the sample corpus and catalog |
-| `npm run extract:samples` | Extract all five samples and verify the catalog expectations |
+| `npm run extract:samples` | Extract all five samples and verify extraction + validation expectations |
+| `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -190,7 +212,7 @@ The extraction CLI never writes to the database. It asserts the catalog's exact 
 ```text
 app/
   (app)/              Application shell, pages, and routes
-  api/runs/route.ts   Multipart intake and extraction endpoint
+  api/runs/route.ts   Multipart intake, extraction, and validation endpoint
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
@@ -214,9 +236,16 @@ lib/
     read.ts            unpdf text extraction and classification
     extract.ts         Extraction orchestration
     parse.ts           Deterministic money/date/currency parsing
-    run-store.ts       Run persistence
+    run-store.ts       Run and validation persistence
     errors.ts          Structured pipeline errors
     types.ts           Shared pipeline types
+  validation/
+    normalize.ts       Vendor/reference/currency/quantity normalization
+    dates.ts           Date parsing and sanity checks
+    arithmetic.ts      Cent-based arithmetic checks
+    validate.ts        Check ledger, issues, coverage, quality
+    codes.ts           Issue and check definitions
+    types.ts           Validation result types
   samples/             Sample catalog, fixtures, and expected outcomes
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
@@ -225,12 +254,15 @@ public/samples/        Five committed invoice PDFs
 scripts/
   generate-samples.ts  PDF generation
   verify-samples.ts    Corpus verification
-  extract-samples.ts   Real-model extraction verification
+  extract-samples.ts   Real-model extraction + validation verification
   db-seed.ts           Demo data seeding
   db-check.ts          Schema presence check
   db-verify.ts         Transactional verification
   db-reset.ts          Guarded destructive reset
   lib/                 PDF and seed-data helpers
+tests/
+  fixtures/            Catalog-derived extraction fixtures
+  validation/          Deterministic validation unit tests
 ```
 
 ## Design system
@@ -245,9 +277,10 @@ scripts/
 1. ~~Database and domain model~~ (Phase 2)
 2. ~~Sample invoice corpus and reference dataset~~ (Phase 3)
 3. ~~PDF intake and Gemini extraction~~ (Phase 4)
-4. Validation, vendor/PO matching, and decision engine
-5. Live run view, run report, and dashboard
-6. Rules, deployment, and demo
+4. ~~Normalization and deterministic validation~~ (Phase 5)
+5. Vendor/PO matching and decision engine
+6. Live run view, run report, and dashboard
+7. Rules, deployment, and demo
 
 ## License
 

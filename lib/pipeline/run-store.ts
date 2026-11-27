@@ -16,6 +16,7 @@ import type {
   ExtractionOutcome,
   ProviderUsage,
 } from "./types";
+import type { ValidationResult } from "../validation/types";
 
 function jsonUsage(usage: ProviderUsage): JsonObject {
   return {
@@ -148,6 +149,7 @@ function failureExtractionJson(failure: ExtractionFailure): JsonObject {
 
 export async function persistSuccessfulRun(
   outcome: ExtractionOutcome,
+  validation: ValidationResult,
 ): Promise<string> {
   try {
     const db = getDb();
@@ -161,20 +163,21 @@ export async function persistSuccessfulRun(
         source: outcome.intake.source,
         rawText: outcome.read.method === "text" ? outcome.read.text : null,
         extractionMethod: outcome.read.method,
-        documentType: outcome.extraction.documentType,
+        documentType: validation.normalized.documentType,
         invoiceNumber: outcome.extraction.invoiceNumber,
-        normalizedInvoiceNumber: null,
-        invoiceDate: outcome.extraction.invoiceDate,
-        dueDate: outcome.extraction.dueDate,
+        normalizedInvoiceNumber:
+          validation.normalized.normalizedInvoiceNumber,
+        invoiceDate: validation.normalized.invoiceDate,
+        dueDate: validation.normalized.dueDate,
         vendorNameRaw: outcome.extraction.vendorName,
         poNumberRaw: outcome.extraction.poNumber,
-        currency: outcome.extraction.currency,
-        subtotalCents: outcome.extraction.subtotalCents,
-        taxCents: outcome.extraction.taxCents,
-        shippingCents: outcome.extraction.shippingCents,
-        totalCents: outcome.extraction.totalCents,
+        currency: validation.normalized.currency,
+        subtotalCents: validation.normalized.subtotalCents,
+        taxCents: validation.normalized.taxCents,
+        shippingCents: validation.normalized.shippingCents,
+        totalCents: validation.normalized.totalCents,
         extractionJson: successExtractionJson(outcome),
-        validationJson: null,
+        validationJson: validation as unknown as JsonObject,
         matchJson: null,
         reasonsJson: null,
         nextAction: null,
