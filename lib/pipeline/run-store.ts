@@ -1,24 +1,33 @@
 import "server-only";
 
+import { and, eq } from "drizzle-orm";
+
 import { getDb } from "@/lib/db";
-import { runs } from "@/lib/db/schema";
+import { runEvents, runs } from "@/lib/db/schema";
 import type { JsonObject, JsonValue } from "@/lib/db/json";
 
 import { PROMPT_VERSION } from "../ai/prompt";
+import { DECISION_RULES_VERSION } from "../decision/codes";
 import type { DecisionResult } from "../decision/types";
+import type { MatchingResult } from "../matching/types";
+import type { ValidationResult } from "../validation/types";
 import {
   PipelineError,
   databaseError,
   toFailureReason,
 } from "./errors";
+import {
+  toRunEventRow,
+  type RunEventEnvelope,
+} from "./events";
 import type {
   AttemptAudit,
   ExtractionFailure,
   ExtractionOutcome,
+  IntakeResult,
   ProviderUsage,
+  ReadResult,
 } from "./types";
-import type { ValidationResult } from "../validation/types";
-import type { MatchingResult } from "../matching/types";
 
 function jsonUsage(usage: ProviderUsage): JsonObject {
   return {
@@ -44,9 +53,7 @@ function jsonAttempts(attempts: AttemptAudit[]): JsonObject[] {
   }));
 }
 
-function baseFileFields(
-  intake: ExtractionOutcome["intake"] | ExtractionFailure["intake"],
-) {
+function baseFileFields(intake: IntakeResult) {
   return {
     source: intake.source,
     fileName: intake.fileName,
@@ -149,52 +156,64 @@ function failureExtractionJson(failure: ExtractionFailure): JsonObject {
   };
 }
 
-export async function persistSuccessfulRun(
-  outcome: ExtractionOutcome,
-  validation: ValidationResult,
-  matching: MatchingResult,
-  decision: DecisionResult,
+function selectedRead(input: {
+  outcome: ExtractionOutcome | null;
+  extractionFailure: ExtractionFailure | null;
+}): ReadResult | null {
+  return input.outcome?.read ?? input.extractionFailure?.read ?? null;
+}
+
+function extractionJson(input: {
+  outcome: ExtractionOutcome | null;
+  extractionFailure: ExtractionFailure | null;
+}): JsonObject | null {
+  if (input.outcome) {
+    return successExtractionJson(input.outcome);
+  }
+
+  if (input.extractionFailure) {
+    return failureExtractionJson(input.extractionFailure);
+  }
+
+  return null;
+}
+
+function modelId(input: {
+  outcome: ExtractionOutcome | null;
+  extractionFailure: ExtractionFailure | null;
+}): string | null {
+  return input.outcome?.model ?? input.extractionFailure?.model ?? null;
+}
+
+function promptVersion(input: {
+  outcome: ExtractionOutcome | null;
+  extractionFailure: ExtractionFailure | null;
+}): string | null {
+  if (input.outcome) {
+    return input.outcome.promptVersion;
+  }
+
+  return input.extractionFailure &&
+    input.extractionFailure.attempts.length > 0
+    ? PROMPT_VERSION
+    : null;
+}
+
+function elapsedMs(startedAt: number, completedAt: Date): number {
+  return Math.max(0, completedAt.getTime() - startedAt);
+}
+
+export async function createRun(
+  intake: IntakeResult,
+  startedAt: number,
 ): Promise<string> {
   try {
-    const db = getDb();
-    const [row] = await db
+    const [row] = await getDb()
       .insert(runs)
       .values({
-        ...baseFileFields(outcome.intake),
-        status: "completed",
-        decision: decision.status,
-        confidence: decision.confidence.toFixed(3),
-        duplicateOfRunId: decision.duplicate.originalRunId,
-        source: outcome.intake.source,
-        rawText: outcome.read.method === "text" ? outcome.read.text : null,
-        extractionMethod: outcome.read.method,
-        documentType: validation.normalized.documentType,
-        invoiceNumber: outcome.extraction.invoiceNumber,
-        normalizedInvoiceNumber:
-          validation.normalized.normalizedInvoiceNumber,
-        invoiceDate: validation.normalized.invoiceDate,
-        dueDate: validation.normalized.dueDate,
-        vendorId: matching.vendor.vendorId,
-        poId: matching.purchaseOrder.poId,
-        vendorNameRaw: outcome.extraction.vendorName,
-        poNumberRaw: outcome.extraction.poNumber,
-        currency: validation.normalized.currency,
-        subtotalCents: validation.normalized.subtotalCents,
-        taxCents: validation.normalized.taxCents,
-        shippingCents: validation.normalized.shippingCents,
-        totalCents: validation.normalized.totalCents,
-        extractionJson: successExtractionJson(outcome),
-        validationJson: validation as unknown as JsonObject,
-        matchJson: matching as unknown as JsonObject,
-        reasonsJson: decision.reasons as unknown as JsonValue,
-        nextAction: decision.nextAction,
-        model: outcome.model,
-        promptVersion: outcome.promptVersion,
-        rulesVersion: null,
-        durationMs: outcome.durationMs,
-        failureReason: null,
-        createdAt: new Date(outcome.startedAt),
-        completedAt: new Date(),
+        ...baseFileFields(intake),
+        status: "processing",
+        createdAt: new Date(startedAt),
       })
       .returning({ id: runs.id });
 
@@ -208,55 +227,140 @@ export async function persistSuccessfulRun(
   }
 }
 
-export async function persistFailedRun(
-  failure: ExtractionFailure,
-): Promise<string> {
+export type CompleteRunInput = {
+  runId: string;
+  decision: DecisionResult;
+  outcome: ExtractionOutcome | null;
+  extractionFailure: ExtractionFailure | null;
+  validation: ValidationResult | null;
+  matching: MatchingResult | null;
+  failureReason: string | null;
+  startedAt: number;
+  completedAt: Date;
+  events: RunEventEnvelope[];
+};
+
+export async function completeRun(input: CompleteRunInput): Promise<void> {
+  const read = selectedRead(input);
+  const normalized = input.validation?.normalized ?? null;
+  const extraction = input.outcome?.extraction ?? null;
+
   try {
-    const db = getDb();
-    const [row] = await db
-      .insert(runs)
-      .values({
-        ...baseFileFields(failure.intake),
+    await getDb().transaction(async (tx) => {
+      const [row] = await tx
+        .update(runs)
+        .set({
+          status: "completed",
+          decision: input.decision.status,
+          confidence: input.decision.confidence.toFixed(3),
+          duplicateOfRunId: input.decision.duplicate.originalRunId,
+          rawText: read?.method === "text" ? read.text : null,
+          extractionMethod: read?.method ?? null,
+          documentType:
+            normalized?.documentType ?? extraction?.documentType ?? null,
+          invoiceNumber: extraction?.invoiceNumber ?? null,
+          normalizedInvoiceNumber:
+            normalized?.normalizedInvoiceNumber ?? null,
+          invoiceDate:
+            normalized?.invoiceDate ?? extraction?.invoiceDate ?? null,
+          dueDate: normalized?.dueDate ?? extraction?.dueDate ?? null,
+          vendorId: input.matching?.vendor.vendorId ?? null,
+          poId: input.matching?.purchaseOrder.poId ?? null,
+          vendorNameRaw: extraction?.vendorName ?? null,
+          poNumberRaw: extraction?.poNumber ?? null,
+          currency: normalized?.currency ?? extraction?.currency ?? null,
+          subtotalCents:
+            normalized?.subtotalCents ?? extraction?.subtotalCents ?? null,
+          taxCents: normalized?.taxCents ?? extraction?.taxCents ?? null,
+          shippingCents:
+            normalized?.shippingCents ?? extraction?.shippingCents ?? null,
+          totalCents:
+            normalized?.totalCents ?? extraction?.totalCents ?? null,
+          extractionJson: extractionJson(input),
+          validationJson: input.validation
+            ? (input.validation as unknown as JsonObject)
+            : null,
+          matchJson: input.matching
+            ? (input.matching as unknown as JsonObject)
+            : null,
+          reasonsJson: input.decision.reasons as unknown as JsonValue,
+          nextAction: input.decision.nextAction,
+          model: modelId(input),
+          promptVersion: promptVersion(input),
+          rulesVersion: DECISION_RULES_VERSION,
+          durationMs: elapsedMs(input.startedAt, input.completedAt),
+          failureReason: input.failureReason,
+          completedAt: input.completedAt,
+        })
+        .where(
+          and(
+            eq(runs.id, input.runId),
+            eq(runs.status, "processing"),
+          ),
+        )
+        .returning({ id: runs.id });
+
+      if (!row) {
+        throw new Error("Run finalization did not find a processing run.");
+      }
+
+      if (input.events.length > 0) {
+        await tx
+          .insert(runEvents)
+          .values(input.events.map(toRunEventRow));
+      }
+    });
+  } catch (error) {
+    throw error instanceof PipelineError ? error : databaseError(error);
+  }
+}
+
+export type FailRunInput = {
+  runId: string;
+  error: PipelineError;
+  outcome: ExtractionOutcome | null;
+  extractionFailure: ExtractionFailure | null;
+  validation: ValidationResult | null;
+  matching: MatchingResult | null;
+  startedAt: number;
+  completedAt: Date;
+};
+
+export async function failRun(input: FailRunInput): Promise<void> {
+  const read = selectedRead(input);
+
+  try {
+    await getDb()
+      .update(runs)
+      .set({
         status: "failed",
         decision: null,
         confidence: null,
-        source: failure.intake.source,
-        rawText:
-          failure.read?.method === "text" ? failure.read.text : null,
-        extractionMethod: failure.read?.method ?? null,
-        documentType: null,
-        invoiceNumber: null,
-        normalizedInvoiceNumber: null,
-        invoiceDate: null,
-        dueDate: null,
-        vendorNameRaw: null,
-        poNumberRaw: null,
-        currency: null,
-        subtotalCents: null,
-        taxCents: null,
-        shippingCents: null,
-        totalCents: null,
-        extractionJson: failureExtractionJson(failure),
-        validationJson: null,
-        matchJson: null,
+        duplicateOfRunId: null,
+        rawText: read?.method === "text" ? read.text : null,
+        extractionMethod: read?.method ?? null,
+        extractionJson: extractionJson(input),
+        validationJson: input.validation
+          ? (input.validation as unknown as JsonObject)
+          : null,
+        matchJson: input.matching
+          ? (input.matching as unknown as JsonObject)
+          : null,
         reasonsJson: null,
         nextAction: null,
-        model: failure.model,
-        promptVersion:
-          failure.attempts.length > 0 ? PROMPT_VERSION : null,
-        rulesVersion: null,
-        durationMs: failure.durationMs,
-        failureReason: toFailureReason(failure.error),
-        createdAt: new Date(failure.startedAt),
-        completedAt: new Date(),
+        model: modelId(input),
+        promptVersion: promptVersion(input),
+        rulesVersion: DECISION_RULES_VERSION,
+        durationMs: elapsedMs(input.startedAt, input.completedAt),
+        failureReason: toFailureReason(input.error),
+        completedAt: input.completedAt,
       })
-      .returning({ id: runs.id });
-
-    if (!row) {
-      throw new Error("Run insert returned no row.");
-    }
-
-    return row.id;
+      .where(
+        and(
+          eq(runs.id, input.runId),
+          eq(runs.status, "processing"),
+        ),
+      );
   } catch (error) {
     throw error instanceof PipelineError ? error : databaseError(error);
   }

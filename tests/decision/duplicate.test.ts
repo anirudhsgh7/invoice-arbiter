@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { findDuplicate } from "../../lib/decision/duplicate";
+import type { PreviousRun } from "../../lib/decision/types";
 import {
   buildPreviousRuns,
   decideSample,
@@ -12,6 +13,7 @@ function duplicateFor(options: {
   vendorId?: string | null;
   normalizedInvoiceNumber?: string | null;
   previousRuns?: ReturnType<typeof buildPreviousRuns>;
+  excludeRunId?: string | null;
 }) {
   return findDuplicate(
     {
@@ -20,6 +22,7 @@ function duplicateFor(options: {
       normalizedInvoiceNumber:
         options.normalizedInvoiceNumber ?? null,
       today: TODAY,
+      excludeRunId: options.excludeRunId ?? null,
     },
     options.previousRuns ?? buildPreviousRuns(),
   );
@@ -118,5 +121,63 @@ describe("duplicate detection", () => {
 
   it("does not flag a clean invoice", () => {
     expect(decideSample("happy").decision.duplicate.found).toBe(false);
+  });
+
+  it("does not match the run being processed", () => {
+    const current: PreviousRun = {
+      id: "run-current",
+      status: "completed",
+      vendorId: null,
+      normalizedInvoiceNumber: null,
+      fileHash: "same-hash",
+      decision: null,
+      duplicateOfRunId: null,
+      invoiceNumber: null,
+      fileName: "current.pdf",
+      createdAt: "2026-11-27T10:00:00.000Z",
+    };
+
+    expect(
+      duplicateFor({
+        fileHash: "same-hash",
+        previousRuns: [current],
+        excludeRunId: "run-current",
+      }).found,
+    ).toBe(false);
+
+    expect(
+      duplicateFor({
+        fileHash: "same-hash",
+        previousRuns: [current],
+      }).found,
+    ).toBe(true);
+  });
+
+  it("ignores processing and failed previous runs", () => {
+    const processing: PreviousRun = {
+      id: "run-processing",
+      status: "processing",
+      vendorId: null,
+      normalizedInvoiceNumber: null,
+      fileHash: "same-hash",
+      decision: null,
+      duplicateOfRunId: null,
+      invoiceNumber: null,
+      fileName: "processing.pdf",
+      createdAt: "2026-11-27T10:00:00.000Z",
+    };
+    const failed: PreviousRun = {
+      ...processing,
+      id: "run-failed",
+      status: "failed",
+      fileName: "failed.pdf",
+    };
+
+    expect(
+      duplicateFor({
+        fileHash: "same-hash",
+        previousRuns: [processing, failed],
+      }).found,
+    ).toBe(false);
   });
 });

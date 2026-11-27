@@ -1,6 +1,11 @@
-import { extractWithGemini, type GeminiResult } from "../ai/gemini";
+import {
+  extractWithGemini,
+  type ExtractionObserver,
+  type GeminiResult,
+} from "../ai/gemini";
 import { PROMPT_VERSION } from "../ai/prompt";
 import { PipelineError } from "./errors";
+import { EventPersistenceError } from "./events";
 import { parseExtraction } from "./parse";
 import { readPdf } from "./read";
 import {
@@ -37,6 +42,85 @@ function failure(input: {
   };
 }
 
+export async function extractFromRead(input: {
+  intake: IntakeResult;
+  read: ReadResult;
+  startedAt?: number;
+  observer?: ExtractionObserver;
+}): Promise<ExtractionRunResult> {
+  const startedAt = input.startedAt ?? Date.now();
+  let gemini: GeminiResult;
+
+  try {
+    gemini = await extractWithGemini({
+      bytes: input.intake.bytes,
+      read: input.read,
+      observer: input.observer,
+    });
+  } catch (error) {
+    if (error instanceof EventPersistenceError) {
+      throw error;
+    }
+
+    return failure({
+      intake: input.intake,
+      read: input.read,
+      error: PipelineError.from(error),
+      attempts: [],
+      usage: emptyUsage(),
+      model: null,
+      startedAt,
+    });
+  }
+
+  if (!gemini.ok) {
+    return failure({
+      intake: input.intake,
+      read: input.read,
+      error: gemini.error,
+      attempts: gemini.attempts,
+      usage: gemini.usage,
+      model: gemini.model,
+      startedAt,
+    });
+  }
+
+  let extraction: ExtractionResult;
+
+  try {
+    extraction = parseExtraction(gemini.extraction);
+  } catch (error) {
+    return failure({
+      intake: input.intake,
+      read: input.read,
+      error: PipelineError.from(error),
+      attempts: gemini.attempts,
+      usage: gemini.usage,
+      model: gemini.model,
+      startedAt,
+    });
+  }
+
+  const outcome: ExtractionOutcome = {
+    intake: input.intake,
+    read: input.read,
+    extraction,
+    raw: gemini.extraction,
+    model: gemini.model,
+    promptVersion: PROMPT_VERSION,
+    usage: gemini.usage,
+    attempts: gemini.attempts,
+    config: gemini.config,
+    durationMs: Date.now() - startedAt,
+    startedAt,
+  };
+
+  return {
+    ok: true,
+    outcome,
+  };
+}
+
 export async function extractInvoice(
   intake: IntakeResult,
   startedAt: number = Date.now(),
@@ -57,69 +141,9 @@ export async function extractInvoice(
     });
   }
 
-  let gemini: GeminiResult;
-
-  try {
-    gemini = await extractWithGemini({
-      bytes: intake.bytes,
-      read,
-    });
-  } catch (error) {
-    return failure({
-      intake,
-      read,
-      error: PipelineError.from(error),
-      attempts: [],
-      usage: emptyUsage(),
-      model: null,
-      startedAt,
-    });
-  }
-
-  if (!gemini.ok) {
-    return failure({
-      intake,
-      read,
-      error: gemini.error,
-      attempts: gemini.attempts,
-      usage: gemini.usage,
-      model: gemini.model,
-      startedAt,
-    });
-  }
-
-  let extraction: ExtractionResult;
-
-  try {
-    extraction = parseExtraction(gemini.extraction);
-  } catch (error) {
-    return failure({
-      intake,
-      read,
-      error: PipelineError.from(error),
-      attempts: gemini.attempts,
-      usage: gemini.usage,
-      model: gemini.model,
-      startedAt,
-    });
-  }
-
-  const outcome: ExtractionOutcome = {
+  return extractFromRead({
     intake,
     read,
-    extraction,
-    raw: gemini.extraction,
-    model: gemini.model,
-    promptVersion: PROMPT_VERSION,
-    usage: gemini.usage,
-    attempts: gemini.attempts,
-    config: gemini.config,
-    durationMs: Date.now() - startedAt,
     startedAt,
-  };
-
-  return {
-    ok: true,
-    outcome,
-  };
+  });
 }

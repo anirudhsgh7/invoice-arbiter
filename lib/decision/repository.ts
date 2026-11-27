@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import * as schema from "../db/schema";
@@ -8,10 +8,18 @@ export type DecisionDb = NodePgDatabase<typeof schema>;
 
 export async function loadPreviousRuns(
   db: DecisionDb,
+  excludeRunId?: string | null,
 ): Promise<PreviousRun[]> {
+  const where = excludeRunId
+    ? and(
+        eq(schema.runs.status, "completed"),
+        ne(schema.runs.id, excludeRunId),
+      )
+    : eq(schema.runs.status, "completed");
   const rows = await db
     .select({
       id: schema.runs.id,
+      status: schema.runs.status,
       vendorId: schema.runs.vendorId,
       normalizedInvoiceNumber: schema.runs.normalizedInvoiceNumber,
       fileHash: schema.runs.fileHash,
@@ -22,10 +30,12 @@ export async function loadPreviousRuns(
       createdAt: schema.runs.createdAt,
     })
     .from(schema.runs)
+    .where(where)
     .orderBy(asc(schema.runs.createdAt));
 
   return rows.map((row) => ({
     id: row.id,
+    status: row.status,
     vendorId: row.vendorId,
     normalizedInvoiceNumber: row.normalizedInvoiceNumber,
     fileHash: row.fileHash,

@@ -6,6 +6,7 @@ import type {
 
 export const AUTO_APPROVE_MIN_CONFIDENCE = 0.85;
 export const DUPLICATE_WINDOW_DAYS = 365;
+export const DECISION_RULES_VERSION = 1;
 
 type ReasonDefinition = {
   severity: ReasonSeverity;

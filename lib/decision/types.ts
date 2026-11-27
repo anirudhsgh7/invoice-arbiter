@@ -76,10 +76,18 @@ export type DuplicateCheckInput = {
   vendorId: string | null;
   normalizedInvoiceNumber: string | null;
   today: string;
+  excludeRunId?: string | null;
 };
+
+export type RunLifecycleStatus =
+  | "queued"
+  | "processing"
+  | "completed"
+  | "failed";
 
 export type PreviousRun = {
   id: string;
+  status: RunLifecycleStatus;
   vendorId: string | null;
   normalizedInvoiceNumber: string | null;
   fileHash: string;

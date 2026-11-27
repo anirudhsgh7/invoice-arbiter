@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 7 — duplicate detection and the deterministic decision engine are implemented and verified. Every run now resolves to `AUTO_APPROVED`, `NEEDS_REVIEW`, or `REJECTED` with reasons, confidence, and a next action; live streaming and the run UI are next.
+> **Status:** Phase 8 — run orchestration and live NDJSON streaming are implemented and verified. A single request now creates a real run, streams every stage, records ordered `run_events`, and fails closed to `NEEDS_REVIEW` on processing errors; the live run UI is next.
 
 ## What it is
 
@@ -25,7 +25,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Recharts and Framer Motion (installed for upcoming phases)
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
-- Tests: Vitest for deterministic validation units; scenario tests arrive in Phase 7
+- Tests: Vitest for deterministic validation, matching, decision, streaming-contract, and retry tests
 
 ## Getting started
 
@@ -136,19 +136,19 @@ Sample metadata and expected outcomes live in `lib/samples/`. The catalog is sha
 
 ## Extraction
 
-`POST /api/runs` accepts one PDF upload or one committed sample ID:
+`POST /api/runs` accepts one PDF upload or one committed sample ID and returns an NDJSON event stream:
 
 ```bash
-curl -X POST http://localhost:3000/api/runs -F "sampleId=happy"
-curl -X POST http://localhost:3000/api/runs -F "file=@invoice.pdf;type=application/pdf"
+curl -N -X POST http://localhost:3000/api/runs -F "sampleId=happy"
+curl -N -X POST http://localhost:3000/api/runs -F "file=@invoice.pdf;type=application/pdf"
 ```
 
-Intake validates the PDF, computes its SHA-256, and stores the original bytes. `unpdf` reads the text layer; digital invoices use the Gemini text path, while image-only scans send the PDF to Gemini's vision path. The model returns a schema-constrained extraction with per-field confidence and evidence. Successful runs are persisted as `processing` until matching and decision phases complete the lifecycle.
+Intake validates the PDF, computes its SHA-256, and stores the original bytes. The run row is created as `processing` before extraction. `unpdf` reads the text layer; digital invoices use the Gemini text path, while image-only scans send the PDF to Gemini's vision path. The model returns a schema-constrained extraction with per-field confidence and evidence. The same request then validates, matches, decides, records the terminal state, and closes the stream.
 
 ```bash
-npm run extract:samples              # extract and validate all five samples against the real model
+npm run extract:samples              # verify extraction + matching + decision for all five samples
 npm run extract:samples -- --sample missing-number-scan
-npm run extract:samples -- --json    # print sanitized extraction and validation JSON
+npm run extract:samples -- --json    # print sanitized extraction, matching, and decision JSON
 ```
 
 The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals, loads the seeded matching dataset to assert vendor/PO matches, balances, and candidates, and runs the deterministic decision engine to assert final outcomes. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference and must not be forced onto a PO.
@@ -208,6 +208,21 @@ npm test
 
 The Helios scan requires review for its missing invoice number; the duplicate sample is rejected and linked to the seeded `BL-8841` original; the split and ambiguous samples require review.
 
+## Run streaming
+
+Phase 8 makes one request the unit of execution and audit:
+
+- Intake creates a `processing` run before any model call.
+- The endpoint returns `application/x-ndjson` immediately and streams `run_created`, started/completed or failed events for `intake → read → extract → validate → match → decide → record`, and one terminal `result`.
+- Every event is persisted to `run_events` before it is enqueued, with a contiguous 1-based `seq`.
+- Stage durations live in `run_events.duration_ms`; model, prompt version, rules version, and token usage are recorded on the run and extract events.
+- Gemini attempt logs expose retries and rate-limit waits. The two-attempt, 30/45-second policy is unchanged.
+- Post-intake read, extraction, validation, matching, or decision failures persist `completed` + `needs_review` with `PROCESSING_ERROR`; they can never become approvals.
+- Duplicate detection excludes the current run and only considers completed prior runs, so a run cannot match itself.
+- `result` and `error` are mutually exclusive terminal events. The record stage and result event are finalized atomically with the run row.
+
+`X-Run-Id`, `Cache-Control: no-store, no-transform`, and `X-Accel-Buffering: no` are sent with the stream. The terminal `result` or `error` event is authoritative after the `200` status.
+
 ## Scripts
 
 | Command | Purpose |
@@ -226,10 +241,10 @@ The Helios scan requires review for its missing invoice number; the duplicate sa
 | `npm run db:studio` | Open Drizzle Studio |
 | `npm run samples:generate` | Regenerate the committed sample PDFs |
 | `npm run samples:verify` | Verify the sample corpus and catalog |
-| `npm run extract:samples` | Extract all five samples and verify extraction + validation expectations |
+| `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
-| `npm test` | Run all validation, matching, and decision tests |
+| `npm test` | Run all validation, matching, decision, event-contract, and retry tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -242,14 +257,14 @@ The Helios scan requires review for its missing invoice number; the duplicate sa
 | `/purchase-orders` | Purchase orders shell |
 | `/vendors` | Vendor directory shell |
 | `/rules` | Rules shell |
-| `POST /api/runs` | Multipart intake and extraction (JSON in Phase 4) |
+| `POST /api/runs` | Multipart intake and live NDJSON pipeline stream |
 
 ## Project structure
 
 ```text
 app/
   (app)/              Application shell, pages, and routes
-  api/runs/route.ts   Multipart intake, extraction, and validation endpoint
+  api/runs/route.ts   Multipart intake and NDJSON pipeline endpoint
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
@@ -260,7 +275,8 @@ components/
   ui/                  shadcn/ui primitives
 lib/
   ai/
-    gemini.ts          Lazy Gemini provider, retries, timeouts
+    gemini.ts          Lazy Gemini provider, retries, timeouts, attempt observer
+    retry.ts           Retry-After parsing and backoff
     prompt.ts          extract-v1 prompt builders
     schema.ts          Zod extraction schema
   db/
@@ -271,9 +287,12 @@ lib/
   pipeline/
     intake.ts          Form parsing, validation, hashing
     read.ts            unpdf text extraction and classification
-    extract.ts         Extraction orchestration
+    extract.ts         Read/extract stage composition
+    orchestrator.ts    Stage execution, events, timings, fail-closed handling
+    events.ts          NDJSON event contract and sequence helpers
+    event-store.ts     Durable run-event writer
     parse.ts           Deterministic money/date/currency parsing
-    run-store.ts       Run and validation persistence
+    run-store.ts       Run creation, atomic finalization, failure persistence
     errors.ts          Structured pipeline errors
     types.ts           Shared pipeline types
   validation/
@@ -293,12 +312,13 @@ lib/
     codes.ts           Matching issue definitions
     types.ts           Matching result types
   decision/
-    repository.ts      Previous-run loading for duplicate checks
+    repository.ts      Completed prior-run loading for duplicate checks
     duplicate.ts       File/invoice duplicate detection and linking
+    failure.ts         Fail-closed PROCESSING_ERROR decision builder
     confidence.ts      Final confidence formula
     rationale.ts       Rationale and next-action templates
     decision.ts        Fail-closed rule priority
-    codes.ts           Reason definitions and ordering
+    codes.ts           Reason definitions, ordering, rules version
     types.ts           Decision result types
   samples/             Sample catalog, fixtures, and expected outcomes
   navigation.ts        Typed navigation configuration
@@ -316,9 +336,11 @@ scripts/
   lib/                 PDF and seed-data helpers
 tests/
   fixtures/            Catalog- and seed-derived decision fixtures
+  ai/                  Retry-After and backoff tests
   validation/          Deterministic validation unit tests
   matching/            Deterministic vendor/PO/line matching tests
   decision/            Scenario, duplicate, confidence, and reason tests
+  pipeline/            Event contract and fail-closed decision tests
 ```
 
 ## Design system
@@ -336,8 +358,9 @@ tests/
 4. ~~Normalization and deterministic validation~~ (Phase 5)
 5. ~~Vendor and PO matching~~ (Phase 6)
 6. ~~Duplicate detection and decision engine~~ (Phase 7)
-7. Live run view, run report, and dashboard
-8. Rules, deployment, and demo
+7. ~~Run orchestration and live NDJSON streaming~~ (Phase 8)
+8. Live run view, run report, and dashboard
+9. Rules, deployment, and demo
 
 ## License
 

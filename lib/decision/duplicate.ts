@@ -81,8 +81,13 @@ export function findDuplicate(
 ): DuplicateCheck {
   const todayMs = Date.parse(`${input.today}T00:00:00.000Z`);
   const referenceMs = Number.isFinite(todayMs) ? todayMs : Date.now();
+  const eligible = previousRuns.filter(
+    (run) =>
+      run.status === "completed" &&
+      run.id !== (input.excludeRunId ?? null),
+  );
   const candidates = sortRuns(
-    previousRuns.filter((run) => isWithinWindow(run, referenceMs)),
+    eligible.filter((run) => isWithinWindow(run, referenceMs)),
   );
 
   const fileHashMatch = candidates.find(
@@ -92,7 +97,7 @@ export function findDuplicate(
   if (fileHashMatch) {
     return duplicateFromRun(
       "file_hash",
-      resolveOriginal(fileHashMatch, previousRuns),
+      resolveOriginal(fileHashMatch, eligible),
     );
   }
 

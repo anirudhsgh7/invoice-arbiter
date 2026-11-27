@@ -17,8 +17,9 @@ import {
   buildTextPrompt,
   buildVisionPrompt,
 } from "./prompt";
+import { resolveRetryDelayMs } from "./retry";
 import { invoiceExtractionSchema, type InvoiceExtraction } from "./schema";
-import { PipelineError } from "../pipeline/errors";
+import { PipelineError, type PipelineErrorCode } from "../pipeline/errors";
 import {
   emptyUsage,
   sumUsage,
@@ -30,10 +31,38 @@ import {
 
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
-const MAX_ATTEMPTS = 2;
-const TEXT_TIMEOUT_MS = 30_000;
-const VISION_TIMEOUT_MS = 45_000;
+export const MAX_EXTRACTION_ATTEMPTS = 2;
+export const TEXT_EXTRACTION_TIMEOUT_MS = 30_000;
+export const VISION_EXTRACTION_TIMEOUT_MS = 45_000;
 const MAX_OUTPUT_TOKENS = 8192;
+
+export type ExtractionAttemptStart = {
+  attempt: number;
+  method: "text" | "vision";
+  model: string;
+  timeoutMs: number;
+  structuredOutputs: boolean;
+};
+
+export type ExtractionAttemptEnd = {
+  attempt: number;
+  durationMs: number;
+  outcome: "success" | "error";
+  errorCode?: PipelineErrorCode;
+  retryable?: boolean;
+  retryDelayMs?: number;
+  structuredOutputs: boolean;
+  usage?: ProviderUsage;
+};
+
+export type ExtractionObserver = {
+  onAttemptStart?: (
+    info: ExtractionAttemptStart,
+  ) => void | Promise<void>;
+  onAttemptEnd?: (
+    info: ExtractionAttemptEnd,
+  ) => void | Promise<void>;
+};
 
 type GeminiSuccess = {
   ok: true;
@@ -248,22 +277,20 @@ function shouldFallbackStructuredOutputs(error: unknown): boolean {
   );
 }
 
-function getRetryDelayMs(error: unknown, attempt: number): number {
-  if (APICallError.isInstance(error)) {
-    const retryAfter =
-      error.responseHeaders?.["retry-after"] ??
-      error.responseHeaders?.["Retry-After"];
-
-    if (retryAfter) {
-      const seconds = Number(retryAfter);
-
-      if (Number.isFinite(seconds) && seconds >= 0) {
-        return Math.min(seconds * 1000, 5000);
-      }
-    }
+function getRetryAfterHeader(error: unknown): string | null {
+  if (!APICallError.isInstance(error)) {
+    return null;
   }
 
-  return Math.min(1000 * attempt + Math.floor(Math.random() * 250), 5000);
+  return (
+    error.responseHeaders?.["retry-after"] ??
+    error.responseHeaders?.["Retry-After"] ??
+    null
+  );
+}
+
+function getRetryDelayMs(error: unknown, attempt: number): number {
+  return resolveRetryDelayMs(getRetryAfterHeader(error), attempt);
 }
 
 function sleep(milliseconds: number): Promise<void> {
@@ -302,7 +329,9 @@ async function callModel(input: {
   const provider = getGoogleProvider();
   const isVision = input.read.method === "vision";
   const thinkingLevel = isVision ? "medium" : "low";
-  const timeoutMs = isVision ? VISION_TIMEOUT_MS : TEXT_TIMEOUT_MS;
+  const timeoutMs = isVision
+    ? VISION_EXTRACTION_TIMEOUT_MS
+    : TEXT_EXTRACTION_TIMEOUT_MS;
 
   const baseOptions = {
     model: provider(input.modelId),
@@ -356,51 +385,52 @@ async function callModel(input: {
 export async function extractWithGemini(input: {
   bytes: Uint8Array;
   read: ReadResult;
+  observer?: ExtractionObserver;
 }): Promise<GeminiResult> {
   const startedAt = Date.now();
   const modelId = getModelId();
   const attempts: AttemptAudit[] = [];
+  const timeoutMs =
+    input.read.method === "vision"
+      ? VISION_EXTRACTION_TIMEOUT_MS
+      : TEXT_EXTRACTION_TIMEOUT_MS;
   let structuredOutputs = true;
   let lastError: PipelineError | null = null;
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+  for (
+    let attempt = 1;
+    attempt <= MAX_EXTRACTION_ATTEMPTS;
+    attempt += 1
+  ) {
     const attemptStartedAt = Date.now();
 
+    await input.observer?.onAttemptStart?.({
+      attempt,
+      method: input.read.method,
+      model: modelId,
+      timeoutMs,
+      structuredOutputs,
+    });
+
+    let result: ModelCallResult;
+
     try {
-      const result = await callModel({
+      result = await callModel({
         bytes: input.bytes,
         read: input.read,
         modelId,
         structuredOutputs,
       });
-      const usage = normalizeUsage(result.usage);
-
-      attempts.push({
-        attempt,
-        durationMs: Date.now() - attemptStartedAt,
-        outcome: "success",
-        structuredOutputs,
-        usage,
-      });
-
-      return {
-        ok: true,
-        extraction: result.extraction,
-        model: result.model,
-        usage: sumUsage(attempts.map((item) => item.usage)),
-        attempts,
-        config: {
-          temperature: 0,
-          maxOutputTokens: MAX_OUTPUT_TOKENS,
-          thinkingLevel: input.read.method === "vision" ? "medium" : "low",
-          structuredOutputs,
-        },
-        durationMs: Date.now() - startedAt,
-      };
     } catch (error) {
       const pipelineError = classifyProviderError(error);
       const usage = getErrorUsage(error);
       const fallback = shouldFallbackStructuredOutputs(error);
+      const canRetry =
+        attempt < MAX_EXTRACTION_ATTEMPTS &&
+        (pipelineError.retryable || fallback);
+      const retryDelayMs = canRetry
+        ? getRetryDelayMs(error, attempt)
+        : undefined;
 
       attempts.push({
         attempt,
@@ -414,9 +444,16 @@ export async function extractWithGemini(input: {
 
       lastError = pipelineError;
 
-      const canRetry =
-        attempt < MAX_ATTEMPTS &&
-        (pipelineError.retryable || fallback);
+      await input.observer?.onAttemptEnd?.({
+        attempt,
+        durationMs: Date.now() - attemptStartedAt,
+        outcome: "error",
+        errorCode: pipelineError.code,
+        retryable: pipelineError.retryable,
+        ...(retryDelayMs !== undefined ? { retryDelayMs } : {}),
+        structuredOutputs,
+        usage,
+      });
 
       if (!canRetry) {
         break;
@@ -426,8 +463,42 @@ export async function extractWithGemini(input: {
         structuredOutputs = false;
       }
 
-      await sleep(getRetryDelayMs(error, attempt));
+      await sleep(retryDelayMs ?? getRetryDelayMs(error, attempt));
+      continue;
     }
+
+    const usage = normalizeUsage(result.usage);
+
+    attempts.push({
+      attempt,
+      durationMs: Date.now() - attemptStartedAt,
+      outcome: "success",
+      structuredOutputs,
+      usage,
+    });
+
+    await input.observer?.onAttemptEnd?.({
+      attempt,
+      durationMs: Date.now() - attemptStartedAt,
+      outcome: "success",
+      structuredOutputs,
+      usage,
+    });
+
+    return {
+      ok: true,
+      extraction: result.extraction,
+      model: result.model,
+      usage: sumUsage(attempts.map((item) => item.usage)),
+      attempts,
+      config: {
+        temperature: 0,
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        thinkingLevel: input.read.method === "vision" ? "medium" : "low",
+        structuredOutputs,
+      },
+      durationMs: Date.now() - startedAt,
+    };
   }
 
   return {

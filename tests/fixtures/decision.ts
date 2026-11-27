@@ -20,6 +20,7 @@ export function buildPreviousRuns(): PreviousRun[] {
   return seedRuns
     .map((run) => ({
       id: `run-${run.key}`,
+      status: "completed" as const,
       vendorId: `vendor-${run.vendorKey}`,
       normalizedInvoiceNumber: run.normalizedInvoiceNumber,
       fileHash: `hash-${run.key}`,
