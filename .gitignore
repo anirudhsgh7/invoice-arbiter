@@ -1,0 +1,110 @@
+# ---------------------------------------------------------------------------
+# Local documentation, planning & agent context (intentionally not committed)
+# ---------------------------------------------------------------------------
+/Docs/
+/docs/
+/Documentation/
+/documentation/
+/PRDs/
+/prds/
+/PRD.md
+/prd.md
+/plan.md
+/PLAN.md
+/plans/
+/agents.md
+/AGENTS.md
+/notes/
+/NOTES.md
+*.prd.md
+*.plan.md
+*.local.md
+
+# Public-facing docs that ARE committed
+!/README.md
+!/readme.md
+
+# ---------------------------------------------------------------------------
+# OS / editor
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# ---------------------------------------------------------------------------
+# Secrets & environment
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# ---------------------------------------------------------------------------
+# Node / JS / TS
+# ---------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# ---------------------------------------------------------------------------
+# Builds, caches & coverage
+# ---------------------------------------------------------------------------
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+dist/
+build/
+out/
+.turbo/
+.cache/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Data & runtime artifacts
+# ---------------------------------------------------------------------------
+/uploads/
+/storage/
+/tmp/
+*.log
+*.sqlite
+*.sqlite3
+*.db
