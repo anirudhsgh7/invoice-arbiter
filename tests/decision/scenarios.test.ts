@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+
+import { decideSample } from "../fixtures/decision";
+
+describe("decision scenarios", () => {
+  it("auto-approves HAPPY", () => {
+    const { decision } = decideSample("happy");
+
+    expect(decision.status).toBe("auto_approved");
+    expect(decision.reasons).toHaveLength(1);
+    expect(decision.reasons[0]?.code).toBe("ALL_CHECKS_PASSED");
+    expect(decision.reasons[0]?.impact).toBe("none");
+    expect(decision.duplicate.found).toBe(false);
+    expect(decision.confidence).toBeGreaterThanOrEqual(0.85);
+    expect(decision.nextAction).toBe("Queued for payment.");
+  });
+
+  it("sends the missing-number scan to review", () => {
+    const { decision } = decideSample("missing-number-scan");
+
+    expect(decision.status).toBe("needs_review");
+    expect(decision.reasons.map((reason) => reason.code)).toContain(
+      "MISSING_INVOICE_NUMBER",
+    );
+    expect(decision.reasons.some((reason) => reason.impact === "reject")).toBe(
+      false,
+    );
+    expect(decision.nextAction).toBe(
+      "Request the missing invoice information from the vendor.",
+    );
+  });
+
+  it("rejects the duplicate and links the seeded original", () => {
+    const { decision, previousRuns } = decideSample("duplicate");
+    const original = previousRuns.find(
+      (run) =>
+        run.invoiceNumber === "BL-8841" &&
+        run.decision === "auto_approved",
+    );
+
+    expect(original).toBeDefined();
+    expect(decision.status).toBe("rejected");
+    expect(decision.reasons.map((reason) => reason.code)).toContain(
+      "DUPLICATE_INVOICE_NUMBER",
+    );
+    expect(decision.duplicate.originalRunId).toBe(original?.id);
+    expect(decision.nextAction).toBe(
+      "Do not pay. This is a duplicate submission.",
+    );
+    expect(decision.rationale).toMatch(/duplicates an earlier run/i);
+  });
+
+  it("sends the split overrun to review", () => {
+    const { decision } = decideSample("split-overrun");
+
+    expect(decision.status).toBe("needs_review");
+    expect(decision.reasons.map((reason) => reason.code)).toContain(
+      "PO_OVER_REMAINING",
+    );
+    expect(decision.reasons.some((reason) => reason.impact === "reject")).toBe(
+      false,
+    );
+    expect(decision.nextAction).toBe(
+      "Review the PO remaining balance or split the invoice.",
+    );
+  });
+
+  it("sends the ambiguous PO to review", () => {
+    const { decision } = decideSample("ambiguous-po");
+
+    expect(decision.status).toBe("needs_review");
+    expect(decision.reasons.map((reason) => reason.code)).toContain(
+      "PO_AMBIGUOUS",
+    );
+    expect(decision.reasons.some((reason) => reason.impact === "reject")).toBe(
+      false,
+    );
+    expect(decision.nextAction).toBe(
+      "Confirm the purchase order reference or resolve the candidate ambiguity.",
+    );
+  });
+
+  it("keeps confidence and rationale present for every scenario", () => {
+    for (const id of [
+      "happy",
+      "missing-number-scan",
+      "duplicate",
+      "split-overrun",
+      "ambiguous-po",
+    ] as const) {
+      const { decision } = decideSample(id);
+
+      expect(decision.confidence).toBeGreaterThanOrEqual(0);
+      expect(decision.confidence).toBeLessThanOrEqual(1);
+      expect(decision.reasons.length).toBeGreaterThan(0);
+      expect(decision.nextAction.length).toBeGreaterThan(0);
+      expect(decision.rationale.length).toBeGreaterThan(0);
+    }
+  });
+});

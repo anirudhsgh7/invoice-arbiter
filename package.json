@@ -20,6 +20,7 @@
     "extract:samples": "tsx scripts/extract-samples.ts",
     "test:validation": "vitest run tests/validation",
     "test:matching": "vitest run tests/matching",
+    "test": "vitest run",
     "demo:reset": "npm run db:reset -- --force && npm run db:seed"
   },
   "dependencies": {

@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 6 — vendor and PO matching are implemented and verified. Invoices now resolve to vendor/PO candidates, balances, and line matches; duplicate detection and decisions are next.
+> **Status:** Phase 7 — duplicate detection and the deterministic decision engine are implemented and verified. Every run now resolves to `AUTO_APPROVED`, `NEEDS_REVIEW`, or `REJECTED` with reasons, confidence, and a next action; live streaming and the run UI are next.
 
 ## What it is
 
@@ -151,7 +151,7 @@ npm run extract:samples -- --sample missing-number-scan
 npm run extract:samples -- --json    # print sanitized extraction and validation JSON
 ```
 
-The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals, then loads the seeded matching dataset to assert vendor/PO matches, balances, and candidates. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference and must not be forced onto a PO.
+The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals, loads the seeded matching dataset to assert vendor/PO matches, balances, and candidates, and runs the deterministic decision engine to assert final outcomes. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference and must not be forced onto a PO.
 
 ## Validation
 
@@ -191,6 +191,23 @@ The split sample reports a `$300` cumulative overage on PO-3011 (`$24,000` toler
 npm run test:matching
 ```
 
+## Decisions
+
+Phase 7 turns matching into a deterministic decision:
+
+- Duplicate detection by file hash and vendor + normalized invoice number, with original-run linking.
+- Fail-closed priority: only a non-invoice document, duplicate, blocked vendor, or closed/canceled PO can reject.
+- Missing fields, low confidence, vendor uncertainty, PO uncertainty, over-balance, arithmetic, and line variances require review.
+- Final confidence uses extraction quality, vendor match, PO match, and arithmetic consistency.
+- Every decision carries ordered reasons, a plain-English rationale, and a next action.
+- Completed runs persist `decision`, `confidence`, `reasons_json`, `next_action`, `duplicate_of_run_id`, and `completed_at`.
+
+```bash
+npm test
+```
+
+The Helios scan requires review for its missing invoice number; the duplicate sample is rejected and linked to the seeded `BL-8841` original; the split and ambiguous samples require review.
+
 ## Scripts
 
 | Command | Purpose |
@@ -212,6 +229,7 @@ npm run test:matching
 | `npm run extract:samples` | Extract all five samples and verify extraction + validation expectations |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
+| `npm test` | Run all validation, matching, and decision tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -274,6 +292,14 @@ lib/
     match.ts           Matching orchestration
     codes.ts           Matching issue definitions
     types.ts           Matching result types
+  decision/
+    repository.ts      Previous-run loading for duplicate checks
+    duplicate.ts       File/invoice duplicate detection and linking
+    confidence.ts      Final confidence formula
+    rationale.ts       Rationale and next-action templates
+    decision.ts        Fail-closed rule priority
+    codes.ts           Reason definitions and ordering
+    types.ts           Decision result types
   samples/             Sample catalog, fixtures, and expected outcomes
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
@@ -289,9 +315,10 @@ scripts/
   db-reset.ts          Guarded destructive reset
   lib/                 PDF and seed-data helpers
 tests/
-  fixtures/            Catalog- and seed-derived matching fixtures
+  fixtures/            Catalog- and seed-derived decision fixtures
   validation/          Deterministic validation unit tests
   matching/            Deterministic vendor/PO/line matching tests
+  decision/            Scenario, duplicate, confidence, and reason tests
 ```
 
 ## Design system
@@ -308,7 +335,7 @@ tests/
 3. ~~PDF intake and Gemini extraction~~ (Phase 4)
 4. ~~Normalization and deterministic validation~~ (Phase 5)
 5. ~~Vendor and PO matching~~ (Phase 6)
-6. Duplicate detection and decision engine
+6. ~~Duplicate detection and decision engine~~ (Phase 7)
 7. Live run view, run report, and dashboard
 8. Rules, deployment, and demo
 

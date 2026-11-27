@@ -2,6 +2,10 @@ import {
   assertApiKeyConfigured,
 } from "@/lib/ai/gemini";
 import { getDb } from "@/lib/db";
+import { decideInvoice } from "@/lib/decision/decision";
+import { findDuplicate } from "@/lib/decision/duplicate";
+import { loadPreviousRuns } from "@/lib/decision/repository";
+import type { DecisionResult } from "@/lib/decision/types";
 import { loadMatchingDataset } from "@/lib/matching/repository";
 import { matchInvoice } from "@/lib/matching/match";
 import type { MatchingResult } from "@/lib/matching/types";
@@ -21,6 +25,7 @@ import {
   type ExtractionOutcome,
   type IntakeResult,
 } from "@/lib/pipeline/types";
+import { currentUtcDate } from "@/lib/validation/dates";
 import { validateExtraction } from "@/lib/validation/validate";
 import type { ValidationResult } from "@/lib/validation/types";
 
@@ -33,11 +38,12 @@ function successResponse(
   outcome: ExtractionOutcome,
   validation: ValidationResult,
   matching: MatchingResult,
+  decision: DecisionResult,
 ): Response {
   return Response.json(
     {
       runId,
-      status: "processing",
+      status: "completed",
       intake: {
         source: outcome.intake.source,
         fileName: outcome.intake.fileName,
@@ -74,6 +80,7 @@ function successResponse(
       },
       validation,
       matching,
+      decision,
       provider: {
         model: outcome.model,
         promptVersion: outcome.promptVersion,
@@ -153,13 +160,44 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const matching = matchInvoice({ validation, dataset });
+
+    let previousRuns: Awaited<ReturnType<typeof loadPreviousRuns>>;
+
+    try {
+      previousRuns = await loadPreviousRuns(getDb());
+    } catch (error) {
+      throw databaseError(error);
+    }
+
+    const duplicate = findDuplicate(
+      {
+        fileHash: intake.sha256,
+        vendorId: matching.vendor.vendorId,
+        normalizedInvoiceNumber:
+          validation.normalized.normalizedInvoiceNumber,
+        today: currentUtcDate(),
+      },
+      previousRuns,
+    );
+    const decision = decideInvoice({
+      validation,
+      matching,
+      duplicate,
+    });
     const runId = await persistSuccessfulRun(
       result.outcome,
       validation,
       matching,
+      decision,
     );
 
-    return successResponse(runId, result.outcome, validation, matching);
+    return successResponse(
+      runId,
+      result.outcome,
+      validation,
+      matching,
+      decision,
+    );
   } catch (error) {
     const pipelineError = PipelineError.from(error);
 

@@ -2,9 +2,10 @@ import "server-only";
 
 import { getDb } from "@/lib/db";
 import { runs } from "@/lib/db/schema";
-import type { JsonObject } from "@/lib/db/json";
+import type { JsonObject, JsonValue } from "@/lib/db/json";
 
 import { PROMPT_VERSION } from "../ai/prompt";
+import type { DecisionResult } from "../decision/types";
 import {
   PipelineError,
   databaseError,
@@ -152,6 +153,7 @@ export async function persistSuccessfulRun(
   outcome: ExtractionOutcome,
   validation: ValidationResult,
   matching: MatchingResult,
+  decision: DecisionResult,
 ): Promise<string> {
   try {
     const db = getDb();
@@ -159,9 +161,10 @@ export async function persistSuccessfulRun(
       .insert(runs)
       .values({
         ...baseFileFields(outcome.intake),
-        status: "processing",
-        decision: null,
-        confidence: outcome.extraction.confidence.toFixed(3),
+        status: "completed",
+        decision: decision.status,
+        confidence: decision.confidence.toFixed(3),
+        duplicateOfRunId: decision.duplicate.originalRunId,
         source: outcome.intake.source,
         rawText: outcome.read.method === "text" ? outcome.read.text : null,
         extractionMethod: outcome.read.method,
@@ -183,15 +186,15 @@ export async function persistSuccessfulRun(
         extractionJson: successExtractionJson(outcome),
         validationJson: validation as unknown as JsonObject,
         matchJson: matching as unknown as JsonObject,
-        reasonsJson: null,
-        nextAction: null,
+        reasonsJson: decision.reasons as unknown as JsonValue,
+        nextAction: decision.nextAction,
         model: outcome.model,
         promptVersion: outcome.promptVersion,
         rulesVersion: null,
         durationMs: outcome.durationMs,
         failureReason: null,
         createdAt: new Date(outcome.startedAt),
-        completedAt: null,
+        completedAt: new Date(),
       })
       .returning({ id: runs.id });
 

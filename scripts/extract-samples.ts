@@ -7,6 +7,13 @@ import type { SampleDefinition, SampleId } from "../lib/samples";
 import { sampleCatalog } from "../lib/samples";
 import { assertApiKeyConfigured } from "../lib/ai/gemini";
 import * as schema from "../lib/db/schema";
+import { decideInvoice } from "../lib/decision/decision";
+import { findDuplicate } from "../lib/decision/duplicate";
+import { loadPreviousRuns } from "../lib/decision/repository";
+import type {
+  DecisionResult,
+  PreviousRun,
+} from "../lib/decision/types";
 import { matchInvoice } from "../lib/matching/match";
 import { loadMatchingDataset } from "../lib/matching/repository";
 import type {
@@ -24,6 +31,7 @@ import {
   normalizePoNumber,
   normalizeVendorName,
 } from "../lib/validation/normalize";
+import { currentUtcDate } from "../lib/validation/dates";
 import type { ValidationResult } from "../lib/validation/types";
 import { validateExtraction } from "../lib/validation/validate";
 
@@ -451,6 +459,112 @@ function assertMatching(
   assertEqual(matching.reviewRequired, true, "matching review");
 }
 
+function assertDecision(
+  sample: SampleDefinition,
+  decision: DecisionResult,
+  previousRuns: PreviousRun[],
+): void {
+  const reasonCodes = decision.reasons.map((reason) => reason.code);
+
+  assert(
+    decision.confidence >= 0 && decision.confidence <= 1,
+    `decision confidence out of range: ${decision.confidence}`,
+  );
+  assert(decision.reasons.length > 0, "decision must have at least one reason");
+  assert(decision.nextAction.length > 0, "decision next action is empty");
+  assert(decision.rationale.length > 0, "decision rationale is empty");
+
+  if (sample.id === "happy") {
+    assertEqual(decision.status, "auto_approved", "decision status");
+    assertEqual(reasonCodes[0], "ALL_CHECKS_PASSED", "decision reason");
+    assertEqual(decision.nextAction, "Queued for payment.", "next action");
+    assertEqual(decision.duplicate.found, false, "duplicate");
+    assert(
+      decision.confidence >= 0.85,
+      `happy confidence below threshold: ${decision.confidence}`,
+    );
+    return;
+  }
+
+  if (sample.id === "missing-number-scan") {
+    assertEqual(decision.status, "needs_review", "decision status");
+    assert(reasonCodes.includes("MISSING_INVOICE_NUMBER"), "missing number");
+    assert(
+      !reasonCodes.some((code) =>
+        [
+          "DOCUMENT_NOT_INVOICE",
+          "DUPLICATE_FILE",
+          "DUPLICATE_INVOICE_NUMBER",
+          "VENDOR_BLOCKED",
+          "PO_CANCELED",
+        ].includes(code),
+      ),
+      "E1 must not contain a reject reason",
+    );
+    assertEqual(
+      decision.nextAction,
+      "Request the missing invoice information from the vendor.",
+      "next action",
+    );
+    return;
+  }
+
+  if (sample.id === "duplicate") {
+    const original = previousRuns.find(
+      (run) =>
+        run.invoiceNumber === "BL-8841" &&
+        run.decision === "auto_approved",
+    );
+
+    assert(original, "seeded BL-8841 original is missing");
+    assertEqual(decision.status, "rejected", "decision status");
+    assert(
+      reasonCodes.includes("DUPLICATE_INVOICE_NUMBER"),
+      "duplicate invoice reason",
+    );
+    assertEqual(decision.duplicate.found, true, "duplicate found");
+    assertEqual(
+      decision.duplicate.type,
+      "invoice_number",
+      "duplicate type",
+    );
+    assertEqual(
+      decision.duplicate.originalRunId,
+      original.id,
+      "duplicate original",
+    );
+    assertEqual(
+      decision.nextAction,
+      "Do not pay. This is a duplicate submission.",
+      "next action",
+    );
+    return;
+  }
+
+  if (sample.id === "split-overrun") {
+    assertEqual(decision.status, "needs_review", "decision status");
+    assert(
+      reasonCodes.includes("PO_OVER_REMAINING"),
+      "PO over remaining reason",
+    );
+    assertEqual(
+      decision.nextAction,
+      "Review the PO remaining balance or split the invoice.",
+      "next action",
+    );
+    return;
+  }
+
+  assertEqual(sample.id, "ambiguous-po", "sample id");
+  assertEqual(decision.status, "needs_review", "decision status");
+  assert(reasonCodes.includes("PO_AMBIGUOUS"), "PO ambiguity reason");
+  assertEqual(
+    decision.nextAction,
+    "Confirm the purchase order reference or resolve the candidate ambiguity.",
+    "next action",
+  );
+}
+
 function formatMoney(cents: number | null): string {
   if (cents === null) {
     return "n/a";
@@ -470,6 +584,7 @@ function sanitizedOutcome(
   outcome: ExtractionOutcome,
   validation: ValidationResult,
   matching: MatchingResult,
+  decision: DecisionResult,
 ) {
   return {
     read: {
@@ -481,6 +596,7 @@ function sanitizedOutcome(
     extraction: outcome.extraction,
     validation,
     matching,
+    decision,
     provider: {
       model: outcome.model,
       promptVersion: outcome.promptVersion,
@@ -494,7 +610,9 @@ function sanitizedOutcome(
 async function runSamples(
   options: CliOptions,
   dataset: MatchingDataset,
+  previousRuns: PreviousRun[],
 ): Promise<void> {
+  const evaluatedOn = currentUtcDate();
   const samples = options.sampleId
     ? sampleCatalog.filter((sample) => sample.id === options.sampleId)
     : sampleCatalog;
@@ -551,10 +669,32 @@ async function runSamples(
       const matching = matchInvoice({ validation, dataset });
       assertMatching(sample, matching);
 
+      const duplicate = findDuplicate(
+        {
+          fileHash: intake.sha256,
+          vendorId: matching.vendor.vendorId,
+          normalizedInvoiceNumber:
+            validation.normalized.normalizedInvoiceNumber,
+          today: evaluatedOn,
+        },
+        previousRuns,
+      );
+      const decision = decideInvoice({
+        validation,
+        matching,
+        duplicate,
+      });
+      assertDecision(sample, decision, previousRuns);
+
       results.push({
         sampleId: sample.id,
         ok: true,
-        ...sanitizedOutcome(result.outcome, validation, matching),
+        ...sanitizedOutcome(
+          result.outcome,
+          validation,
+          matching,
+          decision,
+        ),
       });
 
       passed += 1;
@@ -576,6 +716,8 @@ async function runSamples(
             validation.reviewRequired ? "REVIEW" : "OK",
             `po=${poLabel}`,
             matching.reviewRequired ? "M-REVIEW" : "M-OK",
+            `d=${decision.status}`,
+            `c=${decision.confidence.toFixed(3)}`,
             "PASS",
           ].join("  "),
         );
@@ -626,10 +768,10 @@ async function main(): Promise<void> {
   await client.connect();
 
   try {
-    const dataset = await loadMatchingDataset(
-      drizzle(client, { schema }),
-    );
-    await runSamples(options, dataset);
+    const db = drizzle(client, { schema });
+    const dataset = await loadMatchingDataset(db);
+    const previousRuns = await loadPreviousRuns(db);
+    await runSamples(options, dataset, previousRuns);
   } finally {
     await client.end();
   }
