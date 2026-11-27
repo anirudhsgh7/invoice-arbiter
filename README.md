@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 9 — the live run UI is implemented and verified. `/runs/new` now supports real PDF uploads and the simulated AP inbox, consumes the NDJSON stream, updates the seven-stage stepper and event log in place, and renders the terminal decision; the run report is next.
+> **Status:** Phase 10 — the run report is implemented and verified. `/runs/[id]` now renders the full read-only decision report for live and seeded runs, with a check ledger, extracted fields, line matching, PO comparison, duplicate links, PDF preview, and a downloadable audit JSON. The dashboard is next.
 
 ## What it is
 
@@ -25,7 +25,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Recharts and Framer Motion (installed for upcoming phases)
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
-- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, and retry tests
+- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, and audit-export tests
 
 ## Getting started
 
@@ -237,7 +237,23 @@ Phase 9 connects `/runs/new` to the real stream:
 - Retry creates a new run; duplicate rules still apply. There is no fake client-side cancellation.
 - The layout is keyboard operable and responsive at 1440, 1280, 1024, 768, and 390 px.
 
-`View full report` links to `/runs/[id]`; Phase 10 fills the report. Live UI logic is covered by pure stream-decoder, reducer, and upload/format tests, with browser verification for the visible flow.
+`View full report` links to the full report. Live UI logic is covered by pure stream-decoder, reducer, and upload/format tests, with browser verification for the visible flow.
+
+## Run report
+
+Phase 10 turns `/runs/[id]` into the explainability surface:
+
+- A decision banner shows the stored status, confidence, rationale, reasons, next action, invoice, vendor, PO, total, and provenance. The report never infers a decision from checks or reasons.
+- The check ledger shows every recorded validation check with pass/warning/fail/skipped, message, evidence, and selected details.
+- Extracted fields show per-field value, confidence, evidence, and whether the value came from the extraction or the run record.
+- Invoice lines appear with totals and an invoice-to-PO line match table. Single, bundled, unmatched, and not-recorded cases are explicit.
+- The invoice-vs-PO panel shows the decision-time billed, remaining, tolerance, and overage when recorded, or the current PO position when the historical run did not store it.
+- A duplicate decision links to the original run. A pipeline timeline and an audit card expose the model, prompt, rules version, file hash, and event trail.
+- The original PDF is served inline by `GET /api/runs/[id]/file`; `?download=1` returns an attachment.
+- `GET /api/runs/[id]/audit` downloads the structured audit JSON, including the raw persisted JSON and event data. The PDF bytes are excluded.
+- Seeded historical runs use a reduced fixture shape. The report labels them “Seeded demo history”, maps the legacy checks, marks missing evidence as “Not recorded”, and never fabricates line matches or decision-time balances.
+- Malformed JSON, processing runs, failed runs, missing records, and invalid IDs render safe states; the segment error boundary shows a generic recovery card without leaking database details.
+- No migration, pipeline change, prompt change, sample PDF change, or new dependency was needed.
 
 ## Scripts
 
@@ -260,7 +276,7 @@ Phase 9 connects `/runs/new` to the real stream:
 | `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
-| `npm test` | Run all validation, matching, decision, pipeline, run-view, and retry tests |
+| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, and retry tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -269,11 +285,13 @@ Phase 9 connects `/runs/new` to the real stream:
 | --- | --- |
 | `/` | Dashboard shell |
 | `/runs/new` | Upload, simulated AP inbox, and live run view |
-| `/runs/[id]` | Run detail stub |
+| `/runs/[id]` | Full read-only decision report |
 | `/purchase-orders` | Purchase orders shell |
 | `/vendors` | Vendor directory shell |
 | `/rules` | Rules shell |
 | `POST /api/runs` | Multipart intake and live NDJSON pipeline stream |
+| `GET /api/runs/[id]/file` | Original PDF, inline or as a download |
+| `GET /api/runs/[id]/audit` | Structured audit JSON attachment |
 
 ## Project structure
 
@@ -281,7 +299,10 @@ Phase 9 connects `/runs/new` to the real stream:
 app/
   (app)/              Application shell, pages, and routes
   api/runs/route.ts   Multipart intake and NDJSON pipeline endpoint
-  (app)/runs/new/     Upload, AP inbox, and live run page
+  api/runs/[id]/file/  Original PDF preview and download
+  api/runs/[id]/audit/ Structured audit JSON export
+  (app)/runs/new/      Upload, AP inbox, and live run page
+  (app)/runs/[id]/     Full run report and error boundary
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
@@ -289,6 +310,7 @@ app/
 components/
   common/              Page header, empty state, status badge, KPI card
   run/                 Upload, sample inbox, live panel, stepper, log, decision
+  report/              Decision banner, ledger, fields, lines, PO, PDF, audit
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
@@ -320,6 +342,14 @@ lib/
     format.ts          Cents, confidence, duration, timestamp, and inbox formatting
     upload.ts          Client PDF validation against the shared 4 MB limit
     types.ts           Client-safe sample, event, stage, result, and error types
+  report/
+    types.ts           Report view-model types
+    build.ts           Defensive live/legacy normalizer
+    repository.ts      Server-only report queries with explicit columns
+    load.ts            React.cache loader for page and metadata
+    format.ts          UTC dates, signed money, percent, quantity, and label helpers
+    audit.ts           Audit JSON export builder
+    http.ts            UUID, file-name, and content-disposition helpers
   validation/
     normalize.ts       Vendor/reference/currency/quantity normalization
     dates.ts           Date parsing and sanity checks
@@ -360,13 +390,14 @@ scripts/
   db-reset.ts          Guarded destructive reset
   lib/                 PDF and seed-data helpers
 tests/
-  fixtures/            Catalog-, seed-, and run-event fixtures
+  fixtures/            Catalog-, seed-, run-event, and report fixtures
   ai/                  Retry-After and backoff tests
   validation/          Deterministic validation unit tests
   matching/            Deterministic vendor/PO/line matching tests
   decision/            Scenario, duplicate, confidence, and reason tests
   pipeline/            Event contract and fail-closed decision tests
   run/                 Stream decoding, run state, upload, and formatting tests
+  report/              Live/legacy normalization, formatting, and audit export tests
 ```
 
 ## Design system
@@ -386,7 +417,8 @@ tests/
 6. ~~Duplicate detection and decision engine~~ (Phase 7)
 7. ~~Run orchestration and live NDJSON streaming~~ (Phase 8)
 8. ~~Live upload, sample inbox, stepper, event log, and decision card~~ (Phase 9)
-9. Run report, dashboard, rules, deployment, and demo
+9. ~~Run report and explainability~~ (Phase 10)
+10. Dashboard, rules, deployment, and demo
 
 ## License
 
