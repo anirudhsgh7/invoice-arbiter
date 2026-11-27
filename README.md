@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 8 — run orchestration and live NDJSON streaming are implemented and verified. A single request now creates a real run, streams every stage, records ordered `run_events`, and fails closed to `NEEDS_REVIEW` on processing errors; the live run UI is next.
+> **Status:** Phase 9 — the live run UI is implemented and verified. `/runs/new` now supports real PDF uploads and the simulated AP inbox, consumes the NDJSON stream, updates the seven-stage stepper and event log in place, and renders the terminal decision; the run report is next.
 
 ## What it is
 
@@ -25,7 +25,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Recharts and Framer Motion (installed for upcoming phases)
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
-- Tests: Vitest for deterministic validation, matching, decision, streaming-contract, and retry tests
+- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, and retry tests
 
 ## Getting started
 
@@ -223,6 +223,22 @@ Phase 8 makes one request the unit of execution and audit:
 
 `X-Run-Id`, `Cache-Control: no-store, no-transform`, and `X-Accel-Buffering: no` are sent with the stream. The terminal `result` or `error` event is authoritative after the `200` status.
 
+## Live run UI
+
+Phase 9 connects `/runs/new` to the real stream:
+
+- The upload dropzone accepts one PDF up to 4 MB and validates type and size before sending.
+- The simulated AP inbox shows the five prepared samples with scenario, sender, subject, received time, and file metadata. The catalog's `sourceEmail` fields are surfaced; expected outcomes and invoice fixtures stay server-side.
+- One request consumes NDJSON incrementally. The client validates the content type, envelope, run ID, sequence, terminal event, and chunk boundaries.
+- The vertical stepper shows Intake, Read, AI Extract, Validate, Match, Decide, and Record with live status, real durations, skipped stages, and expandable summaries.
+- The event log auto-scrolls while the user is at the bottom and offers “Jump to latest” after scrolling up.
+- The decision card shows the real status, confidence, amount, vendor, PO, reasons, next action, duplicate link, model/prompt/rules metadata, and a link to `/runs/[id]`.
+- Invalid files, HTTP errors, network failures, malformed streams, incomplete streams, timeouts, and terminal errors render explicit error states with retry and start-over actions.
+- Retry creates a new run; duplicate rules still apply. There is no fake client-side cancellation.
+- The layout is keyboard operable and responsive at 1440, 1280, 1024, 768, and 390 px.
+
+`View full report` links to `/runs/[id]`; Phase 10 fills the report. Live UI logic is covered by pure stream-decoder, reducer, and upload/format tests, with browser verification for the visible flow.
+
 ## Scripts
 
 | Command | Purpose |
@@ -244,7 +260,7 @@ Phase 8 makes one request the unit of execution and audit:
 | `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
-| `npm test` | Run all validation, matching, decision, event-contract, and retry tests |
+| `npm test` | Run all validation, matching, decision, pipeline, run-view, and retry tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -252,7 +268,7 @@ Phase 8 makes one request the unit of execution and audit:
 | Route | Purpose |
 | --- | --- |
 | `/` | Dashboard shell |
-| `/runs/new` | New run shell |
+| `/runs/new` | Upload, simulated AP inbox, and live run view |
 | `/runs/[id]` | Run detail stub |
 | `/purchase-orders` | Purchase orders shell |
 | `/vendors` | Vendor directory shell |
@@ -265,12 +281,14 @@ Phase 8 makes one request the unit of execution and audit:
 app/
   (app)/              Application shell, pages, and routes
   api/runs/route.ts   Multipart intake and NDJSON pipeline endpoint
+  (app)/runs/new/     Upload, AP inbox, and live run page
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
   not-found.tsx        Branded 404
 components/
   common/              Page header, empty state, status badge, KPI card
+  run/                 Upload, sample inbox, live panel, stepper, log, decision
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
@@ -286,6 +304,7 @@ lib/
     json.ts            JSON value types
   pipeline/
     intake.ts          Form parsing, validation, hashing
+    limits.ts          Shared PDF and multipart size limits
     read.ts            unpdf text extraction and classification
     extract.ts         Read/extract stage composition
     orchestrator.ts    Stage execution, events, timings, fail-closed handling
@@ -295,6 +314,12 @@ lib/
     run-store.ts       Run creation, atomic finalization, failure persistence
     errors.ts          Structured pipeline errors
     types.ts           Shared pipeline types
+  run/
+    stream.ts          Client NDJSON decoder, envelope and result validation
+    state.ts           Pure run-view reducer for stages, events, and terminal state
+    format.ts          Cents, confidence, duration, timestamp, and inbox formatting
+    upload.ts          Client PDF validation against the shared 4 MB limit
+    types.ts           Client-safe sample, event, stage, result, and error types
   validation/
     normalize.ts       Vendor/reference/currency/quantity normalization
     dates.ts           Date parsing and sanity checks
@@ -335,12 +360,13 @@ scripts/
   db-reset.ts          Guarded destructive reset
   lib/                 PDF and seed-data helpers
 tests/
-  fixtures/            Catalog- and seed-derived decision fixtures
+  fixtures/            Catalog-, seed-, and run-event fixtures
   ai/                  Retry-After and backoff tests
   validation/          Deterministic validation unit tests
   matching/            Deterministic vendor/PO/line matching tests
   decision/            Scenario, duplicate, confidence, and reason tests
   pipeline/            Event contract and fail-closed decision tests
+  run/                 Stream decoding, run state, upload, and formatting tests
 ```
 
 ## Design system
@@ -359,8 +385,8 @@ tests/
 5. ~~Vendor and PO matching~~ (Phase 6)
 6. ~~Duplicate detection and decision engine~~ (Phase 7)
 7. ~~Run orchestration and live NDJSON streaming~~ (Phase 8)
-8. Live run view, run report, and dashboard
-9. Rules, deployment, and demo
+8. ~~Live upload, sample inbox, stepper, event log, and decision card~~ (Phase 9)
+9. Run report, dashboard, rules, deployment, and demo
 
 ## License
 

@@ -3,10 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { sampleCatalog, type SampleId } from "../samples";
+import { MAX_PDF_BYTES } from "./limits";
 import { PipelineError } from "./errors";
 import type { IntakeResult } from "./types";
-
-export const MAX_FILE_SIZE = 4_194_304;
 
 const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
@@ -47,7 +46,7 @@ function assertPdfBytes(bytes: Uint8Array): void {
     );
   }
 
-  if (bytes.byteLength > MAX_FILE_SIZE) {
+  if (bytes.byteLength > MAX_PDF_BYTES) {
     throw new PipelineError(
       "FILE_TOO_LARGE",
       413,
@@ -107,7 +106,7 @@ function buildIntake(input: {
 }
 
 async function intakeFromFile(file: File): Promise<IntakeResult> {
-  if (file.size > MAX_FILE_SIZE) {
+  if (file.size > MAX_PDF_BYTES) {
     throw new PipelineError(
       "FILE_TOO_LARGE",
       413,

@@ -1,4 +1,5 @@
 import { assertApiKeyConfigured } from "@/lib/ai/gemini";
+import { MAX_MULTIPART_BYTES } from "@/lib/pipeline/limits";
 import {
   PipelineError,
   errorResponse,
@@ -8,8 +9,6 @@ import { runPipeline } from "@/lib/pipeline/orchestrator";
 import { createRun } from "@/lib/pipeline/run-store";
 
 export const maxDuration = 120;
-
-const MAX_MULTIPART_BYTES = 4_500_000;
 
 export async function POST(request: Request): Promise<Response> {
   const startedAt = Date.now();
