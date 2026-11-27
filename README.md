@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 3 — sample invoice corpus and seeded demo data. The application shell, database schema, and demo fixtures are ready; invoice intake, extraction, matching, and decisions are not connected yet.
+> **Status:** Phase 4 — invoice intake and AI extraction are implemented and verified. PDFs are validated, classified, and extracted through Gemini; validation, matching, and decisions are next.
 
 ## What it is
 
@@ -23,8 +23,8 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Neon Postgres + Drizzle ORM
 - Lucide icons
 - Recharts and Framer Motion (installed for upcoming phases)
-- Planned: Google Gemini via the Vercel AI SDK
-- Fixtures: `pdf-lib` + `sharp`; extraction verification: `unpdf`
+- Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
+- Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
 
 ## Getting started
 
@@ -33,11 +33,13 @@ Prerequisites:
 - Node.js 22+
 - npm
 - A Neon account and Postgres project
+- A Google Gemini API key for extraction
 
 ```bash
 npm install
 cp .env.example .env.local
 # Fill in the pooled and direct Neon connection strings
+# Add a Google Gemini API key for extraction
 npm run db:migrate
 npm run demo:reset
 npm run dev
@@ -51,6 +53,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | --- | --- |
 | `DATABASE_URL` | Pooled Neon connection used by the Next.js server runtime |
 | `DATABASE_URL_UNPOOLED` | Direct Neon connection used by migrations, reset, and verification |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server-side Google Gemini key used for invoice extraction |
+| `GEMINI_MODEL` | Optional model override; defaults to `gemini-3.5-flash-lite` |
 | `DB_LOG_QUERIES` | Optional: set to `true` to log SQL in local development |
 
 Both database URLs must include `sslmode=require` (or a stricter mode). The pooled host contains `-pooler`; the direct host does not.
@@ -129,6 +133,25 @@ The seeded dataset contains 10 vendors, 11 purchase orders, 12 historical runs, 
 
 Sample metadata and expected outcomes live in `lib/samples/`. The catalog is shared by future UI and tests and does not import server-only code.
 
+## Extraction
+
+`POST /api/runs` accepts one PDF upload or one committed sample ID:
+
+```bash
+curl -X POST http://localhost:3000/api/runs -F "sampleId=happy"
+curl -X POST http://localhost:3000/api/runs -F "file=@invoice.pdf;type=application/pdf"
+```
+
+Intake validates the PDF, computes its SHA-256, and stores the original bytes. `unpdf` reads the text layer; digital invoices use the Gemini text path, while image-only scans send the PDF to Gemini's vision path. The model returns a schema-constrained extraction with per-field confidence and evidence. Successful Phase 4 runs are persisted as `processing` until the validation, matching, and decision phases complete the lifecycle.
+
+```bash
+npm run extract:samples              # extract all five samples against the real model
+npm run extract:samples -- --sample missing-number-scan
+npm run extract:samples -- --json    # print sanitized extraction JSON
+```
+
+The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference.
+
 ## Scripts
 
 | Command | Purpose |
@@ -147,6 +170,7 @@ Sample metadata and expected outcomes live in `lib/samples/`. The catalog is sha
 | `npm run db:studio` | Open Drizzle Studio |
 | `npm run samples:generate` | Regenerate the committed sample PDFs |
 | `npm run samples:verify` | Verify the sample corpus and catalog |
+| `npm run extract:samples` | Extract all five samples and verify the catalog expectations |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -159,12 +183,14 @@ Sample metadata and expected outcomes live in `lib/samples/`. The catalog is sha
 | `/purchase-orders` | Purchase orders shell |
 | `/vendors` | Vendor directory shell |
 | `/rules` | Rules shell |
+| `POST /api/runs` | Multipart intake and extraction (JSON in Phase 4) |
 
 ## Project structure
 
 ```text
 app/
   (app)/              Application shell, pages, and routes
+  api/runs/route.ts   Multipart intake and extraction endpoint
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
@@ -174,11 +200,23 @@ components/
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
+  ai/
+    gemini.ts          Lazy Gemini provider, retries, timeouts
+    prompt.ts          extract-v1 prompt builders
+    schema.ts          Zod extraction schema
   db/
     schema/            Enums, tables, relations, and inferred types
     client.ts          Server-only pooled DB client
     index.ts           Server-side DB exports
     json.ts            JSON value types
+  pipeline/
+    intake.ts          Form parsing, validation, hashing
+    read.ts            unpdf text extraction and classification
+    extract.ts         Extraction orchestration
+    parse.ts           Deterministic money/date/currency parsing
+    run-store.ts       Run persistence
+    errors.ts          Structured pipeline errors
+    types.ts           Shared pipeline types
   samples/             Sample catalog, fixtures, and expected outcomes
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
@@ -187,6 +225,7 @@ public/samples/        Five committed invoice PDFs
 scripts/
   generate-samples.ts  PDF generation
   verify-samples.ts    Corpus verification
+  extract-samples.ts   Real-model extraction verification
   db-seed.ts           Demo data seeding
   db-check.ts          Schema presence check
   db-verify.ts         Transactional verification
@@ -205,7 +244,7 @@ scripts/
 
 1. ~~Database and domain model~~ (Phase 2)
 2. ~~Sample invoice corpus and reference dataset~~ (Phase 3)
-3. PDF intake and Gemini extraction
+3. ~~PDF intake and Gemini extraction~~ (Phase 4)
 4. Validation, vendor/PO matching, and decision engine
 5. Live run view, run report, and dashboard
 6. Rules, deployment, and demo
