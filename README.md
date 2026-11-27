@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 5 — invoice normalization and deterministic validation are implemented and verified. Extraction now produces canonical fields, a check ledger, and extraction-quality scores; vendor/PO matching and decisions are next.
+> **Status:** Phase 6 — vendor and PO matching are implemented and verified. Invoices now resolve to vendor/PO candidates, balances, and line matches; duplicate detection and decisions are next.
 
 ## What it is
 
@@ -151,7 +151,7 @@ npm run extract:samples -- --sample missing-number-scan
 npm run extract:samples -- --json    # print sanitized extraction and validation JSON
 ```
 
-The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference.
+The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals, then loads the seeded matching dataset to assert vendor/PO matches, balances, and candidates. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference and must not be forced onto a PO.
 
 ## Validation
 
@@ -173,6 +173,24 @@ npm run test:validation
 
 The Helios scan validates as `MISSING_INVOICE_NUMBER` and requires review; the clean, duplicate, split, and ambiguous samples validate without unrelated issues.
 
+## Matching
+
+Phase 6 resolves the validated invoice to a vendor and purchase order:
+
+- Vendor names match through normalized names, aliases, and deterministic fuzzy scoring, with approved/pending/blocked status.
+- Explicit PO references are looked up and checked for vendor, currency, and PO status.
+- When no PO is referenced, open POs are scored by remaining amount, date, and line similarity.
+- Ambiguous matches are ranked and refused rather than guessed.
+- Prior approved spend is aggregated to compute remaining balance, tolerance, cumulative overage, and over-tolerance amount.
+- Invoice lines match PO lines one-to-one or through a bundled-line fallback; price and quantity variance are recorded.
+- `runs.vendor_id`, `runs.po_id`, and `runs.match_json` are persisted; no decision is made in Phase 6.
+
+The split sample reports a `$300` cumulative overage on PO-3011 (`$24,000` tolerance, `$60` beyond tolerance). The ambiguous sample returns PO-5018 and PO-5021 as near-tied candidates without assigning a PO.
+
+```bash
+npm run test:matching
+```
+
 ## Scripts
 
 | Command | Purpose |
@@ -193,6 +211,7 @@ The Helios scan validates as `MISSING_INVOICE_NUMBER` and requires review; the c
 | `npm run samples:verify` | Verify the sample corpus and catalog |
 | `npm run extract:samples` | Extract all five samples and verify extraction + validation expectations |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
+| `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -246,6 +265,15 @@ lib/
     validate.ts        Check ledger, issues, coverage, quality
     codes.ts           Issue and check definitions
     types.ts           Validation result types
+  matching/
+    repository.ts      Vendors, POs, lines, and approved spend
+    similarity.ts      Text/token/bigram/numeric scoring
+    vendors.ts         Vendor exact/alias/fuzzy matching
+    lines.ts           Single and bundled line matching
+    purchase-orders.ts Explicit/implied PO matching and balances
+    match.ts           Matching orchestration
+    codes.ts           Matching issue definitions
+    types.ts           Matching result types
   samples/             Sample catalog, fixtures, and expected outcomes
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
@@ -261,8 +289,9 @@ scripts/
   db-reset.ts          Guarded destructive reset
   lib/                 PDF and seed-data helpers
 tests/
-  fixtures/            Catalog-derived extraction fixtures
+  fixtures/            Catalog- and seed-derived matching fixtures
   validation/          Deterministic validation unit tests
+  matching/            Deterministic vendor/PO/line matching tests
 ```
 
 ## Design system
@@ -278,9 +307,10 @@ tests/
 2. ~~Sample invoice corpus and reference dataset~~ (Phase 3)
 3. ~~PDF intake and Gemini extraction~~ (Phase 4)
 4. ~~Normalization and deterministic validation~~ (Phase 5)
-5. Vendor/PO matching and decision engine
-6. Live run view, run report, and dashboard
-7. Rules, deployment, and demo
+5. ~~Vendor and PO matching~~ (Phase 6)
+6. Duplicate detection and decision engine
+7. Live run view, run report, and dashboard
+8. Rules, deployment, and demo
 
 ## License
 

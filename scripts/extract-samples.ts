@@ -1,8 +1,18 @@
 import "./load-env";
 
+import { Client } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
+
 import type { SampleDefinition, SampleId } from "../lib/samples";
 import { sampleCatalog } from "../lib/samples";
 import { assertApiKeyConfigured } from "../lib/ai/gemini";
+import * as schema from "../lib/db/schema";
+import { matchInvoice } from "../lib/matching/match";
+import { loadMatchingDataset } from "../lib/matching/repository";
+import type {
+  MatchingDataset,
+  MatchingResult,
+} from "../lib/matching/types";
 import { extractInvoice } from "../lib/pipeline/extract";
 import { intakeFromSample } from "../lib/pipeline/intake";
 import type {
@@ -313,6 +323,134 @@ function assertValidation(
   }
 }
 
+function assertMatching(
+  sample: SampleDefinition,
+  matching: MatchingResult,
+): void {
+  const issueCodes = matching.issues.map((issue) => issue.code);
+
+  assertEqual(
+    matching.rejectRecommended,
+    false,
+    "matching reject recommended",
+  );
+
+  if (sample.id === "happy") {
+    assertEqual(matching.vendor.name, "Northwind Supply Co.", "vendor");
+    assertEqual(matching.vendor.status, "approved", "vendor status");
+    assert(matching.vendor.vendorId !== null, "vendor id");
+    assertEqual(matching.purchaseOrder.poNumber, "PO-1042", "PO number");
+    assertEqual(matching.purchaseOrder.method, "explicit", "PO method");
+    assertEqual(
+      matching.purchaseOrder.remainingCents,
+      500_000,
+      "remaining balance",
+    );
+    assertEqual(matching.issues.length, 0, "matching issues");
+    assertEqual(matching.reviewRequired, false, "matching review");
+    return;
+  }
+
+  if (sample.id === "missing-number-scan") {
+    assertEqual(matching.vendor.name, "Helios Print & Mail", "vendor");
+    assert(matching.vendor.vendorId !== null, "vendor id");
+    assertEqual(matching.purchaseOrder.poNumber, "PO-2087", "PO number");
+    assertEqual(
+      matching.purchaseOrder.remainingCents,
+      360_000,
+      "remaining balance",
+    );
+    assertEqual(matching.issues.length, 0, "matching issues");
+    assertEqual(matching.reviewRequired, false, "matching review");
+    return;
+  }
+
+  if (sample.id === "duplicate") {
+    assertEqual(matching.vendor.name, "Brightline Office Co.", "vendor");
+    assert(matching.vendor.vendorId !== null, "vendor id");
+    assertEqual(matching.purchaseOrder.poNumber, "PO-4108", "PO number");
+    assertEqual(matching.purchaseOrder.billedCents, 124_000, "billed");
+    assertEqual(
+      matching.purchaseOrder.remainingCents,
+      126_000,
+      "remaining balance",
+    );
+    assertEqual(matching.issues.length, 0, "matching issues");
+    assertEqual(matching.reviewRequired, false, "matching review");
+    return;
+  }
+
+  if (sample.id === "split-overrun") {
+    assertEqual(matching.vendor.name, "Cascade Facility Services", "vendor");
+    assert(matching.vendor.vendorId !== null, "vendor id");
+    assertEqual(matching.purchaseOrder.poNumber, "PO-3011", "PO number");
+    assertEqual(matching.purchaseOrder.billedCents, 600_000, "billed");
+    assertEqual(
+      matching.purchaseOrder.remainingCents,
+      600_000,
+      "remaining balance",
+    );
+    assertEqual(
+      matching.purchaseOrder.toleranceCents,
+      24_000,
+      "tolerance",
+    );
+    assertEqual(
+      matching.purchaseOrder.overRemainingCents,
+      30_000,
+      "over remaining",
+    );
+    assertEqual(
+      matching.purchaseOrder.overToleranceCents,
+      6_000,
+      "over tolerance",
+    );
+    assert(issueCodes.includes("PO_OVER_REMAINING"), "PO over remaining");
+    assert(
+      !issueCodes.includes("LINE_PRICE_VARIANCE"),
+      "E3 must not flag line price variance",
+    );
+    assertEqual(matching.reviewRequired, true, "matching review");
+    return;
+  }
+
+  assertEqual(sample.id, "ambiguous-po", "sample id");
+  assertEqual(matching.vendor.name, "Meridian Industrial Supply", "vendor");
+  assert(matching.vendor.vendorId !== null, "vendor id");
+  assertEqual(matching.purchaseOrder.poId, null, "PO");
+  assertEqual(matching.purchaseOrder.method, "implied", "PO method");
+  assertEqual(matching.purchaseOrder.ambiguous, true, "PO ambiguity");
+  assertEqual(
+    matching.purchaseOrder.candidates.length >= 2,
+    true,
+    "candidate count",
+  );
+  assertEqual(
+    matching.purchaseOrder.candidates[0]?.poNumber,
+    "PO-5018",
+    "first candidate",
+  );
+  assertEqual(
+    matching.purchaseOrder.candidates[1]?.poNumber,
+    "PO-5021",
+    "second candidate",
+  );
+  assert(
+    matching.purchaseOrder.candidates.every(
+      (candidate) => candidate.score >= 0.88,
+    ),
+    "every E4 candidate must be above the inference threshold",
+  );
+  assert(
+    (matching.purchaseOrder.candidates[0]?.score ?? 0) -
+      (matching.purchaseOrder.candidates[1]?.score ?? 0) <
+      0.08,
+    "E4 candidate margin must be below 0.08",
+  );
+  assert(issueCodes.includes("PO_AMBIGUOUS"), "PO ambiguity issue");
+  assertEqual(matching.reviewRequired, true, "matching review");
+}
+
 function formatMoney(cents: number | null): string {
   if (cents === null) {
     return "n/a";
@@ -331,6 +469,7 @@ function formatTokens(tokens: number | null): string {
 function sanitizedOutcome(
   outcome: ExtractionOutcome,
   validation: ValidationResult,
+  matching: MatchingResult,
 ) {
   return {
     read: {
@@ -341,6 +480,7 @@ function sanitizedOutcome(
     },
     extraction: outcome.extraction,
     validation,
+    matching,
     provider: {
       model: outcome.model,
       promptVersion: outcome.promptVersion,
@@ -351,10 +491,10 @@ function sanitizedOutcome(
   };
 }
 
-async function main(): Promise<void> {
-  const options = parseArgs();
-  assertApiKeyConfigured();
-
+async function runSamples(
+  options: CliOptions,
+  dataset: MatchingDataset,
+): Promise<void> {
   const samples = options.sampleId
     ? sampleCatalog.filter((sample) => sample.id === options.sampleId)
     : sampleCatalog;
@@ -408,16 +548,22 @@ async function main(): Promise<void> {
 
       assertValidation(sample, validation);
 
+      const matching = matchInvoice({ validation, dataset });
+      assertMatching(sample, matching);
+
       results.push({
         sampleId: sample.id,
         ok: true,
-        ...sanitizedOutcome(result.outcome, validation),
+        ...sanitizedOutcome(result.outcome, validation, matching),
       });
 
       passed += 1;
 
       if (!options.json) {
         const outcome = result.outcome;
+        const poLabel =
+          matching.purchaseOrder.poNumber ??
+          (matching.purchaseOrder.ambiguous ? "AMBIG" : "none");
         console.log(
           [
             sample.id.padEnd(22),
@@ -428,6 +574,8 @@ async function main(): Promise<void> {
             formatMoney(outcome.extraction.totalCents),
             `q=${validation.extractionQuality.toFixed(3)}`,
             validation.reviewRequired ? "REVIEW" : "OK",
+            `po=${poLabel}`,
+            matching.reviewRequired ? "M-REVIEW" : "M-OK",
             "PASS",
           ].join("  "),
         );
@@ -460,6 +608,30 @@ async function main(): Promise<void> {
 
   if (passed !== samples.length) {
     process.exitCode = 1;
+  }
+}
+
+async function main(): Promise<void> {
+  const options = parseArgs();
+  assertApiKeyConfigured();
+
+  const connectionString = process.env.DATABASE_URL_UNPOOLED;
+
+  assert(
+    connectionString,
+    "Database is not configured. Add DATABASE_URL_UNPOOLED to .env.local.",
+  );
+
+  const client = new Client({ connectionString });
+  await client.connect();
+
+  try {
+    const dataset = await loadMatchingDataset(
+      drizzle(client, { schema }),
+    );
+    await runSamples(options, dataset);
+  } finally {
+    await client.end();
   }
 }
 

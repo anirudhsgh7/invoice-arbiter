@@ -1,9 +1,14 @@
 import {
   assertApiKeyConfigured,
 } from "@/lib/ai/gemini";
+import { getDb } from "@/lib/db";
+import { loadMatchingDataset } from "@/lib/matching/repository";
+import { matchInvoice } from "@/lib/matching/match";
+import type { MatchingResult } from "@/lib/matching/types";
 import { extractInvoice } from "@/lib/pipeline/extract";
 import {
   PipelineError,
+  databaseError,
   errorResponse,
 } from "@/lib/pipeline/errors";
 import { intakeFromFormData } from "@/lib/pipeline/intake";
@@ -27,6 +32,7 @@ function successResponse(
   runId: string,
   outcome: ExtractionOutcome,
   validation: ValidationResult,
+  matching: MatchingResult,
 ): Response {
   return Response.json(
     {
@@ -67,6 +73,7 @@ function successResponse(
         confidence: outcome.extraction.confidence,
       },
       validation,
+      matching,
       provider: {
         model: outcome.model,
         promptVersion: outcome.promptVersion,
@@ -137,9 +144,22 @@ export async function POST(request: Request): Promise<Response> {
       extraction: result.outcome.extraction,
     });
 
-    const runId = await persistSuccessfulRun(result.outcome, validation);
+    let dataset: Awaited<ReturnType<typeof loadMatchingDataset>>;
 
-    return successResponse(runId, result.outcome, validation);
+    try {
+      dataset = await loadMatchingDataset(getDb());
+    } catch (error) {
+      throw databaseError(error);
+    }
+
+    const matching = matchInvoice({ validation, dataset });
+    const runId = await persistSuccessfulRun(
+      result.outcome,
+      validation,
+      matching,
+    );
+
+    return successResponse(runId, result.outcome, validation, matching);
   } catch (error) {
     const pipelineError = PipelineError.from(error);
 

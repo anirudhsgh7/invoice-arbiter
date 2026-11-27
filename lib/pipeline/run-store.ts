@@ -17,6 +17,7 @@ import type {
   ProviderUsage,
 } from "./types";
 import type { ValidationResult } from "../validation/types";
+import type { MatchingResult } from "../matching/types";
 
 function jsonUsage(usage: ProviderUsage): JsonObject {
   return {
@@ -150,6 +151,7 @@ function failureExtractionJson(failure: ExtractionFailure): JsonObject {
 export async function persistSuccessfulRun(
   outcome: ExtractionOutcome,
   validation: ValidationResult,
+  matching: MatchingResult,
 ): Promise<string> {
   try {
     const db = getDb();
@@ -169,6 +171,8 @@ export async function persistSuccessfulRun(
           validation.normalized.normalizedInvoiceNumber,
         invoiceDate: validation.normalized.invoiceDate,
         dueDate: validation.normalized.dueDate,
+        vendorId: matching.vendor.vendorId,
+        poId: matching.purchaseOrder.poId,
         vendorNameRaw: outcome.extraction.vendorName,
         poNumberRaw: outcome.extraction.poNumber,
         currency: validation.normalized.currency,
@@ -178,7 +182,7 @@ export async function persistSuccessfulRun(
         totalCents: validation.normalized.totalCents,
         extractionJson: successExtractionJson(outcome),
         validationJson: validation as unknown as JsonObject,
-        matchJson: null,
+        matchJson: matching as unknown as JsonObject,
         reasonsJson: null,
         nextAction: null,
         model: outcome.model,
