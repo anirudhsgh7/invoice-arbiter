@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 10 — the run report is implemented and verified. `/runs/[id]` now renders the full read-only decision report for live and seeded runs, with a check ledger, extracted fields, line matching, PO comparison, duplicate links, PDF preview, and a downloadable audit JSON. The dashboard is next.
+> **Status:** Phase 11 — the dashboard is implemented and verified. `/` now shows real KPIs, a 14-day decision trend, a filterable runs table, an exceptions queue, and PO utilization from the database. Purchase orders and vendors are next.
 
 ## What it is
 
@@ -22,10 +22,10 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Tailwind CSS 4 + shadcn/ui
 - Neon Postgres + Drizzle ORM
 - Lucide icons
-- Recharts and Framer Motion (installed for upcoming phases)
+- Recharts for the dashboard trend chart; Framer Motion installed for upcoming phases
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
-- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, and audit-export tests
+- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, audit-export, and dashboard-metric tests
 
 ## Getting started
 
@@ -255,6 +255,20 @@ Phase 10 turns `/runs/[id]` into the explainability surface:
 - Malformed JSON, processing runs, failed runs, missing records, and invalid IDs render safe states; the segment error boundary shows a generic recovery card without leaking database details.
 - No migration, pipeline change, prompt change, sample PDF change, or new dependency was needed.
 
+## Dashboard
+
+Phase 11 makes `/` the operations view:
+
+- KPI cards show invoices processed, auto-approved rate, USD value processed (with approved value), and exceptions, with the review/rejected split. All metrics are derived from completed decisions in the database.
+- The decision trend is a stacked 14-day chart anchored to the latest completed decision. It includes zero-count days, a legend with totals, and an accessible daily-counts table. It does not animate.
+- The runs table shows invoice, vendor, PO, amount, status, confidence, and time, newest first. Every row links to its `/runs/[id]` report.
+- Status filters and literal search are URL-driven (`?status=approved&q=northwind`); they affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
+- The exceptions queue orders needs-review items before rejected items, shows reason codes, and links to the full report. “View all” applies the exceptions filter to the runs table.
+- The PO utilization panel shows the five most-utilized open POs with approved spend, remaining balance, and a utilization bar. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
+- Empty, filtered-empty, loading, and database-error states are explicit. The loading skeleton is the Suspense fallback; the workspace error boundary hides SQL and stack details.
+- Seed expectations: 12 processed, 7 approved (58.3%), $36,350.00 processed, $24,520.00 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026.
+- No migration, pipeline change, prompt change, sample change, or new dependency; Recharts was already installed.
+
 ## Scripts
 
 | Command | Purpose |
@@ -276,14 +290,14 @@ Phase 10 turns `/runs/[id]` into the explainability surface:
 | `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
-| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, and retry tests |
+| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, dashboard, and retry tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Dashboard shell |
+| `/` | Dashboard with KPIs, trend, runs, exceptions, and PO utilization |
 | `/runs/new` | Upload, simulated AP inbox, and live run view |
 | `/runs/[id]` | Full read-only decision report |
 | `/purchase-orders` | Purchase orders shell |
@@ -308,9 +322,10 @@ app/
   layout.tsx           Root layout, fonts, metadata
   not-found.tsx        Branded 404
 components/
-  common/              Page header, empty state, status badge, KPI card
+  common/              Page header, empty state, status badge
   run/                 Upload, sample inbox, live panel, stepper, log, decision
   report/              Decision banner, ledger, fields, lines, PO, PDF, audit
+  dashboard/           KPIs, trend chart, filters, runs table, queue, PO summary
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
@@ -350,6 +365,12 @@ lib/
     format.ts          UTC dates, signed money, percent, quantity, and label helpers
     audit.ts           Audit JSON export builder
     http.ts            UUID, file-name, and content-disposition helpers
+  dashboard/
+    types.ts           Dashboard view-model types
+    filters.ts         Status/query parsing, labels, and URL building
+    metrics.ts         Pure summary, trend, exceptions, and PO builders
+    repository.ts      Server-only bounded dashboard queries
+    format.ts          Trend labels, status mapping, confidence parsing
   validation/
     normalize.ts       Vendor/reference/currency/quantity normalization
     dates.ts           Date parsing and sanity checks
@@ -398,6 +419,7 @@ tests/
   pipeline/            Event contract and fail-closed decision tests
   run/                 Stream decoding, run state, upload, and formatting tests
   report/              Live/legacy normalization, formatting, and audit export tests
+  dashboard/           Filters, metrics, trend, exceptions, and PO utilization tests
 ```
 
 ## Design system
@@ -418,7 +440,8 @@ tests/
 7. ~~Run orchestration and live NDJSON streaming~~ (Phase 8)
 8. ~~Live upload, sample inbox, stepper, event log, and decision card~~ (Phase 9)
 9. ~~Run report and explainability~~ (Phase 10)
-10. Dashboard, rules, deployment, and demo
+10. ~~Dashboard and history~~ (Phase 11)
+11. Purchase orders, vendors, rules, deployment, and demo
 
 ## License
 
