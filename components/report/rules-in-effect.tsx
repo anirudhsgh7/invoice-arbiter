@@ -107,7 +107,7 @@ export function RulesInEffect({ report }: { report: RunReport }) {
           </dl>
 
           <details className="rounded-lg border border-border px-3 py-2">
-            <summary className="cursor-pointer text-small font-medium text-foreground">
+            <summary className="cursor-pointer rounded-sm text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
               Advanced matching thresholds
             </summary>
             <dl className="mt-2">

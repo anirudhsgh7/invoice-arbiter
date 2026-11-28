@@ -284,16 +284,37 @@ export function DecisionBanner({ report }: { report: RunReport }) {
           </p>
         ) : null}
 
-        {report.run.status === "failed" &&
-        report.run.failureReason ? (
-          <div className="rounded-lg border border-rejected-border bg-rejected-bg px-4 py-3">
-            <p className="flex items-center gap-2 text-micro font-medium tracking-[0.04em] text-rejected uppercase">
+        {report.run.failureReason ? (
+          <div
+            className={cn(
+              "rounded-lg border px-4 py-3",
+              report.run.status === "failed"
+                ? "border-rejected-border bg-rejected-bg"
+                : "border-review-border bg-review-bg",
+            )}
+          >
+            <p
+              className={cn(
+                "flex items-center gap-2 text-micro font-medium tracking-[0.04em] uppercase",
+                report.run.status === "failed"
+                  ? "text-rejected"
+                  : "text-review",
+              )}
+            >
               <FileWarning className="size-3.5" aria-hidden="true" />
-              Failure reason
+              {report.run.status === "failed"
+                ? "Failure reason"
+                : "Processing detail"}
             </p>
             <p className="mt-1 text-small break-words text-foreground">
               {report.run.failureReason}
             </p>
+            {report.run.status !== "failed" ? (
+              <p className="mt-1 text-micro text-muted-foreground">
+                No payment action was taken. The invoice was routed to
+                review.
+              </p>
+            ) : null}
           </div>
         ) : null}
 

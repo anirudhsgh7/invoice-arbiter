@@ -223,7 +223,7 @@ export function RunsTable({
   return (
     <div className="space-y-3">
       <div
-        className="hidden overflow-x-auto rounded-lg border border-border lg:block"
+        className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:block"
         role="region"
         aria-label="Runs table"
         tabIndex={0}

@@ -298,6 +298,34 @@ describe("HTTP and result errors", () => {
 
   it("validates result data", () => {
     expect(parseResultData(makeResultData())).toEqual(makeResultData());
+
+    const base = makeResultData();
+    const withEvidence = {
+      ...base,
+      reasons: [
+        {
+          ...base.reasons[0]!,
+          evidence: "EXTRACTION_TIMEOUT",
+        },
+      ],
+    };
+    expect(parseResultData(withEvidence).reasons[0]?.evidence).toBe(
+      "EXTRACTION_TIMEOUT",
+    );
+
+    const malformedEvidence = {
+      ...base,
+      reasons: [
+        {
+          ...base.reasons[0]!,
+          evidence: 42,
+        },
+      ],
+    };
+    expect(
+      parseResultData(malformedEvidence).reasons[0],
+    ).not.toHaveProperty("evidence");
+
     expect(() =>
       parseResultData({ ...makeResultData(), decision: "maybe" }),
     ).toThrow(RunStreamError);

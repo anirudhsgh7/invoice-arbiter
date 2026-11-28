@@ -299,6 +299,9 @@ function resultData(input: {
       severity: reason.severity,
       impact: reason.impact,
       message: reason.message,
+      ...(reason.evidence
+        ? { evidence: reason.evidence.slice(0, 200) }
+        : {}),
     })),
     nextAction: input.decision.nextAction,
     rationale: input.decision.rationale,

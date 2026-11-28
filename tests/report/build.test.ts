@@ -838,6 +838,40 @@ describe("run report builder", () => {
     expect(report.checks).toHaveLength(0);
   });
 
+  it("keeps processing detail on a completed review run", () => {
+    const report = buildRunReport(
+      makeLiveReportSource({
+        run: {
+          status: "completed",
+          decision: "needs_review",
+          confidence: "0.000",
+          failureReason:
+            "EXTRACTION_TIMEOUT: The extraction provider did not respond in time.",
+          nextAction: "Wait a moment, then run the invoice again.",
+          reasonsJson: [
+            {
+              code: "PROCESSING_ERROR",
+              severity: "warning",
+              impact: "review",
+              message:
+                "Processing failed during extraction: The extraction provider did not respond in time.",
+              evidence: "EXTRACTION_TIMEOUT",
+              source: "decision",
+            },
+          ],
+        },
+        events: [],
+      }),
+    );
+
+    expect(report.run.status).toBe("completed");
+    expect(report.run.failureReason).toContain("EXTRACTION_TIMEOUT");
+    expect(report.decision?.status).toBe("needs_review");
+    expect(report.decision?.reasons[0]?.evidence).toBe(
+      "EXTRACTION_TIMEOUT",
+    );
+  });
+
   it("survives malformed JSON without throwing", () => {
     const report = buildRunReport(
       makeLiveReportSource({

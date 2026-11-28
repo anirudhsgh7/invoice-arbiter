@@ -146,7 +146,7 @@ function isTimeoutError(error: unknown): boolean {
   return name === "TimeoutError" || name === "AbortError";
 }
 
-function classifyProviderError(error: unknown): PipelineError {
+export function classifyProviderError(error: unknown): PipelineError {
   if (error instanceof PipelineError) {
     return error;
   }

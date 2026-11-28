@@ -41,7 +41,7 @@ export function PoLineItems({
       ) : (
         <>
           <div
-            className="hidden overflow-x-auto rounded-lg border border-border md:block"
+            className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
             role="region"
             aria-label="Purchase order line items table"
             tabIndex={0}

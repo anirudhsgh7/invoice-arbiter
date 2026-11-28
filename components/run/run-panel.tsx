@@ -110,6 +110,7 @@ export function RunPanel({
             runId={state.runId}
             sourceLabel={sourceLabel}
             headingRef={decisionHeadingRef}
+            onRetry={onRetry}
             onReset={onReset}
           />
         ) : null}

@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 13 — rules and settings are implemented and verified. `/rules` now persists versioned tolerances and thresholds, new runs record the exact rules snapshot they used, and run reports show the policy in effect. Deployment and the demo package are next.
+> **Status:** Phase 14 — hardening and QA are implemented and verified. Upload validation, fail-closed provider errors, processing-issue guidance, accessibility, the full scenario matrix, and a 10-invoice extraction eval are complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -292,6 +292,20 @@ Phase 13 makes the deterministic policy visible and editable:
 - PO and vendor ledgers use the active PO amount tolerance. At the default 2.0%, E3 is $60.00 beyond PO-3011’s $240.00 tolerance; at 3.0% it auto-approves; at 1.0% it is $180.00 beyond tolerance.
 - `demo:reset` drops saved rules and returns to built-in v1 defaults.
 
+## Hardening and QA
+
+Phase 14 makes the failure behavior explicit:
+
+- Client upload validation now matches the server’s MIME/extension rules and checks the first five `%PDF-` bytes before a request. Renamed text, empty, oversized, and known non-PDF files never reach the API.
+- Server intake remains authoritative; pre-stream failures create no run, while corrupt PDFs that pass intake become `completed` + `needs_review` with confidence `0.000` and `PROCESSING_ERROR`/`PDF_PARSE_ERROR`.
+- Post-intake processor failures show a “Processing issue” card with timeout, rate-limit, auth, schema, empty, or PDF-specific guidance. Retryable failures offer a new run.
+- Completed processing-error reports show a “Processing detail” block; failed runs still show their failure reason.
+- Fail-closed tests cover read, extraction, matching, decision, database, and rules failures; no error path emits `ALL_CHECKS_PASSED` or auto-approves.
+- HAPPY and E1–E4 pass in the UI; client-side and server-side upload failures were verified separately.
+- Accessibility: no serious/critical axe violations, visible focus rings on table regions and disclosures, first-invalid-field focus on the Rules form, keyboard and 200%-zoom checks.
+- `npm run eval:invoices` evaluates five committed samples plus five generated probes with real Gemini calls; `npm run extract:samples` remains the five-scenario decision regression.
+- The client inbox projection is covered by a test that proves expected outcomes and invoice fixtures are not sent to the browser.
+
 ## Scripts
 
 | Command | Purpose |
@@ -311,9 +325,10 @@ Phase 13 makes the deterministic policy visible and editable:
 | `npm run samples:generate` | Regenerate the committed sample PDFs |
 | `npm run samples:verify` | Verify the sample corpus and catalog |
 | `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
+| `npm run eval:invoices` | Run the 10-invoice real-Gemini extraction eval (5 samples + 5 probes) |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
-| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, dashboard, procurement, and rules tests |
+| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, dashboard, procurement, rules, intake, read, and error-copy tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -384,9 +399,12 @@ lib/
   run/
     stream.ts          Client NDJSON decoder, envelope and result validation
     state.ts           Pure run-view reducer for stages, events, and terminal state
+    error-copy.ts      Safe titles, guidance, next actions, and retry policy by error code
     format.ts          Cents, confidence, duration, timestamp, and inbox formatting
-    upload.ts          Client PDF validation against the shared 4 MB limit
+    upload.ts          Client PDF MIME/size/signature validation against the shared limit
     types.ts           Client-safe sample, event, stage, result, and error types
+  samples/
+    inbox.ts           Display-only sample projection with no expected fixtures
   report/
     types.ts           Report view-model types
     build.ts           Defensive live/legacy normalizer
@@ -442,7 +460,7 @@ lib/
     decision.ts        Fail-closed rule priority
     codes.ts           Reason definitions, ordering, rules version
     types.ts           Decision result types
-  samples/             Sample catalog, fixtures, and expected outcomes
+  samples/             Sample catalog, fixtures, expected outcomes, and inbox projection
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
 drizzle/               Generated migrations and metadata
@@ -450,7 +468,9 @@ public/samples/        Five committed invoice PDFs
 scripts/
   generate-samples.ts  PDF generation
   verify-samples.ts    Corpus verification
-  extract-samples.ts   Real-model extraction + validation verification
+  extract-samples.ts   Real-model five-scenario decision verification
+  eval-invoices.ts     10-invoice real-model extraction eval
+  eval-probes.ts       Five runtime-generated extraction probes
   db-seed.ts           Demo data seeding
   db-check.ts          Schema presence check
   db-verify.ts         Transactional verification
@@ -458,16 +478,17 @@ scripts/
   lib/                 PDF and seed-data helpers
 tests/
   fixtures/            Catalog-, seed-, run-event, and report fixtures
-  ai/                  Retry-After and backoff tests
+  ai/                  Provider classification and retry tests
   validation/          Deterministic validation unit tests
   matching/            Deterministic vendor/PO/line matching tests
   decision/            Scenario, duplicate, confidence, and reason tests
-  pipeline/            Event contract and fail-closed decision tests
-  run/                 Stream decoding, run state, upload, and formatting tests
+  pipeline/            Intake, read, event, and fail-closed decision tests
+  run/                 Stream, state, upload, error-copy, and formatting tests
   report/              Live/legacy normalization, formatting, and audit export tests
   dashboard/           Filters, metrics, trend, exceptions, and PO utilization tests
   procurement/         Ledger, tolerance, projection, and formatting tests
   rules/               Defaults, schema, form conversion, options, and version tests
+  samples/             Display-only inbox projection tests
 ```
 
 ## Design system
@@ -491,7 +512,8 @@ tests/
 10. ~~Dashboard and history~~ (Phase 11)
 11. ~~Purchase orders and vendors~~ (Phase 12)
 12. ~~Rules and settings~~ (Phase 13)
-13. Hardening, deployment, and demo
+13. ~~Hardening and QA~~ (Phase 14)
+14. Deployment and demo
 
 ## License
 

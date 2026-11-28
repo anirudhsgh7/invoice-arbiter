@@ -86,7 +86,7 @@ export function PipelineTimeline({
           open={defaultOpen}
           className="rounded-lg border border-border"
         >
-          <summary className="cursor-pointer px-4 py-3 text-body-medium font-medium text-foreground">
+          <summary className="cursor-pointer rounded-sm px-4 py-3 text-body-medium font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
             Show pipeline events ({events.length})
           </summary>
           <ol className="divide-y divide-border border-t border-border">

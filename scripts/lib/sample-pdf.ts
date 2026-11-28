@@ -746,8 +746,13 @@ async function createDigitalInvoice(
   return document.save();
 }
 
+export type SamplePdfInput = Pick<
+  SampleDefinition,
+  "invoice" | "layout" | "renderMode"
+>;
+
 export async function generateSamplePdf(
-  sample: SampleDefinition,
+  sample: SamplePdfInput,
 ): Promise<Uint8Array> {
   if (sample.renderMode === "scan") {
     const document = await createScannedInvoice(sample.invoice);

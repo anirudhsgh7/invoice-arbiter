@@ -37,7 +37,7 @@ describe("fail-closed processing decisions", () => {
     expect(decision.reasons[0]?.evidence).toBe("EXTRACTION_TIMEOUT");
     expect(decision.reasons[0]?.message).toContain("extraction");
     expect(decision.nextAction).toBe(
-      "Retry the run or review the processing error.",
+      "Wait a moment, then run the invoice again.",
     );
     expect(decision.rationale).toMatch(/routed to human review/i);
     expect(decision.duplicate.found).toBe(false);
@@ -63,6 +63,30 @@ describe("fail-closed processing decisions", () => {
         (reason) => reason.code === "ALL_CHECKS_PASSED",
       ),
     ).toBe(false);
+  });
+
+  it("uses code-specific next actions", () => {
+    const rateLimited = buildProcessingErrorDecision({
+      error: new PipelineError(
+        "EXTRACTION_RATE_LIMITED",
+        429,
+        true,
+        "The extraction provider is rate limited.",
+      ),
+      stageLabel: "extraction",
+    });
+    const auth = buildProcessingErrorDecision({
+      error: new PipelineError(
+        "EXTRACTION_AUTH_ERROR",
+        502,
+        false,
+        "The extraction provider rejected the credential.",
+      ),
+      stageLabel: "extraction",
+    });
+
+    expect(rateLimited.nextAction).toContain("Wait");
+    expect(auth.nextAction).toContain("configuration");
   });
 
   it("preserves a duplicate summary when one was already found", () => {

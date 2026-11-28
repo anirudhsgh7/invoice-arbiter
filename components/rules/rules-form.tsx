@@ -1,7 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ChartColumn,
   Search,
@@ -273,6 +278,27 @@ export function RulesForm({
     saveRulesAction,
     INITIAL_STATE,
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  const formErrorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (state.status !== "invalid") {
+      return;
+    }
+
+    const form = formRef.current;
+
+    if (!form) {
+      return;
+    }
+
+    const firstInvalid = form.querySelector<HTMLElement>(
+      '[aria-invalid="true"]',
+    );
+
+    (firstInvalid ?? formErrorRef.current)?.focus();
+  }, [state]);
+
   const active =
     state.status === "saved" || state.status === "unchanged"
       ? state.snapshot
@@ -315,7 +341,11 @@ export function RulesForm({
         </div>
       </section>
 
-      <form action={formAction} className="space-y-6">
+      <form
+        ref={formRef}
+        action={formAction}
+        className="space-y-6"
+      >
         <input
           type="hidden"
           name="expectedVersion"
@@ -324,8 +354,10 @@ export function RulesForm({
 
         {errors.expectedVersion || errors.form ? (
           <div
+            ref={formErrorRef}
             role="alert"
-            className="rounded-lg border border-rejected-border bg-rejected-bg px-3 py-2 text-small text-foreground"
+            tabIndex={-1}
+            className="rounded-lg border border-rejected-border bg-rejected-bg px-3 py-2 text-small text-foreground outline-none"
           >
             {errors.expectedVersion ?? errors.form}
           </div>

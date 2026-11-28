@@ -11,6 +11,7 @@ import {
 
 import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
+import { describeRunError } from "@/lib/run/error-copy";
 import {
   decisionLabel,
   decisionTone,
@@ -26,6 +27,7 @@ type DecisionCardProps = {
   runId: string | null;
   sourceLabel: string | null;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  onRetry: () => void;
   onReset: () => void;
 };
 
@@ -40,6 +42,7 @@ export function DecisionCard({
   runId,
   sourceLabel,
   headingRef,
+  onRetry,
   onReset,
 }: DecisionCardProps) {
   const tone = decisionTone(decision.decision);
@@ -50,6 +53,15 @@ export function DecisionCard({
   const needsHuman =
     decision.decision === "needs_review" ||
     decision.decision === "rejected";
+  const processingIssue = decision.reasons.find(
+    (reason) => reason.code === "PROCESSING_ERROR",
+  );
+  const processingCopy = processingIssue
+    ? describeRunError(processingIssue.evidence ?? null, {
+        message: processingIssue.message,
+        retryable: false,
+      })
+    : null;
 
   return (
     <section
@@ -156,6 +168,52 @@ export function DecisionCard({
             })}
           </ul>
         </div>
+
+        {processingIssue && processingCopy ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-review-border bg-review-bg px-4 py-3"
+          >
+            <p className="text-micro font-medium tracking-[0.04em] text-review uppercase">
+              Processing issue
+            </p>
+            <p className="mt-1 text-body-medium font-medium text-foreground">
+              {processingCopy.title}
+            </p>
+            {processingIssue.evidence ? (
+              <p className="mt-0.5 font-mono text-micro text-muted-foreground">
+                {processingIssue.evidence}
+              </p>
+            ) : null}
+            <p className="mt-1 text-small text-foreground">
+              {processingCopy.guidance}
+            </p>
+            <p className="mt-1 text-micro text-muted-foreground">
+              No payment action was taken. The invoice was routed to
+              review.
+            </p>
+            {processingCopy.retryable ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={onRetry}
+                  className="gap-1.5"
+                >
+                  <RotateCcw
+                    className="size-3.5"
+                    aria-hidden="true"
+                  />
+                  Try again
+                </Button>
+                <span className="text-micro text-muted-foreground">
+                  A retry creates a new run. Duplicate checks still
+                  apply.
+                </span>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="rounded-lg border border-info-border bg-info-bg px-4 py-3">
           <p className="text-micro font-medium tracking-[0.04em] text-info uppercase">

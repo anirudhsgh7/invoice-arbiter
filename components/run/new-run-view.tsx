@@ -21,7 +21,10 @@ import type {
   RunViewState,
   SampleInboxItem,
 } from "@/lib/run/types";
-import { validatePdfFile } from "@/lib/run/upload";
+import {
+  validatePdfFile,
+  validatePdfSignature,
+} from "@/lib/run/upload";
 
 type NewRunViewProps = {
   samples: SampleInboxItem[];
@@ -305,7 +308,7 @@ export function NewRunView({ samples }: NewRunViewProps) {
     }
   }
 
-  function handleFiles(files: File[]) {
+  async function handleFiles(files: File[]) {
     if (busyRef.current) {
       return;
     }
@@ -325,6 +328,17 @@ export function NewRunView({ samples }: NewRunViewProps) {
 
     if (!validation.ok) {
       setUploadError(validation.message);
+      return;
+    }
+
+    const signature = await validatePdfSignature(file);
+
+    if (!signature.ok) {
+      setUploadError(signature.message);
+      return;
+    }
+
+    if (busyRef.current) {
       return;
     }
 

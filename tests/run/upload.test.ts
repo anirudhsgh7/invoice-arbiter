@@ -9,11 +9,18 @@ import {
   formatInboxTime,
   shortHash,
 } from "../../lib/run/format";
-import { validatePdfFile } from "../../lib/run/upload";
+import {
+  validatePdfFile,
+  validatePdfSignature,
+} from "../../lib/run/upload";
 import { MAX_PDF_BYTES } from "../../lib/pipeline/limits";
 
+const PDF_HEADER = new Uint8Array([
+  0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34,
+]);
+
 function pdfFile(
-  bytes = new Uint8Array([1, 2, 3]),
+  bytes = PDF_HEADER,
   name = "invoice.pdf",
   type = "application/pdf",
 ): File {
@@ -62,12 +69,53 @@ describe("PDF upload validation", () => {
     });
   });
 
-  it("allows a PDF MIME type with a non-pdf name for server validation", () => {
+  it("rejects a .pdf with a known non-PDF MIME type", () => {
     expect(
       validatePdfFile(
-        pdfFile(new Uint8Array([1]), "invoice.bin", "application/pdf"),
+        pdfFile(PDF_HEADER, "invoice.pdf", "text/plain"),
       ),
+    ).toEqual({
+      ok: false,
+      message: "Choose a PDF file.",
+    });
+  });
+
+  it("allows a PDF MIME type with a non-pdf name for server validation", () => {
+    expect(
+      validatePdfFile(pdfFile(PDF_HEADER, "invoice.bin", "application/pdf")),
     ).toEqual({ ok: true });
+  });
+});
+
+describe("PDF signature validation", () => {
+  it("accepts a file that starts with %PDF-", async () => {
+    await expect(validatePdfSignature(pdfFile())).resolves.toEqual({
+      ok: true,
+    });
+  });
+
+  it("rejects a renamed text file", async () => {
+    await expect(
+      validatePdfSignature(
+        pdfFile(
+          new TextEncoder().encode("not a pdf"),
+          "invoice.pdf",
+          "application/pdf",
+        ),
+      ),
+    ).resolves.toEqual({
+      ok: false,
+      message: "The file is not a valid PDF.",
+    });
+  });
+
+  it("rejects a file shorter than the signature", async () => {
+    await expect(
+      validatePdfSignature(pdfFile(new Uint8Array([0x25, 0x50]))),
+    ).resolves.toEqual({
+      ok: false,
+      message: "The file is not a valid PDF.",
+    });
   });
 });
 

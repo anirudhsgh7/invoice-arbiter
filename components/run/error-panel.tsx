@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, CircleX, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { describeRunError } from "@/lib/run/error-copy";
 import type { RunClientError } from "@/lib/run/types";
 
 type ErrorPanelProps = {
@@ -23,6 +24,10 @@ export function ErrorPanel({
   onReset,
 }: ErrorPanelProps) {
   const knownRunId = error.runId ?? runId;
+  const copy = describeRunError(error.code, {
+    message: error.message,
+    retryable: error.retryable,
+  });
 
   return (
     <section
@@ -44,10 +49,13 @@ export function ErrorPanel({
             tabIndex={-1}
             className="text-h3 font-semibold text-foreground outline-none"
           >
-            Run interrupted
+            {copy.title}
           </h2>
           <p className="text-small text-foreground">
             {error.message}
+          </p>
+          <p className="text-micro text-muted-foreground">
+            {copy.guidance}
           </p>
         </div>
       </div>
@@ -63,7 +71,7 @@ export function ErrorPanel({
         </div>
       ) : null}
 
-      {error.retryable ? (
+      {copy.retryable ? (
         <p className="mt-3 ml-12 text-micro text-muted-foreground">
           A retry creates a new run. Duplicate checks still apply.
         </p>
@@ -73,10 +81,10 @@ export function ErrorPanel({
         <Button type="button" variant="outline" onClick={onReset}>
           Start over
         </Button>
-        {error.retryable ? (
+        {copy.retryable ? (
           <Button type="button" onClick={onRetry} className="gap-2">
             <RotateCcw className="size-4" aria-hidden="true" />
-            Try again
+            {copy.retryLabel}
           </Button>
         ) : null}
       </div>

@@ -30,7 +30,7 @@ function PoTable({ rows }: { rows: PurchaseOrderListRow[] }) {
   return (
     <div className="hidden overflow-hidden rounded-[10px] border border-border bg-card shadow-card lg:block">
       <div
-        className="overflow-x-auto"
+        className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 focus-visible:outline-none"
         role="region"
         aria-label="Purchase orders table"
         tabIndex={0}

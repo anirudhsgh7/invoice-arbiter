@@ -18,6 +18,7 @@
     "samples:generate": "tsx scripts/generate-samples.ts",
     "samples:verify": "tsx scripts/verify-samples.ts",
     "extract:samples": "tsx scripts/extract-samples.ts",
+    "eval:invoices": "tsx scripts/eval-invoices.ts",
     "test:validation": "vitest run tests/validation",
     "test:matching": "vitest run tests/matching",
     "test": "vitest run",

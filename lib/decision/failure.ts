@@ -1,9 +1,9 @@
 import { PipelineError } from "../pipeline/errors";
+import { describeRunError } from "../run/error-copy";
 import {
   DEFAULT_DECISION_OPTIONS,
   REASON_DEFINITIONS,
 } from "./codes";
-import { buildNextAction } from "./rationale";
 import type {
   DecisionOptions,
   DecisionReason,
@@ -43,6 +43,10 @@ export function buildProcessingErrorDecision(
     source: "decision",
   };
   const reasons = [reason];
+  const copy = describeRunError(input.error.code, {
+    message: input.error.message,
+    retryable: input.error.retryable,
+  });
 
   return {
     version: 1,
@@ -50,7 +54,7 @@ export function buildProcessingErrorDecision(
     confidence: 0,
     reasons,
     duplicate: input.duplicate ?? emptyDuplicateCheck(),
-    nextAction: buildNextAction("needs_review", reasons),
+    nextAction: copy.nextAction,
     rationale:
       "The invoice could not be processed to a decision, so it was routed to human review.",
     scores: {

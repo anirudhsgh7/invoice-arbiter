@@ -69,7 +69,7 @@ function PoLinesDetail({
 
   return (
     <details className="mt-4 rounded-lg border border-border px-4 py-3">
-      <summary className="cursor-pointer text-body-medium font-medium text-foreground">
+      <summary className="cursor-pointer rounded-sm text-body-medium font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
         PO line items ({purchaseOrder.lineItems.length})
       </summary>
       <ul className="mt-2 space-y-2 text-small">

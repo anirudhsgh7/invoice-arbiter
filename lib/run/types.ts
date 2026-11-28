@@ -79,6 +79,7 @@ export type RunResultData = {
     severity: "info" | "warning" | "error";
     impact: "none" | "review" | "reject";
     message: string;
+    evidence?: string;
   }>;
   nextAction: string;
   rationale: string;

@@ -379,6 +379,12 @@ export function parseResultData(value: unknown): RunResultData {
       );
     }
 
+    const evidence =
+      typeof reason.evidence === "string" &&
+      reason.evidence.length > 0
+        ? reason.evidence.slice(0, 200)
+        : undefined;
+
     return {
       code: reason.code,
       severity:
@@ -386,6 +392,7 @@ export function parseResultData(value: unknown): RunResultData {
       impact:
         reason.impact as RunResultData["reasons"][number]["impact"],
       message: reason.message,
+      ...(evidence ? { evidence } : {}),
     };
   });
 

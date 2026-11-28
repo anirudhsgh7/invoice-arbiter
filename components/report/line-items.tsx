@@ -125,7 +125,7 @@ function InvoiceLineTable({
   return (
     <>
       <div
-        className="hidden overflow-x-auto rounded-lg border border-border md:block"
+        className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
         role="region"
         aria-label="Invoice line items table"
         tabIndex={0}
@@ -311,7 +311,7 @@ function BundledDetail({
 
   return (
     <details className="mt-1">
-      <summary className="cursor-pointer text-micro text-muted-foreground">
+      <summary className="cursor-pointer rounded-sm text-micro text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
         Bundled from {match.poLines.length} PO lines
       </summary>
       <ul className="mt-1 space-y-1 text-micro text-muted-foreground">
@@ -366,7 +366,7 @@ function LineMatchTable({
   return (
     <>
       <div
-        className="hidden overflow-x-auto rounded-lg border border-border md:block"
+        className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
         role="region"
         aria-label="Invoice to purchase order line match table"
         tabIndex={0}
@@ -600,7 +600,7 @@ function ExtractionNotes({
 
   return (
     <details className="mt-4 rounded-lg border border-border px-4 py-3">
-      <summary className="cursor-pointer text-body-medium font-medium text-foreground">
+      <summary className="cursor-pointer rounded-sm text-body-medium font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
         Extraction notes ({items.length})
       </summary>
       <ul className="mt-2 space-y-2 text-small text-muted-foreground">

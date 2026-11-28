@@ -207,7 +207,7 @@ export function DecisionTrendChart({
       </div>
 
       <details className="rounded-lg border border-border px-3 py-2">
-        <summary className="cursor-pointer text-small font-medium text-foreground">
+        <summary className="cursor-pointer rounded-sm text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
           View daily counts
         </summary>
         <div className="mt-2 overflow-x-auto">
