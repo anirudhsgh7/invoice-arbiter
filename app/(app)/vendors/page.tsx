@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
-import { Building2 } from "lucide-react";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
+import { ProcurementListSkeleton } from "@/components/procurement/procurement-skeleton";
+import { VendorDirectory } from "@/components/procurement/vendor-directory";
+import { loadVendorList } from "@/lib/procurement/repository";
 
 export const metadata: Metadata = {
   title: "Vendors",
 };
+
+async function VendorListContent() {
+  await connection();
+  const data = await loadVendorList();
+
+  return (
+    <VendorDirectory rows={data.rows} summary={data.summary} />
+  );
+}
 
 export default function VendorsPage() {
   return (
@@ -15,11 +27,11 @@ export default function VendorsPage() {
         title="Vendors"
         description="Vendor identities and approval status used during matching."
       />
-      <EmptyState
-        icon={Building2}
-        title="No vendors loaded"
-        description="Approved, pending, and blocked vendors will appear here."
-      />
+      <Suspense
+        fallback={<ProcurementListSkeleton label="Loading vendors…" />}
+      >
+        <VendorListContent />
+      </Suspense>
     </div>
   );
 }

@@ -1,11 +1,10 @@
-const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from "../ids";
 
 const MAX_FILE_NAME_LENGTH = 200;
 const FALLBACK_FILE_NAME = "invoice.pdf";
 
 export function isRunId(value: string): boolean {
-  return UUID_PATTERN.test(value);
+  return isUuid(value);
 }
 
 export function shortRunId(value: string): string {

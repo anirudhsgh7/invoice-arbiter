@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   CircleCheck,
   CircleX,
@@ -6,6 +7,10 @@ import {
 } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
+import {
+  purchaseOrderHref,
+  vendorHref,
+} from "@/lib/procurement/format";
 import {
   formatCents,
   formatConfidence,
@@ -144,19 +149,31 @@ function ReasonRow({ reason }: { reason: ReportReason }) {
 function SummaryItem({
   label,
   value,
+  href,
 }: {
   label: string;
   value: string;
+  href?: string;
 }) {
+  const valueClass =
+    "mt-0.5 block truncate text-body-medium font-medium text-foreground";
+
   return (
     <div className="min-w-0 rounded-lg border border-border px-3 py-2">
       <p className="text-micro text-muted-foreground">{label}</p>
-      <p
-        className="mt-0.5 truncate text-body-medium font-medium text-foreground"
-        title={value}
-      >
-        {value}
-      </p>
+      {href ? (
+        <Link
+          href={href}
+          className={`${valueClass} hover:text-primary hover:underline`}
+          title={value}
+        >
+          {value}
+        </Link>
+      ) : (
+        <p className={valueClass} title={value}>
+          {value}
+        </p>
+      )}
     </div>
   );
 }
@@ -285,10 +302,23 @@ export function DecisionBanner({ report }: { report: RunReport }) {
             label="Invoice"
             value={report.run.invoiceNumber ?? "—"}
           />
-          <SummaryItem label="Vendor" value={vendorName} />
+          <SummaryItem
+            label="Vendor"
+            value={vendorName}
+            href={
+              report.vendor
+                ? vendorHref(report.vendor.id)
+                : undefined
+            }
+          />
           <SummaryItem
             label="Purchase order"
             value={report.purchaseOrder?.poNumber ?? "No PO matched"}
+            href={
+              report.purchaseOrder
+                ? purchaseOrderHref(report.purchaseOrder.id)
+                : undefined
+            }
           />
           <SummaryItem
             label="Total"

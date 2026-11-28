@@ -1,17 +1,20 @@
+import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
+import {
+  purchaseOrderHref,
+  purchaseOrderStatusBadge,
+} from "@/lib/procurement/format";
 import { formatCents } from "@/lib/run/format";
 import {
   formatScore,
   formatUtcDate,
   formatYesNo,
-  humanizeCode,
 } from "@/lib/report/format";
 import type {
   ReportMatchingOptions,
   ReportPoCandidate,
-  ReportPoLineStatus,
   ReportPoPosition,
   ReportPurchaseOrder,
   ReportReason,
@@ -23,19 +26,6 @@ import {
 } from "@/lib/validation/normalize";
 
 import { ReportEmpty, ReportSection } from "./report-section";
-
-function poStatusVariant(
-  status: ReportPoLineStatus,
-): "neutral" | "review" | "rejected" {
-  switch (status) {
-    case "closed":
-      return "review";
-    case "canceled":
-      return "rejected";
-    default:
-      return "neutral";
-  }
-}
 
 function formatQuantity(value: string): string {
   const milli = parseQuantityToMilli(value);
@@ -187,14 +177,19 @@ function CandidateCard({
       : null,
   ].filter((value): value is string => value !== null);
 
+  const status = purchaseOrderStatusBadge(candidate.status);
+
   return (
     <li className="rounded-lg border border-border px-3 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-body-medium text-foreground">
+        <Link
+          href={purchaseOrderHref(candidate.poId)}
+          className="font-mono text-body-medium text-foreground hover:text-primary hover:underline"
+        >
           {candidate.poNumber}
-        </span>
-        <StatusBadge variant={poStatusVariant(candidate.status)}>
-          {humanizeCode(candidate.status)}
+        </Link>
+        <StatusBadge variant={status.variant}>
+          {status.label}
         </StatusBadge>
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-micro">
@@ -345,6 +340,7 @@ export function InvoicePoComparison({
 
   const currency = purchaseOrder.currency;
   const callout = positionCallout(poPosition, purchaseOrder);
+  const poStatus = purchaseOrderStatusBadge(purchaseOrder.status);
   const currentDiffers =
     poPosition !== null &&
     poPosition.source === "decision" &&
@@ -361,13 +357,14 @@ export function InvoicePoComparison({
     >
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-body-medium text-foreground">
-            {purchaseOrder.poNumber}
-          </span>
-          <StatusBadge
-            variant={poStatusVariant(purchaseOrder.status)}
+          <Link
+            href={purchaseOrderHref(purchaseOrder.id)}
+            className="font-mono text-body-medium text-foreground hover:text-primary hover:underline"
           >
-            {humanizeCode(purchaseOrder.status)}
+            {purchaseOrder.poNumber}
+          </Link>
+          <StatusBadge variant={poStatus.variant}>
+            {poStatus.label}
           </StatusBadge>
         </div>
         <p className="text-small text-muted-foreground">

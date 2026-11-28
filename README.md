@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 11 — the dashboard is implemented and verified. `/` now shows real KPIs, a 14-day decision trend, a filterable runs table, an exceptions queue, and PO utilization from the database. Purchase orders and vendors are next.
+> **Status:** Phase 12 — purchase orders and vendors are implemented and verified. `/purchase-orders`, `/purchase-orders/[id]`, `/vendors`, and `/vendors/[id]` show approved spend, remaining balances, split-invoice projections, vendor identity, and bidirectional links. Rules, deployment, and the demo package are next.
 
 ## What it is
 
@@ -25,7 +25,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Recharts for the dashboard trend chart; Framer Motion installed for upcoming phases
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
-- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, audit-export, and dashboard-metric tests
+- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, audit-export, dashboard-metric, and procurement-ledger tests
 
 ## Getting started
 
@@ -269,6 +269,17 @@ Phase 11 makes `/` the operations view:
 - Seed expectations: 12 processed, 7 approved (58.3%), $36,350.00 processed, $24,520.00 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026.
 - No migration, pipeline change, prompt change, sample change, or new dependency; Recharts was already installed.
 
+## Purchase orders and vendors
+
+Phase 12 makes procurement context visible:
+
+- `/purchase-orders` lists every PO with its vendor, status, total, approved billed, in-review amount, remaining balance, utilization bar, and issue date. The summary strip and per-PO ledgers use the PO currency; the summary is USD-labelled.
+- `/purchase-orders/[id]` shows the PO ledger, line items, vendor identity, and linked runs. Approved runs consume balance; review and rejected runs are separate and clearly labelled. The split-invoice projection is derived “if approved” and never mutates the stored decision or PO.
+- `/vendors` lists approved, pending, and blocked vendors with aliases, tax ID, country, PO counts, run counts, approved spend, and exceptions. `/vendors/[id]` adds the status policy callout, summary, POs, and runs.
+- Links are bidirectional: dashboard PO rows → PO detail, PO detail → vendor and runs, run reports → vendor and PO, vendor detail → POs and runs.
+- E3 is legible on PO-3011: $6,000.00 approved plus CF-2274’s $6,300.00 in review projects to $12,300.00, $300.00 over remaining and $60.00 beyond the $240.00 tolerance.
+- Empty, missing, invalid-ID, closed-PO, pending-vendor, and blocked-vendor states are explicit. No migration, pipeline change, prompt change, sample change, or new dependency was needed.
+
 ## Scripts
 
 | Command | Purpose |
@@ -300,8 +311,10 @@ Phase 11 makes `/` the operations view:
 | `/` | Dashboard with KPIs, trend, runs, exceptions, and PO utilization |
 | `/runs/new` | Upload, simulated AP inbox, and live run view |
 | `/runs/[id]` | Full read-only decision report |
-| `/purchase-orders` | Purchase orders shell |
-| `/vendors` | Vendor directory shell |
+| `/purchase-orders` | Purchase order directory with ledgers and utilization |
+| `/purchase-orders/[id]` | PO ledger, projection, line items, vendor, and linked runs |
+| `/vendors` | Vendor directory with approval status and spend |
+| `/vendors/[id]` | Vendor policy, identity, POs, and linked runs |
 | `/rules` | Rules shell |
 | `POST /api/runs` | Multipart intake and live NDJSON pipeline stream |
 | `GET /api/runs/[id]/file` | Original PDF, inline or as a download |
@@ -317,6 +330,8 @@ app/
   api/runs/[id]/audit/ Structured audit JSON export
   (app)/runs/new/      Upload, AP inbox, and live run page
   (app)/runs/[id]/     Full run report and error boundary
+  (app)/purchase-orders/  PO list and detail
+  (app)/vendors/       Vendor list and detail
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
@@ -326,6 +341,7 @@ components/
   run/                 Upload, sample inbox, live panel, stepper, log, decision
   report/              Decision banner, ledger, fields, lines, PO, PDF, audit
   dashboard/           KPIs, trend chart, filters, runs table, queue, PO summary
+  procurement/         PO ledger, line items, vendor identity, linked runs
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
@@ -371,6 +387,13 @@ lib/
     metrics.ts         Pure summary, trend, exceptions, and PO builders
     repository.ts      Server-only bounded dashboard queries
     format.ts          Trend labels, status mapping, confidence parsing
+  procurement/
+    types.ts           PO/vendor view models and ledger types
+    ledger.ts          Pure billing, tolerance, utilization, and projection math
+    format.ts          Status labels, policy copy, and detail link helpers
+    repository.ts      Server-only PO/vendor queries and ledgers
+    load.ts            React.cache detail loaders
+  ids.ts               Shared UUID validation
   validation/
     normalize.ts       Vendor/reference/currency/quantity normalization
     dates.ts           Date parsing and sanity checks
@@ -441,7 +464,8 @@ tests/
 8. ~~Live upload, sample inbox, stepper, event log, and decision card~~ (Phase 9)
 9. ~~Run report and explainability~~ (Phase 10)
 10. ~~Dashboard and history~~ (Phase 11)
-11. Purchase orders, vendors, rules, deployment, and demo
+11. ~~Purchase orders and vendors~~ (Phase 12)
+12. Rules, deployment, and demo
 
 ## License
 
