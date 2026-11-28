@@ -19,6 +19,8 @@ import {
 } from "@/lib/procurement/format";
 import { getPurchaseOrderDetail } from "@/lib/procurement/load";
 import { formatUtcDate } from "@/lib/report/format";
+import { getActiveRules } from "@/lib/rules/load";
+import { toPurchaseOrderToleranceOptions } from "@/lib/rules/options";
 
 // The page reads dynamic params and the database; allow a blocking render.
 export const instant = false;
@@ -56,7 +58,11 @@ export default async function PurchaseOrderPage({
     notFound();
   }
 
-  const detail = await getPurchaseOrderDetail(id);
+  const rules = await getActiveRules();
+  const detail = await getPurchaseOrderDetail(
+    id,
+    toPurchaseOrderToleranceOptions(rules.settings),
+  );
 
   if (!detail) {
     notFound();

@@ -10,6 +10,7 @@ import type {
   InvoiceLineMatch,
   MatchingDataset,
   MatchingIssue,
+  MatchingOptions,
   MatchingPurchaseOrder,
   PoCandidate,
   PurchaseOrderMatch,
@@ -34,13 +35,14 @@ function buildCandidate(
   po: MatchingPurchaseOrder,
   validation: ValidationResult,
   dataset: MatchingDataset,
+  options: MatchingOptions,
 ): PoCandidate {
   const invoiceTotal = validation.normalized.totalCents ?? 0;
   const billedCents = dataset.billedByPoId[po.id] ?? 0;
   const remainingCents = po.totalCents - billedCents;
   const toleranceCents = Math.max(
-    Math.round(po.totalCents * MATCHING_OPTIONS.poAmountTolerancePct),
-    MATCHING_OPTIONS.poAmountToleranceMinCents,
+    Math.round(po.totalCents * options.poAmountTolerancePct),
+    options.poAmountToleranceMinCents,
   );
   const overRemainingCents = Math.max(0, invoiceTotal - remainingCents);
   const overToleranceCents = Math.max(
@@ -84,7 +86,10 @@ function buildCandidate(
   };
 }
 
-function lineIssues(lineMatches: InvoiceLineMatch[]): MatchingIssue[] {
+function lineIssues(
+  lineMatches: InvoiceLineMatch[],
+  options: MatchingOptions,
+): MatchingIssue[] {
   const issues: MatchingIssue[] = [];
 
   for (const line of lineMatches) {
@@ -101,7 +106,7 @@ function lineIssues(lineMatches: InvoiceLineMatch[]): MatchingIssue[] {
     if (
       line.method === "single" &&
       line.priceVariancePct !== null &&
-      line.priceVariancePct > MATCHING_OPTIONS.linePriceTolerancePct
+      line.priceVariancePct > options.linePriceTolerancePct
     ) {
       issues.push(
         createMatchingIssue("LINE_PRICE_VARIANCE", {
@@ -127,7 +132,10 @@ function lineIssues(lineMatches: InvoiceLineMatch[]): MatchingIssue[] {
   return issues;
 }
 
-function candidateIssues(candidate: PoCandidate): MatchingIssue[] {
+function candidateIssues(
+  candidate: PoCandidate,
+  options: MatchingOptions,
+): MatchingIssue[] {
   const issues: MatchingIssue[] = [];
 
   if (candidate.overToleranceCents > 0) {
@@ -140,7 +148,7 @@ function candidateIssues(candidate: PoCandidate): MatchingIssue[] {
     );
   }
 
-  issues.push(...lineIssues(candidate.lineMatches));
+  issues.push(...lineIssues(candidate.lineMatches, options));
 
   return issues;
 }
@@ -172,6 +180,7 @@ function explicitMatch(
   validation: ValidationResult,
   vendor: VendorMatch,
   dataset: MatchingDataset,
+  options: MatchingOptions,
 ): PurchaseOrderMatchResult {
   const po = dataset.purchaseOrders.find(
     (candidate) => candidate.normalizedPoNumber === explicitPoNumber,
@@ -191,7 +200,7 @@ function explicitMatch(
     };
   }
 
-  const candidate = buildCandidate(po, validation, dataset);
+  const candidate = buildCandidate(po, validation, dataset, options);
   const vendorConsistent =
     vendor.matched && vendor.vendorId !== null
       ? po.vendorId === vendor.vendorId
@@ -225,7 +234,7 @@ function explicitMatch(
     );
   }
 
-  issues.push(...candidateIssues(candidate));
+  issues.push(...candidateIssues(candidate, options));
 
   return {
     match: {
@@ -255,6 +264,7 @@ function impliedMatch(
   validation: ValidationResult,
   vendor: VendorMatch,
   dataset: MatchingDataset,
+  options: MatchingOptions,
 ): PurchaseOrderMatchResult {
   if (
     !vendor.matched ||
@@ -276,7 +286,7 @@ function impliedMatch(
         po.currency === validation.normalized.currency,
     )
     .filter((po) => po.issuedAt <= validation.normalized.invoiceDate!)
-    .map((po) => buildCandidate(po, validation, dataset))
+    .map((po) => buildCandidate(po, validation, dataset, options))
     .sort(
       (left, right) =>
         right.score - left.score ||
@@ -306,7 +316,7 @@ function impliedMatch(
     };
   }
 
-  if (top.score < MATCHING_OPTIONS.poInferenceMinScore) {
+  if (top.score < options.poInferenceMinScore) {
     return {
       match: {
         ...emptyMatch("implied"),
@@ -324,7 +334,7 @@ function impliedMatch(
 
   const margin = top.score - (runnerUp?.score ?? 0);
 
-  if (margin < MATCHING_OPTIONS.poInferenceMinMargin) {
+  if (margin < options.poInferenceMinMargin) {
     return {
       match: {
         ...emptyMatch("implied"),
@@ -363,7 +373,7 @@ function impliedMatch(
       candidates,
       lineMatches: top.lineMatches,
     },
-    issues: candidateIssues(top),
+    issues: candidateIssues(top, options),
   };
 }
 
@@ -371,12 +381,19 @@ export function matchPurchaseOrder(
   validation: ValidationResult,
   vendor: VendorMatch,
   dataset: MatchingDataset,
+  options: MatchingOptions = MATCHING_OPTIONS,
 ): PurchaseOrderMatchResult {
   const explicitPoNumber = validation.normalized.normalizedPoNumber;
 
   if (explicitPoNumber !== null) {
-    return explicitMatch(explicitPoNumber, validation, vendor, dataset);
+    return explicitMatch(
+      explicitPoNumber,
+      validation,
+      vendor,
+      dataset,
+      options,
+    );
   }
 
-  return impliedMatch(validation, vendor, dataset);
+  return impliedMatch(validation, vendor, dataset, options);
 }

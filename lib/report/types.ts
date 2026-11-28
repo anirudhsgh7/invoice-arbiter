@@ -1,3 +1,5 @@
+import type { RuleSnapshot } from "../rules/types";
+
 export type ReportProvenance = "live" | "seeded";
 
 export type ReportRunStatus =
@@ -276,6 +278,7 @@ export type ReportAudit = {
   model: string | null;
   promptVersion: string | null;
   rulesVersion: number | null;
+  rulesSnapshot: RuleSnapshot | null;
   extractionMethod: ReportExtractionMethod | null;
   documentType: ReportDocumentType | null;
   source: "upload" | "sample";
@@ -296,6 +299,7 @@ export type ReportRaw = {
   validationJson: unknown;
   matchJson: unknown;
   reasonsJson: unknown;
+  rulesJson: unknown;
   rawText: string | null;
 };
 
@@ -359,6 +363,7 @@ export type ReportRunSource = {
   model: string | null;
   promptVersion: string | null;
   rulesVersion: number | null;
+  rulesJson: unknown;
   durationMs: number | null;
   failureReason: string | null;
   createdAt: string;

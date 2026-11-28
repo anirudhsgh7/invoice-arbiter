@@ -4,6 +4,7 @@ import { matchPurchaseOrder } from "./purchase-orders";
 import type {
   MatchingInput,
   MatchingIssue,
+  MatchingOptions,
   MatchingResult,
 } from "./types";
 import { matchVendor } from "./vendors";
@@ -49,16 +50,21 @@ function vendorIssues(
   return [];
 }
 
-export function matchInvoice(input: MatchingInput): MatchingResult {
+export function matchInvoice(
+  input: MatchingInput,
+  options: MatchingOptions = MATCHING_OPTIONS,
+): MatchingResult {
   const { validation, dataset } = input;
   const vendor = matchVendor(
     validation.normalized.normalizedVendorName,
     dataset.vendors,
+    options,
   );
   const purchaseOrderResult = matchPurchaseOrder(
     validation,
     vendor,
     dataset,
+    options,
   );
   const issues = [
     ...vendorIssues(vendor),
@@ -87,6 +93,6 @@ export function matchInvoice(input: MatchingInput): MatchingResult {
       unmatchedLines:
         validation.normalized.lineItems.length - matchedLines,
     },
-    options: MATCHING_OPTIONS,
+    options,
   };
 }

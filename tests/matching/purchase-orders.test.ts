@@ -9,20 +9,28 @@ import {
   buildMatchingDataset,
   cloneDataset,
 } from "../fixtures/matching";
+import { MATCHING_OPTIONS } from "../../lib/matching/defaults";
 import { matchInvoice } from "../../lib/matching/match";
+import type { MatchingOptions } from "../../lib/matching/types";
 import { validateExtraction } from "../../lib/validation/validate";
 
 const TODAY = "2026-11-27";
 
-function matchSample(id: Parameters<typeof buildValidationInput>[0]) {
+function matchSample(
+  id: Parameters<typeof buildValidationInput>[0],
+  options: MatchingOptions = MATCHING_OPTIONS,
+) {
   const validation = validateExtraction(buildValidationInput(id), {
     today: TODAY,
   });
 
-  return matchInvoice({
-    validation,
-    dataset: buildMatchingDataset(),
-  });
+  return matchInvoice(
+    {
+      validation,
+      dataset: buildMatchingDataset(),
+    },
+    options,
+  );
 }
 
 function matchRaw(raw = rawFromSample("happy")) {
@@ -86,6 +94,32 @@ describe("explicit PO matching", () => {
     );
     expect(result.reviewRequired).toBe(true);
     expect(result.rejectRecommended).toBe(false);
+  });
+
+  it("uses custom PO amount tolerances for E3", () => {
+    const wide = matchSample("split-overrun", {
+      ...MATCHING_OPTIONS,
+      poAmountTolerancePct: 0.03,
+    });
+
+    expect(wide.purchaseOrder.toleranceCents).toBe(36_000);
+    expect(wide.purchaseOrder.overToleranceCents).toBe(0);
+    expect(wide.purchaseOrder.withinTolerance).toBe(true);
+    expect(wide.issues.map((issue) => issue.code)).not.toContain(
+      "PO_OVER_REMAINING",
+    );
+
+    const narrow = matchSample("split-overrun", {
+      ...MATCHING_OPTIONS,
+      poAmountTolerancePct: 0.01,
+    });
+
+    expect(narrow.purchaseOrder.toleranceCents).toBe(12_000);
+    expect(narrow.purchaseOrder.overToleranceCents).toBe(18_000);
+    expect(narrow.purchaseOrder.withinTolerance).toBe(false);
+    expect(narrow.issues.map((issue) => issue.code)).toContain(
+      "PO_OVER_REMAINING",
+    );
   });
 
   it("flags an explicit PO that does not exist", () => {

@@ -55,6 +55,7 @@ type RunRow = {
   model: string | null;
   promptVersion: string | null;
   rulesVersion: number | null;
+  rulesJson: unknown;
   durationMs: number | null;
   failureReason: string | null;
   createdAt: Date;
@@ -96,6 +97,7 @@ const BASE_RUN_COLUMNS = {
   model: runs.model,
   promptVersion: runs.promptVersion,
   rulesVersion: runs.rulesVersion,
+  rulesJson: runs.rulesJson,
   durationMs: runs.durationMs,
   failureReason: runs.failureReason,
   createdAt: runs.createdAt,
@@ -141,6 +143,7 @@ function toRunSource(row: RunRow): ReportRunSource {
     model: row.model,
     promptVersion: row.promptVersion,
     rulesVersion: row.rulesVersion,
+    rulesJson: row.rulesJson,
     durationMs: row.durationMs,
     failureReason: row.failureReason,
     createdAt: row.createdAt.toISOString(),

@@ -23,6 +23,7 @@ export type AuditExport = {
       validationJson: unknown;
       matchJson: unknown;
       reasonsJson: unknown;
+      rulesJson: unknown;
     };
   };
 };
@@ -58,6 +59,7 @@ export function toAuditExport(
         validationJson: report.raw.validationJson,
         matchJson: report.raw.matchJson,
         reasonsJson: report.raw.reasonsJson,
+        rulesJson: report.raw.rulesJson,
       },
     },
   };

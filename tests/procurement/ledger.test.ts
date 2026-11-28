@@ -60,6 +60,28 @@ describe("purchase order ledger", () => {
     expect(ledger.currentOverToleranceCents).toBe(0);
   });
 
+  it("widens the E3 tolerance to 3% without an over-tolerance projection", () => {
+    const ledger = buildPurchaseOrderLedger(E3_AFTER_INPUT, {
+      poAmountTolerancePct: 0.03,
+      poAmountToleranceMinCents: 10_000,
+    });
+
+    expect(ledger.toleranceCents).toBe(36_000);
+    expect(ledger.projectedOverRemainingCents).toBe(30_000);
+    expect(ledger.projectedOverToleranceCents).toBe(0);
+  });
+
+  it("narrows the E3 tolerance to 1%", () => {
+    const ledger = buildPurchaseOrderLedger(E3_AFTER_INPUT, {
+      poAmountTolerancePct: 0.01,
+      poAmountToleranceMinCents: 10_000,
+    });
+
+    expect(ledger.toleranceCents).toBe(12_000);
+    expect(ledger.projectedOverRemainingCents).toBe(30_000);
+    expect(ledger.projectedOverToleranceCents).toBe(18_000);
+  });
+
   it("projects PO-6002 over balance and tolerance", () => {
     const ledger = seedLedger("po-6002");
 

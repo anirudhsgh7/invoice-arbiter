@@ -1,11 +1,11 @@
 import { PipelineError } from "../pipeline/errors";
 import {
-  AUTO_APPROVE_MIN_CONFIDENCE,
-  DUPLICATE_WINDOW_DAYS,
+  DEFAULT_DECISION_OPTIONS,
   REASON_DEFINITIONS,
 } from "./codes";
 import { buildNextAction } from "./rationale";
 import type {
+  DecisionOptions,
   DecisionReason,
   DecisionResult,
   DuplicateCheck,
@@ -26,6 +26,7 @@ export type ProcessingErrorDecisionInput = {
   error: PipelineError;
   stageLabel: string | null;
   duplicate?: DuplicateCheck;
+  options?: DecisionOptions;
 };
 
 export function buildProcessingErrorDecision(
@@ -58,9 +59,6 @@ export function buildProcessingErrorDecision(
       poScore: 0,
       arithmeticScore: 0,
     },
-    options: {
-      autoApproveMinConfidence: AUTO_APPROVE_MIN_CONFIDENCE,
-      duplicateWindowDays: DUPLICATE_WINDOW_DAYS,
-    },
+    options: input.options ?? DEFAULT_DECISION_OPTIONS,
   };
 }

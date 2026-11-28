@@ -75,6 +75,7 @@ export const runs = pgTable(
     model: text("model"),
     promptVersion: text("prompt_version"),
     rulesVersion: integer("rules_version"),
+    rulesJson: jsonb("rules_json").$type<JsonObject>(),
     durationMs: integer("duration_ms"),
     failureReason: text("failure_reason"),
     createdAt: timestamp("created_at", { withTimezone: true })

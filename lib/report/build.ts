@@ -8,6 +8,8 @@ import type {
   ReasonCode,
 } from "../decision/types";
 import { parseMoneyToCents } from "../pipeline/parse";
+import { parseStoredRuleSettings } from "../rules/settings";
+import type { RuleSnapshot } from "../rules/types";
 import {
   decisionLabel,
   decisionTone,
@@ -1132,6 +1134,42 @@ function parseMatchingOptions(
   };
 }
 
+function parseRulesSnapshot(
+  value: unknown,
+): RuleSnapshot | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const version = finiteInteger(value.version);
+  const source =
+    value.source === "settings" || value.source === "defaults"
+      ? value.source
+      : null;
+  const settings = parseStoredRuleSettings(value.settings);
+
+  if (
+    version === null ||
+    version < 1 ||
+    source === null ||
+    settings === null
+  ) {
+    return null;
+  }
+
+  let savedAt: string | null = null;
+
+  if (typeof value.savedAt === "string") {
+    const parsed = Date.parse(value.savedAt);
+
+    if (Number.isFinite(parsed)) {
+      savedAt = value.savedAt;
+    }
+  }
+
+  return { version, source, savedAt, settings };
+}
+
 function deriveProvenance(run: ReportRun): "live" | "seeded" {
   return run.model === "seed-fixture" ||
     run.promptVersion === "seed-v1"
@@ -1176,6 +1214,7 @@ export function buildRunReport(source: ReportSource): RunReport {
   const extraction = buildExtraction(run, source.run.extractionJson);
   const provenance = deriveProvenance(run);
   const matchingOptions = parseMatchingOptions(source.run.matchJson);
+  const rulesSnapshot = parseRulesSnapshot(source.run.rulesJson);
 
   return {
     version: 1,
@@ -1197,6 +1236,7 @@ export function buildRunReport(source: ReportSource): RunReport {
       model: run.model,
       promptVersion: run.promptVersion,
       rulesVersion: run.rulesVersion,
+      rulesSnapshot,
       extractionMethod: run.extractionMethod,
       documentType: run.documentType,
       source: run.source,
@@ -1216,6 +1256,7 @@ export function buildRunReport(source: ReportSource): RunReport {
       validationJson: source.run.validationJson,
       matchJson: source.run.matchJson,
       reasonsJson: source.run.reasonsJson,
+      rulesJson: source.run.rulesJson,
       rawText: source.rawText,
     },
   };

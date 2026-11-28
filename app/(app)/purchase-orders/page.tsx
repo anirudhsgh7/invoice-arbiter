@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/common/page-header";
 import { PoList } from "@/components/procurement/po-list";
 import { ProcurementListSkeleton } from "@/components/procurement/procurement-skeleton";
 import { loadPurchaseOrderList } from "@/lib/procurement/repository";
+import { getActiveRules } from "@/lib/rules/load";
+import { toPurchaseOrderToleranceOptions } from "@/lib/rules/options";
 
 export const metadata: Metadata = {
   title: "Purchase Orders",
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 
 async function PurchaseOrderListContent() {
   await connection();
-  const data = await loadPurchaseOrderList();
+  const rules = await getActiveRules();
+  const data = await loadPurchaseOrderList(
+    toPurchaseOrderToleranceOptions(rules.settings),
+  );
 
   return <PoList rows={data.rows} summary={data.summary} />;
 }

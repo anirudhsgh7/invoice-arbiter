@@ -17,6 +17,7 @@ export type PipelineErrorCode =
   | "EXTRACTION_CONTENT_FILTERED"
   | "EXTRACTION_EMPTY"
   | "DATABASE_ERROR"
+  | "RULES_UNAVAILABLE"
   | "INTERNAL_ERROR";
 
 type PipelineErrorOptions = {
@@ -89,6 +90,16 @@ export function databaseError(error: unknown): PipelineError {
     500,
     false,
     "The run could not be saved.",
+    { cause: error },
+  );
+}
+
+export function rulesUnavailableError(error: unknown): PipelineError {
+  return new PipelineError(
+    "RULES_UNAVAILABLE",
+    500,
+    false,
+    "The active rules are unavailable. Contact an administrator.",
     { cause: error },
   );
 }

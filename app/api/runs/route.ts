@@ -3,10 +3,13 @@ import { MAX_MULTIPART_BYTES } from "@/lib/pipeline/limits";
 import {
   PipelineError,
   errorResponse,
+  rulesUnavailableError,
 } from "@/lib/pipeline/errors";
 import { intakeFromFormData } from "@/lib/pipeline/intake";
 import { runPipeline } from "@/lib/pipeline/orchestrator";
 import { createRun } from "@/lib/pipeline/run-store";
+import { loadActiveRules } from "@/lib/rules/repository";
+import type { RuleSnapshot } from "@/lib/rules/types";
 
 export const maxDuration = 120;
 
@@ -42,7 +45,15 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const intake = await intakeFromFormData(formData);
-    const runId = await createRun(intake, startedAt);
+    let rules: RuleSnapshot;
+
+    try {
+      rules = await loadActiveRules();
+    } catch (error) {
+      throw rulesUnavailableError(error);
+    }
+
+    const runId = await createRun(intake, startedAt, rules);
 
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
@@ -50,6 +61,7 @@ export async function POST(request: Request): Promise<Response> {
           controller,
           runId,
           intake,
+          rules,
           startedAt,
         }).catch(() => {
           try {

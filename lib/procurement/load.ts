@@ -2,6 +2,8 @@ import "server-only";
 
 import { cache } from "react";
 
+import type { PurchaseOrderToleranceOptions } from "../rules/options";
+
 import {
   loadPurchaseOrderDetail,
   loadVendorDetail,
@@ -12,11 +14,17 @@ import type {
 } from "./types";
 
 export const getPurchaseOrderDetail = cache(
-  async (id: string): Promise<PurchaseOrderDetail | null> =>
-    loadPurchaseOrderDetail(id),
+  async (
+    id: string,
+    options?: PurchaseOrderToleranceOptions,
+  ): Promise<PurchaseOrderDetail | null> =>
+    loadPurchaseOrderDetail(id, options),
 );
 
 export const getVendorDetail = cache(
-  async (id: string): Promise<VendorDetail | null> =>
-    loadVendorDetail(id),
+  async (
+    id: string,
+    options?: PurchaseOrderToleranceOptions,
+  ): Promise<VendorDetail | null> =>
+    loadVendorDetail(id, options),
 );

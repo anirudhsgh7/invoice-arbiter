@@ -14,6 +14,7 @@ function duplicateFor(options: {
   normalizedInvoiceNumber?: string | null;
   previousRuns?: ReturnType<typeof buildPreviousRuns>;
   excludeRunId?: string | null;
+  duplicateWindowDays?: number;
 }) {
   return findDuplicate(
     {
@@ -25,6 +26,7 @@ function duplicateFor(options: {
       excludeRunId: options.excludeRunId ?? null,
     },
     options.previousRuns ?? buildPreviousRuns(),
+    options.duplicateWindowDays,
   );
 }
 
@@ -115,6 +117,15 @@ describe("duplicate detection", () => {
         vendorId: "vendor-brightline",
         normalizedInvoiceNumber: "bl-8841",
         previousRuns: outside,
+      }).found,
+    ).toBe(false);
+
+    expect(
+      duplicateFor({
+        vendorId: "vendor-brightline",
+        normalizedInvoiceNumber: "bl-8841",
+        previousRuns: within,
+        duplicateWindowDays: 364,
       }).found,
     ).toBe(false);
   });

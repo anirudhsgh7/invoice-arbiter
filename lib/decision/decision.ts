@@ -1,7 +1,6 @@
 import { computeDecisionConfidence, isLowConfidence } from "./confidence";
 import {
-  AUTO_APPROVE_MIN_CONFIDENCE,
-  DUPLICATE_WINDOW_DAYS,
+  DEFAULT_DECISION_OPTIONS,
   IMPACT_RANK,
   MULTI_INSTANCE_REASON_CODES,
   REASON_DEFINITIONS,
@@ -11,6 +10,7 @@ import {
 import { buildNextAction, buildRationale } from "./rationale";
 import type {
   DecisionInput,
+  DecisionOptions,
   DecisionReason,
   DecisionResult,
   DecisionStatus,
@@ -146,7 +146,10 @@ function processingErrorReason(message?: string): DecisionReason {
   };
 }
 
-function processingErrorDecision(input: DecisionInput): DecisionResult {
+function processingErrorDecision(
+  input: DecisionInput,
+  options: DecisionOptions,
+): DecisionResult {
   const reason = processingErrorReason();
   const reasons = [reason];
 
@@ -164,14 +167,14 @@ function processingErrorDecision(input: DecisionInput): DecisionResult {
       poScore: 0,
       arithmeticScore: 0,
     },
-    options: {
-      autoApproveMinConfidence: AUTO_APPROVE_MIN_CONFIDENCE,
-      duplicateWindowDays: DUPLICATE_WINDOW_DAYS,
-    },
+    options,
   };
 }
 
-function decide(input: DecisionInput): DecisionResult {
+function decide(
+  input: DecisionInput,
+  options: DecisionOptions,
+): DecisionResult {
   const reasons = mergeReasons([
     ...duplicateReasons(input),
     ...input.validation.issues.map(reasonFromValidation),
@@ -241,14 +244,19 @@ function decide(input: DecisionInput): DecisionResult {
     status = "rejected";
   } else if (hasImpact(reasons, "review")) {
     status = "needs_review";
-  } else if (isLowConfidence(explanation.rawConfidence)) {
+  } else if (
+    isLowConfidence(
+      explanation.rawConfidence,
+      options.autoApproveMinConfidence,
+    )
+  ) {
     const definition = REASON_DEFINITIONS.LOW_EXTRACTION_CONFIDENCE;
 
     reasons.push({
       code: "LOW_EXTRACTION_CONFIDENCE",
       severity: definition.severity,
       impact: definition.impact,
-      message: `Decision confidence ${explanation.roundedConfidence.toFixed(3)} is below the auto-approval threshold ${AUTO_APPROVE_MIN_CONFIDENCE.toFixed(2)}.`,
+      message: `Decision confidence ${explanation.roundedConfidence.toFixed(3)} is below the auto-approval threshold ${options.autoApproveMinConfidence.toFixed(2)}.`,
       source: "decision",
     });
     status = "needs_review";
@@ -284,17 +292,17 @@ function decide(input: DecisionInput): DecisionResult {
     nextAction: buildNextAction(status, sortedReasons),
     rationale: buildRationale(status, sortedReasons),
     scores: explanation.scores,
-    options: {
-      autoApproveMinConfidence: AUTO_APPROVE_MIN_CONFIDENCE,
-      duplicateWindowDays: DUPLICATE_WINDOW_DAYS,
-    },
+    options,
   };
 }
 
-export function decideInvoice(input: DecisionInput): DecisionResult {
+export function decideInvoice(
+  input: DecisionInput,
+  options: DecisionOptions = DEFAULT_DECISION_OPTIONS,
+): DecisionResult {
   try {
-    return decide(input);
+    return decide(input, options);
   } catch {
-    return processingErrorDecision(input);
+    return processingErrorDecision(input, options);
   }
 }

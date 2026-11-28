@@ -10,7 +10,6 @@ import {
   getModelId,
 } from "../ai/gemini";
 import { PROMPT_VERSION } from "../ai/prompt";
-import { DECISION_RULES_VERSION } from "../decision/codes";
 import { decideInvoice } from "../decision/decision";
 import { findDuplicate } from "../decision/duplicate";
 import {
@@ -25,6 +24,12 @@ import type {
 import { matchInvoice } from "../matching/match";
 import { loadMatchingDataset } from "../matching/repository";
 import type { MatchingResult } from "../matching/types";
+import {
+  toDecisionOptions,
+  toMatchingOptions,
+  toValidationOptions,
+} from "../rules/options";
+import type { RuleSnapshot } from "../rules/types";
 import { currentUtcDate } from "../validation/dates";
 import type { ValidationResult } from "../validation/types";
 import { validateExtraction } from "../validation/validate";
@@ -61,6 +66,7 @@ type PipelineContext = {
   controller: ReadableStreamDefaultController<Uint8Array>;
   runId: string;
   intake: IntakeResult;
+  rules: RuleSnapshot;
   startedAt: number;
 };
 
@@ -116,12 +122,17 @@ function intakeData(intake: IntakeResult): Record<string, unknown> {
   };
 }
 
-function runCreatedData(intake: IntakeResult): Record<string, unknown> {
+function runCreatedData(
+  intake: IntakeResult,
+  rules: RuleSnapshot,
+): Record<string, unknown> {
   return {
     ...intakeData(intake),
     mimeType: intake.mimeType,
     sampleId: intake.sampleId,
     runStatus: "processing",
+    rulesVersion: rules.version,
+    rulesSource: rules.source,
   };
 }
 
@@ -221,6 +232,7 @@ function resultData(input: {
   matching: MatchingResult | null;
   outcome: ExtractionOutcome | null;
   extractionFailure: ExtractionFailure | null;
+  rulesVersion: number;
   startedAt: number;
   completedAt: Date;
 }): Record<string, unknown> {
@@ -296,7 +308,7 @@ function resultData(input: {
     purchaseOrder,
     model: input.outcome?.model ?? input.extractionFailure?.model ?? null,
     promptVersion,
-    rulesVersion: DECISION_RULES_VERSION,
+    rulesVersion: input.rulesVersion,
     durationMs: Math.max(
       0,
       input.completedAt.getTime() - input.startedAt,
@@ -321,6 +333,7 @@ function terminalResultDraft(input: {
   matching: MatchingResult | null;
   outcome: ExtractionOutcome | null;
   extractionFailure: ExtractionFailure | null;
+  rulesVersion: number;
   startedAt: number;
   completedAt: Date;
 }) {
@@ -396,7 +409,11 @@ export async function runPipeline(
   let recordStarted = false;
 
   try {
-    await writer.emit(runCreatedDraft(runCreatedData(context.intake)));
+    await writer.emit(
+      runCreatedDraft(
+        runCreatedData(context.intake, context.rules),
+      ),
+    );
 
     await writer.emit(stageStartedDraft("intake", "Started intake"));
     await writer.emit(
@@ -523,10 +540,13 @@ export async function runPipeline(
     let validated: ValidationResult;
 
     try {
-      validated = validateExtraction({
-        raw: extraction.outcome.raw,
-        extraction: extraction.outcome.extraction,
-      });
+      validated = validateExtraction(
+        {
+          raw: extraction.outcome.raw,
+          extraction: extraction.outcome.extraction,
+        },
+        toValidationOptions(context.rules.settings),
+      );
     } catch (error) {
       const pipelineError = PipelineError.from(error);
 
@@ -572,7 +592,10 @@ export async function runPipeline(
         throw databaseError(error);
       }
 
-      matched = matchInvoice({ validation: validated, dataset });
+      matched = matchInvoice(
+        { validation: validated, dataset },
+        toMatchingOptions(context.rules.settings),
+      );
       state.matching = matched;
 
       let previousRuns;
@@ -593,6 +616,7 @@ export async function runPipeline(
           excludeRunId: context.runId,
         },
         previousRuns,
+        context.rules.settings.duplicateWindowDays,
       );
 
       await writer.emit(
@@ -642,11 +666,14 @@ export async function runPipeline(
     );
     decideStarted = true;
 
-    decision = decideInvoice({
-      validation: validated,
-      matching: matched,
-      duplicate,
-    });
+    decision = decideInvoice(
+      {
+        validation: validated,
+        matching: matched,
+        duplicate,
+      },
+      toDecisionOptions(context.rules.settings),
+    );
 
     await writer.emit(
       stageCompletedDraft(
@@ -678,6 +705,7 @@ export async function runPipeline(
         matching: matched,
         outcome: state.outcome,
         extractionFailure: state.extractionFailure,
+        rulesVersion: context.rules.version,
         startedAt: context.startedAt,
         completedAt,
       }),
@@ -741,6 +769,7 @@ export async function runPipeline(
       error: pipelineError,
       stageLabel: stageLabel(currentStage),
       duplicate,
+      options: toDecisionOptions(context.rules.settings),
     });
 
     try {
@@ -781,6 +810,7 @@ export async function runPipeline(
           matching: state.matching,
           outcome: state.outcome,
           extractionFailure: state.extractionFailure,
+          rulesVersion: context.rules.version,
           startedAt: context.startedAt,
           completedAt,
         }),

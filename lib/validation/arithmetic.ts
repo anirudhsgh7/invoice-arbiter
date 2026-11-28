@@ -1,6 +1,9 @@
+import { DEFAULT_RULE_SETTINGS } from "../rules/defaults";
+
 import type { NormalizedLineItem, TaxMode } from "./types";
 
-export const DEFAULT_ARITHMETIC_TOLERANCE_CENTS = 5;
+export const DEFAULT_ARITHMETIC_TOLERANCE_CENTS =
+  DEFAULT_RULE_SETTINGS.arithmeticToleranceCents;
 
 export type LineArithmeticStatus = "pass" | "fail" | "skipped";
 

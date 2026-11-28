@@ -2,6 +2,7 @@ import { MATCHING_OPTIONS, VENDOR_CANDIDATE_LIMIT } from "./defaults";
 import { normalizeVendorName } from "../validation/normalize";
 import { roundScore, textSimilarity } from "./similarity";
 import type {
+  MatchingOptions,
   MatchingVendor,
   VendorCandidate,
   VendorMatch,
@@ -70,6 +71,7 @@ function scoreVendor(
 export function matchVendor(
   normalizedVendorName: string | null,
   vendors: MatchingVendor[],
+  options: MatchingOptions = MATCHING_OPTIONS,
 ): VendorMatch {
   if (normalizedVendorName === null || normalizedVendorName.length === 0) {
     return {
@@ -98,8 +100,8 @@ export function matchVendor(
   const runnerUp = candidates[1];
   const margin = top ? top.score - (runnerUp?.score ?? 0) : 0;
 
-  if (top && top.score >= MATCHING_OPTIONS.vendorMatchMinScore) {
-    if (margin < MATCHING_OPTIONS.vendorAmbiguityMargin) {
+  if (top && top.score >= options.vendorMatchMinScore) {
+    if (margin < options.vendorAmbiguityMargin) {
       return {
         matched: false,
         ambiguous: true,

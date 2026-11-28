@@ -105,6 +105,11 @@ export type DecisionScores = {
   arithmeticScore: number;
 };
 
+export type DecisionOptions = {
+  autoApproveMinConfidence: number;
+  duplicateWindowDays: number;
+};
+
 export type DecisionResult = {
   version: 1;
   status: DecisionStatus;
@@ -114,10 +119,7 @@ export type DecisionResult = {
   nextAction: string;
   rationale: string;
   scores: DecisionScores;
-  options: {
-    autoApproveMinConfidence: number;
-    duplicateWindowDays: number;
-  };
+  options: DecisionOptions;
 };
 
 export type DecisionInput = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { decideInvoice } from "../../lib/decision/decision";
 import { decideSample } from "../fixtures/decision";
 
 describe("decision scenarios", () => {
@@ -78,6 +79,30 @@ describe("decision scenarios", () => {
     expect(decision.nextAction).toBe(
       "Confirm the purchase order reference or resolve the candidate ambiguity.",
     );
+  });
+
+  it("uses custom auto-approve and duplicate options", () => {
+    const sample = decideSample("happy");
+    const result = decideInvoice(
+      {
+        validation: sample.validation,
+        matching: sample.matching,
+        duplicate: sample.duplicate,
+      },
+      {
+        autoApproveMinConfidence: 1.01,
+        duplicateWindowDays: 30,
+      },
+    );
+
+    expect(result.status).toBe("needs_review");
+    expect(result.reasons.map((reason) => reason.code)).toContain(
+      "LOW_EXTRACTION_CONFIDENCE",
+    );
+    expect(result.options).toEqual({
+      autoApproveMinConfidence: 1.01,
+      duplicateWindowDays: 30,
+    });
   });
 
   it("keeps confidence and rationale present for every scenario", () => {

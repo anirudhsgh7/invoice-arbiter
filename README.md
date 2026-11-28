@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 12 — purchase orders and vendors are implemented and verified. `/purchase-orders`, `/purchase-orders/[id]`, `/vendors`, and `/vendors/[id]` show approved spend, remaining balances, split-invoice projections, vendor identity, and bidirectional links. Rules, deployment, and the demo package are next.
+> **Status:** Phase 13 — rules and settings are implemented and verified. `/rules` now persists versioned tolerances and thresholds, new runs record the exact rules snapshot they used, and run reports show the policy in effect. Deployment and the demo package are next.
 
 ## What it is
 
@@ -25,7 +25,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 - Recharts for the dashboard trend chart; Framer Motion installed for upcoming phases
 - Google Gemini via the Vercel AI SDK 7 and `@ai-sdk/google`
 - Fixtures: `pdf-lib` + `sharp`; PDF reading and extraction verification: `unpdf`
-- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, audit-export, dashboard-metric, and procurement-ledger tests
+- Tests: Vitest for deterministic validation, matching, decision, stream-contract, run-state, upload, retry, report-normalization, formatting, audit-export, dashboard-metric, procurement-ledger, and rule-settings tests
 
 ## Getting started
 
@@ -280,6 +280,18 @@ Phase 12 makes procurement context visible:
 - E3 is legible on PO-3011: $6,000.00 approved plus CF-2274’s $6,300.00 in review projects to $12,300.00, $300.00 over remaining and $60.00 beyond the $240.00 tolerance.
 - Empty, missing, invalid-ID, closed-PO, pending-vendor, and blocked-vendor states are explicit. No migration, pipeline change, prompt change, sample change, or new dependency was needed.
 
+## Rules and settings
+
+Phase 13 makes the deterministic policy visible and editable:
+
+- `/rules` shows the active policy version with its source (“Built-in defaults” or a saved timestamp), grouped tolerance, matching, and decision fields, and a read-only fixed-safeguards card.
+- The ten editable values are PO amount tolerance and minimum, line price tolerance, arithmetic tolerance, vendor match minimum and margin, PO inference minimum and margin, auto-approve confidence, and duplicate lookback window.
+- Saves are validated server-side, reject stale tabs with a version conflict, and only increment the version when a value actually changes.
+- New runs resolve the active rules once, use them in validation, matching, duplicate detection, and decision, and store `rules_version` plus the exact `rules_json` snapshot. In-flight and historical runs are unaffected by later edits.
+- Run reports show “Rules in effect”; seeded runs state that their exact snapshot was not recorded. The audit JSON includes the snapshot.
+- PO and vendor ledgers use the active PO amount tolerance. At the default 2.0%, E3 is $60.00 beyond PO-3011’s $240.00 tolerance; at 3.0% it auto-approves; at 1.0% it is $180.00 beyond tolerance.
+- `demo:reset` drops saved rules and returns to built-in v1 defaults.
+
 ## Scripts
 
 | Command | Purpose |
@@ -301,7 +313,7 @@ Phase 12 makes procurement context visible:
 | `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
-| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, dashboard, and retry tests |
+| `npm test` | Run all validation, matching, decision, pipeline, run-view, report, dashboard, procurement, and rules tests |
 | `npm run demo:reset` | Reset the database and reseed the demo |
 
 ## Routes
@@ -315,7 +327,7 @@ Phase 12 makes procurement context visible:
 | `/purchase-orders/[id]` | PO ledger, projection, line items, vendor, and linked runs |
 | `/vendors` | Vendor directory with approval status and spend |
 | `/vendors/[id]` | Vendor policy, identity, POs, and linked runs |
-| `/rules` | Rules shell |
+| `/rules` | Versioned tolerances, thresholds, and fixed safeguards |
 | `POST /api/runs` | Multipart intake and live NDJSON pipeline stream |
 | `GET /api/runs/[id]/file` | Original PDF, inline or as a download |
 | `GET /api/runs/[id]/audit` | Structured audit JSON attachment |
@@ -332,6 +344,7 @@ app/
   (app)/runs/[id]/     Full run report and error boundary
   (app)/purchase-orders/  PO list and detail
   (app)/vendors/       Vendor list and detail
+  (app)/rules/         Rules page and save action
   globals.css          Design tokens and Tailwind setup
   icon.svg             Favicon mark
   layout.tsx           Root layout, fonts, metadata
@@ -339,9 +352,10 @@ app/
 components/
   common/              Page header, empty state, status badge
   run/                 Upload, sample inbox, live panel, stepper, log, decision
-  report/              Decision banner, ledger, fields, lines, PO, PDF, audit
+  report/              Decision banner, ledger, fields, lines, PO, rules, PDF, audit
   dashboard/           KPIs, trend chart, filters, runs table, queue, PO summary
   procurement/         PO ledger, line items, vendor identity, linked runs
+  rules/               Rule form, fields, status, safeguards, skeleton
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
@@ -393,6 +407,15 @@ lib/
     format.ts          Status labels, policy copy, and detail link helpers
     repository.ts      Server-only PO/vendor queries and ledgers
     load.ts            React.cache detail loaders
+  rules/
+    types.ts           Rule settings, snapshots, and save-state types
+    defaults.ts        Built-in v1 defaults and snapshot factory
+    settings.ts        Strict schema, form parsing, versioning helpers
+    form.ts            Client-safe form value conversion
+    options.ts         Mapping to validation/matching/decision options
+    format.ts          Percent, money, margin, source, and version labels
+    repository.ts      Server-only settings read/write and optimistic versions
+    load.ts            React.cache active-rules loader
   ids.ts               Shared UUID validation
   validation/
     normalize.ts       Vendor/reference/currency/quantity normalization
@@ -443,6 +466,8 @@ tests/
   run/                 Stream decoding, run state, upload, and formatting tests
   report/              Live/legacy normalization, formatting, and audit export tests
   dashboard/           Filters, metrics, trend, exceptions, and PO utilization tests
+  procurement/         Ledger, tolerance, projection, and formatting tests
+  rules/               Defaults, schema, form conversion, options, and version tests
 ```
 
 ## Design system
@@ -465,7 +490,8 @@ tests/
 9. ~~Run report and explainability~~ (Phase 10)
 10. ~~Dashboard and history~~ (Phase 11)
 11. ~~Purchase orders and vendors~~ (Phase 12)
-12. Rules, deployment, and demo
+12. ~~Rules and settings~~ (Phase 13)
+13. Hardening, deployment, and demo
 
 ## License
 

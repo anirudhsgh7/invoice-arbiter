@@ -1,14 +1,10 @@
-import { MATCHING_OPTIONS } from "../matching/defaults";
+import { DEFAULT_RULE_SETTINGS } from "../rules/defaults";
+import type { PurchaseOrderToleranceOptions } from "../rules/options";
 
 import type {
   PurchaseOrderLedger,
   PurchaseOrderLedgerInput,
 } from "./types";
-
-export const PO_TOLERANCE_PCT =
-  MATCHING_OPTIONS.poAmountTolerancePct;
-export const PO_TOLERANCE_MIN_CENTS =
-  MATCHING_OPTIONS.poAmountToleranceMinCents;
 
 function nonNegativeInt(value: number): number {
   return Number.isFinite(value)
@@ -35,14 +31,15 @@ function percentage(
 
 export function buildPurchaseOrderLedger(
   input: PurchaseOrderLedgerInput,
+  options: PurchaseOrderToleranceOptions = DEFAULT_RULE_SETTINGS,
 ): PurchaseOrderLedger {
   const totalCents = nonNegativeInt(input.totalCents);
   const approvedCents = nonNegativeInt(input.approvedCents);
   const pendingCents = nonNegativeInt(input.pendingCents);
   const rejectedCents = nonNegativeInt(input.rejectedCents);
   const toleranceCents = Math.max(
-    Math.round(totalCents * PO_TOLERANCE_PCT),
-    PO_TOLERANCE_MIN_CENTS,
+    Math.round(totalCents * options.poAmountTolerancePct),
+    options.poAmountToleranceMinCents,
   );
   const remainingCents = totalCents - approvedCents;
   const projectedCents = approvedCents + pendingCents;

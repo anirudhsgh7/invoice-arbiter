@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { isUuid } from "@/lib/ids";
 import { vendorStatusBadge } from "@/lib/procurement/format";
 import { getVendorDetail } from "@/lib/procurement/load";
+import { getActiveRules } from "@/lib/rules/load";
+import { toPurchaseOrderToleranceOptions } from "@/lib/rules/options";
 
 // The page reads dynamic params and the database; allow a blocking render.
 export const instant = false;
@@ -50,7 +52,11 @@ export default async function VendorPage({
     notFound();
   }
 
-  const detail = await getVendorDetail(id);
+  const rules = await getActiveRules();
+  const detail = await getVendorDetail(
+    id,
+    toPurchaseOrderToleranceOptions(rules.settings),
+  );
 
   if (!detail) {
     notFound();

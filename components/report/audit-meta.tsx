@@ -1,6 +1,7 @@
 import { Download, FileJson } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { formatRuleSource } from "@/lib/rules/format";
 import { formatDuration, formatFileSize } from "@/lib/run/format";
 import {
   formatUtcDateTime,
@@ -98,6 +99,11 @@ export function AuditMeta({ report }: { report: RunReport }) {
         <MetaRow label="Rules">
           {run.rulesVersion !== null ? `v${run.rulesVersion}` : "—"}
         </MetaRow>
+        {report.audit.rulesSnapshot ? (
+          <MetaRow label="Rules source">
+            {formatRuleSource(report.audit.rulesSnapshot.source)}
+          </MetaRow>
+        ) : null}
         <MetaRow label="Extraction method">
           {run.extractionMethod
             ? humanizeCode(run.extractionMethod)

@@ -53,6 +53,7 @@ describe("audit export", () => {
     expect(audit.audit.raw.reasonsJson).toBe(
       source.run.reasonsJson,
     );
+    expect(audit.audit.raw.rulesJson).toBe(source.run.rulesJson);
     expect(hasKey(audit, "fileData")).toBe(false);
     expect(JSON.stringify(audit)).not.toContain("fileData");
     expect(JSON.parse(JSON.stringify(audit))).toEqual(audit);

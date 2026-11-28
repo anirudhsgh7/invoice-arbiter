@@ -15,12 +15,16 @@ function sortRuns(runs: PreviousRun[]): PreviousRun[] {
   );
 }
 
-function isWithinWindow(run: PreviousRun, todayMs: number): boolean {
+function isWithinWindow(
+  run: PreviousRun,
+  todayMs: number,
+  windowDays: number,
+): boolean {
   const createdMs = Date.parse(run.createdAt);
 
   return (
     Number.isFinite(createdMs) &&
-    createdMs >= todayMs - DUPLICATE_WINDOW_DAYS * MS_PER_DAY
+    createdMs >= todayMs - windowDays * MS_PER_DAY
   );
 }
 
@@ -78,6 +82,7 @@ function duplicateFromRun(
 export function findDuplicate(
   input: DuplicateCheckInput,
   previousRuns: PreviousRun[],
+  duplicateWindowDays = DUPLICATE_WINDOW_DAYS,
 ): DuplicateCheck {
   const todayMs = Date.parse(`${input.today}T00:00:00.000Z`);
   const referenceMs = Number.isFinite(todayMs) ? todayMs : Date.now();
@@ -87,7 +92,9 @@ export function findDuplicate(
       run.id !== (input.excludeRunId ?? null),
   );
   const candidates = sortRuns(
-    eligible.filter((run) => isWithinWindow(run, referenceMs)),
+    eligible.filter((run) =>
+      isWithinWindow(run, referenceMs, duplicateWindowDays),
+    ),
   );
 
   const fileHashMatch = candidates.find(

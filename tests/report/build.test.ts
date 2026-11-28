@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildRunReport } from "../../lib/report/build";
+import { DEFAULT_RULE_SETTINGS } from "../../lib/rules/defaults";
 import type {
   ReportPoLine,
   ReportPurchaseOrderSource,
@@ -469,6 +470,40 @@ describe("run report builder", () => {
     expect(report.audit.matchingOptions?.poInferenceMinMargin).toBe(
       0.08,
     );
+  });
+
+  it("parses the recorded rules snapshot and keeps the raw JSON", () => {
+    const snapshot = {
+      version: 2,
+      source: "settings" as const,
+      savedAt: "2026-11-28T10:04:00.000Z",
+      settings: {
+        ...DEFAULT_RULE_SETTINGS,
+        poAmountTolerancePct: 0.03,
+      },
+    };
+    const report = buildRunReport(
+      makeLiveReportSource({ run: { rulesJson: snapshot } }),
+    );
+
+    expect(report.audit.rulesSnapshot).toEqual(snapshot);
+    expect(report.raw.rulesJson).toEqual(snapshot);
+  });
+
+  it("does not fabricate a rules snapshot from malformed data", () => {
+    const report = buildRunReport(
+      makeLiveReportSource({
+        run: {
+          rulesJson: {
+            version: 2,
+            source: "settings",
+            settings: { poAmountTolerancePct: 0.03 },
+          },
+        },
+      }),
+    );
+
+    expect(report.audit.rulesSnapshot).toBeNull();
   });
 
   it("maps extracted fields, confidence, evidence, and check details", () => {

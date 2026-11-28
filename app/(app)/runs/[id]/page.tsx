@@ -13,6 +13,7 @@ import { InvoicePoComparison } from "@/components/report/invoice-po-comparison";
 import { LineItems } from "@/components/report/line-items";
 import { PdfPreview } from "@/components/report/pdf-preview";
 import { PipelineTimeline } from "@/components/report/pipeline-timeline";
+import { RulesInEffect } from "@/components/report/rules-in-effect";
 import { Button } from "@/components/ui/button";
 import { humanizeCode } from "@/lib/report/format";
 import { isRunId, shortRunId } from "@/lib/report/http";
@@ -147,6 +148,7 @@ export default async function RunDetailPage({
             matchingOptions={report.audit.matchingOptions}
             reasons={report.decision?.reasons ?? []}
           />
+          <RulesInEffect report={report} />
           {report.duplicateOf ? (
             <DuplicateCard duplicate={report.duplicateOf} />
           ) : null}

@@ -7,9 +7,9 @@ import { runEvents, runs } from "@/lib/db/schema";
 import type { JsonObject, JsonValue } from "@/lib/db/json";
 
 import { PROMPT_VERSION } from "../ai/prompt";
-import { DECISION_RULES_VERSION } from "../decision/codes";
 import type { DecisionResult } from "../decision/types";
 import type { MatchingResult } from "../matching/types";
+import type { RuleSnapshot } from "../rules/types";
 import type { ValidationResult } from "../validation/types";
 import {
   PipelineError,
@@ -206,6 +206,7 @@ function elapsedMs(startedAt: number, completedAt: Date): number {
 export async function createRun(
   intake: IntakeResult,
   startedAt: number,
+  rules: RuleSnapshot,
 ): Promise<string> {
   try {
     const [row] = await getDb()
@@ -213,6 +214,8 @@ export async function createRun(
       .values({
         ...baseFileFields(intake),
         status: "processing",
+        rulesVersion: rules.version,
+        rulesJson: rules as unknown as JsonObject,
         createdAt: new Date(startedAt),
       })
       .returning({ id: runs.id });
@@ -287,7 +290,6 @@ export async function completeRun(input: CompleteRunInput): Promise<void> {
           nextAction: input.decision.nextAction,
           model: modelId(input),
           promptVersion: promptVersion(input),
-          rulesVersion: DECISION_RULES_VERSION,
           durationMs: elapsedMs(input.startedAt, input.completedAt),
           failureReason: input.failureReason,
           completedAt: input.completedAt,
@@ -350,7 +352,6 @@ export async function failRun(input: FailRunInput): Promise<void> {
         nextAction: null,
         model: modelId(input),
         promptVersion: promptVersion(input),
-        rulesVersion: DECISION_RULES_VERSION,
         durationMs: elapsedMs(input.startedAt, input.completedAt),
         failureReason: toFailureReason(input.error),
         completedAt: input.completedAt,

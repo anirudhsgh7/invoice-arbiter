@@ -20,6 +20,8 @@ import {
 } from "@/lib/db/schema";
 
 import { parseConfidenceString } from "../dashboard/format";
+import { DEFAULT_RULE_SETTINGS } from "../rules/defaults";
+import type { PurchaseOrderToleranceOptions } from "../rules/options";
 import { buildPurchaseOrderLedger } from "./ledger";
 import type {
   ProcurementDecision,
@@ -160,21 +162,26 @@ function poAggregateKey(poId: string, currency: string): string {
 function toPoLedger(
   totalCents: number,
   aggregate: PoAggregate,
+  options: PurchaseOrderToleranceOptions,
 ): PurchaseOrderLedger {
-  return buildPurchaseOrderLedger({
-    totalCents,
-    approvedCents: aggregate.approvedCents,
-    pendingCents: aggregate.pendingCents,
-    rejectedCents: aggregate.rejectedCents,
-    approvedRunCount: aggregate.approvedRunCount,
-    pendingRunCount: aggregate.pendingRunCount,
-    rejectedRunCount: aggregate.rejectedRunCount,
-  });
+  return buildPurchaseOrderLedger(
+    {
+      totalCents,
+      approvedCents: aggregate.approvedCents,
+      pendingCents: aggregate.pendingCents,
+      rejectedCents: aggregate.rejectedCents,
+      approvedRunCount: aggregate.approvedRunCount,
+      pendingRunCount: aggregate.pendingRunCount,
+      rejectedRunCount: aggregate.rejectedRunCount,
+    },
+    options,
+  );
 }
 
 function toPoListRow(
   base: PoBaseRow,
   aggregate: PoAggregate,
+  options: PurchaseOrderToleranceOptions,
 ): PurchaseOrderListRow {
   return {
     id: base.id,
@@ -186,7 +193,7 @@ function toPoListRow(
     currency: base.currency,
     issuedAt: base.issuedAt,
     status: base.status,
-    ledger: toPoLedger(base.totalCents, aggregate),
+    ledger: toPoLedger(base.totalCents, aggregate, options),
   };
 }
 
@@ -486,7 +493,9 @@ function toVendorSummary(
   };
 }
 
-export async function loadPurchaseOrderList(): Promise<PurchaseOrderListData> {
+export async function loadPurchaseOrderList(
+  options: PurchaseOrderToleranceOptions = DEFAULT_RULE_SETTINGS,
+): Promise<PurchaseOrderListData> {
   const db = getDb();
   const [bases, aggregates] = await Promise.all([
     loadPoBaseRows(db),
@@ -496,6 +505,7 @@ export async function loadPurchaseOrderList(): Promise<PurchaseOrderListData> {
     toPoListRow(
       base,
       aggregateFor(aggregates, base.id, base.currency),
+      options,
     ),
   );
   const usdRows = rows.filter(
@@ -530,6 +540,7 @@ export async function loadPurchaseOrderList(): Promise<PurchaseOrderListData> {
 
 export async function loadPurchaseOrderDetail(
   id: string,
+  options: PurchaseOrderToleranceOptions = DEFAULT_RULE_SETTINGS,
 ): Promise<PurchaseOrderDetail | null> {
   const db = getDb();
   const [bases, aggregates, lineItems, runsForPo] =
@@ -549,6 +560,7 @@ export async function loadPurchaseOrderDetail(
     po: toPoListRow(
       base,
       aggregateFor(aggregates, base.id, base.currency),
+      options,
     ),
     vendor: vendorFromPoRow(base),
     lineItems,
@@ -608,6 +620,7 @@ export async function loadVendorList(): Promise<VendorListData> {
 
 export async function loadVendorDetail(
   id: string,
+  options: PurchaseOrderToleranceOptions = DEFAULT_RULE_SETTINGS,
 ): Promise<VendorDetail | null> {
   const db = getDb();
   const [vendorRows, poBases, runsForVendor, runAggregates] =
@@ -634,6 +647,7 @@ export async function loadVendorDetail(
     toPoListRow(
       base,
       aggregateFor(aggregates, base.id, base.currency),
+      options,
     ),
   );
   const runAggregate =

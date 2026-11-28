@@ -76,6 +76,9 @@ export function computeDecisionConfidence(
   };
 }
 
-export function isLowConfidence(rawConfidence: number): boolean {
-  return rawConfidence < AUTO_APPROVE_MIN_CONFIDENCE;
+export function isLowConfidence(
+  rawConfidence: number,
+  threshold = AUTO_APPROVE_MIN_CONFIDENCE,
+): boolean {
+  return rawConfidence < threshold;
 }

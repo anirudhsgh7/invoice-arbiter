@@ -169,6 +169,50 @@ async function main() {
     assert(run.source === "upload", "Run source default was not upload.");
 
     await client.query(
+      `update runs set rules_json = $2, rules_version = 1 where id = $1`,
+      [
+        run.id,
+        {
+          version: 1,
+          source: "defaults",
+          savedAt: null,
+          settings: {
+            schemaVersion: 1,
+            poAmountTolerancePct: 0.02,
+            poAmountToleranceMinCents: 10000,
+            linePriceTolerancePct: 0.05,
+            arithmeticToleranceCents: 5,
+            vendorMatchMinScore: 0.82,
+            vendorAmbiguityMargin: 0.08,
+            poInferenceMinScore: 0.88,
+            poInferenceMinMargin: 0.08,
+            autoApproveMinConfidence: 0.85,
+            duplicateWindowDays: 365,
+          },
+        },
+      ],
+    );
+
+    const rulesResult = await client.query<{
+      rules_version: number;
+      rules_json: { version?: number } | null;
+    }>(
+      `select rules_version, rules_json from runs where id = $1`,
+      [run.id],
+    );
+    const rulesRow = rulesResult.rows[0];
+
+    assert(rulesRow, "Rules read returned no row.");
+    assert(
+      rulesRow.rules_version === 1,
+      "rules_version was not persisted.",
+    );
+    assert(
+      rulesRow.rules_json?.version === 1,
+      "rules_json was not persisted.",
+    );
+
+    await client.query(
       `insert into run_events (run_id, seq, type, message)
        values ($1, 1, 'run_created', 'Run created')`,
       [run.id],

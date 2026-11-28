@@ -1,12 +1,21 @@
+import { DEFAULT_RULE_SETTINGS } from "../rules/defaults";
+
 import type {
+  DecisionOptions,
   ReasonCode,
   ReasonImpact,
   ReasonSeverity,
 } from "./types";
 
-export const AUTO_APPROVE_MIN_CONFIDENCE = 0.85;
-export const DUPLICATE_WINDOW_DAYS = 365;
-export const DECISION_RULES_VERSION = 1;
+export const AUTO_APPROVE_MIN_CONFIDENCE =
+  DEFAULT_RULE_SETTINGS.autoApproveMinConfidence;
+export const DUPLICATE_WINDOW_DAYS =
+  DEFAULT_RULE_SETTINGS.duplicateWindowDays;
+
+export const DEFAULT_DECISION_OPTIONS: DecisionOptions = {
+  autoApproveMinConfidence: AUTO_APPROVE_MIN_CONFIDENCE,
+  duplicateWindowDays: DUPLICATE_WINDOW_DAYS,
+};
 
 type ReasonDefinition = {
   severity: ReasonSeverity;
