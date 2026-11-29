@@ -52,10 +52,10 @@ function RunLink({ row }: { row: DashboardRunRow }) {
   return (
     <Link
       href={`/runs/${row.id}`}
-      aria-label={`Open run for ${runLabel(row)}`}
       title={row.fileName}
       className="font-medium text-foreground after:absolute after:inset-0 after:block after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring/40 focus-visible:after:ring-inset"
     >
+      <span className="sr-only">Open run for </span>
       {row.invoiceNumber ?? (
         <span className="text-muted-foreground">
           No invoice number
@@ -108,10 +108,10 @@ function RunCard({ row }: { row: DashboardRunRow }) {
   return (
     <Link
       href={`/runs/${row.id}`}
-      aria-label={`Open run for ${label}`}
       title={row.fileName}
       className="group flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
+      <span className="sr-only">Open run for </span>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <p

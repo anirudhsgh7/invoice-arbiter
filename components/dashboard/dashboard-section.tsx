@@ -17,6 +17,7 @@ type DashboardSectionProps = {
   description?: string;
   icon?: LucideIcon;
   actions?: ReactNode;
+  actionsClassName?: string;
   children: ReactNode;
   className?: string;
   contentClassName?: string;
@@ -28,6 +29,7 @@ export function DashboardSection({
   description,
   icon: Icon,
   actions,
+  actionsClassName,
   children,
   className,
   contentClassName,
@@ -63,7 +65,11 @@ export function DashboardSection({
             ) : null}
           </div>
         </div>
-        {actions ? <CardAction>{actions}</CardAction> : null}
+        {actions ? (
+          <CardAction className={actionsClassName}>
+            {actions}
+          </CardAction>
+        ) : null}
       </CardHeader>
       <CardContent className={cn("px-5 py-5", contentClassName)}>
         {children}

@@ -125,6 +125,8 @@ describe("run formatting", () => {
     expect(formatCents(486000, "USD")).toBe("$4,860.00");
     expect(formatCents(null)).toBe("—");
     expect(formatCompactCents(486000, "USD")).toBe("$4,860");
+    expect(formatCompactCents(720000, "USD")).toBe("$7,200");
+    expect(formatCompactCents(2452000, "USD")).toBe("$24,520");
     expect(formatCompactCents(25050, "USD")).toBe("$250.50");
     expect(formatCompactCents(null)).toBe("—");
     expect(formatConfidence(1)).toEqual({

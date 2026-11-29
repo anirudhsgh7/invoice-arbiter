@@ -83,6 +83,24 @@ export function formatTrendLabel(date: string): string {
   }).format(new Date(timestamp));
 }
 
+export function buildIntegerTicks(maxValue: number): number[] {
+  const max = Number.isFinite(maxValue)
+    ? Math.max(1, Math.ceil(maxValue))
+    : 1;
+  const step = max <= 5 ? 1 : Math.ceil(max / 4);
+  const ticks: number[] = [];
+
+  for (let value = 0; value <= max; value += step) {
+    ticks.push(value);
+  }
+
+  if (ticks[ticks.length - 1] !== max) {
+    ticks.push(max);
+  }
+
+  return ticks;
+}
+
 export function dashboardStatus(input: {
   status: DashboardRunStatus;
   decision: DashboardDecisionStatus | null;

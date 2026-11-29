@@ -1,14 +1,14 @@
 import {
   Banknote,
-  ChartBarStacked,
   CircleAlert,
   CircleCheck,
   FileText,
 } from "lucide-react";
 
+import { formatTrendLabel } from "@/lib/dashboard/format";
 import { parseDashboardFilters } from "@/lib/dashboard/filters";
 import { loadDashboardData } from "@/lib/dashboard/repository";
-import { formatPercent, formatUtcDate } from "@/lib/report/format";
+import { formatPercent } from "@/lib/report/format";
 import { formatCents, formatInteger } from "@/lib/run/format";
 
 import { DashboardFilters } from "./dashboard-filters";
@@ -18,6 +18,7 @@ import { ExceptionsQueue } from "./exceptions-queue";
 import { KpiCard } from "./kpi-card";
 import { PoUtilization } from "./po-utilization";
 import { RunsTable } from "./runs-table";
+import { TrendLegend } from "./trend-legend";
 
 export async function DashboardContent({
   searchParams,
@@ -34,7 +35,7 @@ export async function DashboardContent({
     trend.days.length > 0 &&
     trend.startDate !== null &&
     trend.endDate !== null
-      ? `${formatInteger(trend.totals.total)} decisions · ${formatUtcDate(trend.startDate)} – ${formatUtcDate(trend.endDate)}`
+      ? `Last 14 days (${formatTrendLabel(trend.startDate)} – ${formatTrendLabel(trend.endDate)})`
       : "No completed decisions yet";
 
   return (
@@ -83,7 +84,12 @@ export async function DashboardContent({
               id="trend"
               title="Decision trend"
               description={trendDescription}
-              icon={ChartBarStacked}
+              actions={
+                trend.totals.total > 0 ? (
+                  <TrendLegend totals={trend.totals} />
+                ) : undefined
+              }
+              actionsClassName="col-span-2 col-start-1 row-span-1 row-start-3 justify-self-start sm:col-span-1 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:justify-self-end"
             >
               <DecisionTrendChart trend={trend} />
             </DashboardSection>

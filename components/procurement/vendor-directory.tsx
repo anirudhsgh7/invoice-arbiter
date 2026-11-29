@@ -7,7 +7,7 @@ import type {
   VendorListRow,
   VendorListSummary,
 } from "@/lib/procurement/types";
-import { formatCents, formatInteger } from "@/lib/run/format";
+import { formatCompactCents, formatInteger } from "@/lib/run/format";
 
 import { VendorCard } from "./vendor-card";
 
@@ -17,21 +17,21 @@ function VendorSummaryStrip({
   summary: VendorListSummary;
 }) {
   return (
-    <div className="rounded-[10px] border border-border bg-card px-5 py-4 shadow-card">
-      <p className="text-body-medium font-medium text-foreground">
+    <div className="flex flex-col gap-2 rounded-[10px] border border-border bg-card px-5 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-body-medium text-foreground">
         {formatInteger(summary.totalCount)} vendors ·{" "}
         {formatInteger(summary.approvedCount)} approved ·{" "}
         {formatInteger(summary.pendingCount)} pending ·{" "}
         {formatInteger(summary.blockedCount)} blocked
       </p>
-      <p className="mt-1 text-small text-muted-foreground">
+      <p
+        className="text-small text-muted-foreground"
+        title="USD approved spend"
+      >
         Approved spend{" "}
-        <span className="font-mono text-foreground">
-          {formatCents(summary.approvedSpendCents, "USD")}
+        <span className="font-mono text-foreground tabular-nums">
+          {formatCompactCents(summary.approvedSpendCents, "USD")}
         </span>
-      </p>
-      <p className="mt-1 text-micro text-muted-foreground">
-        USD approved spend across all listed vendors.
       </p>
     </div>
   );
@@ -65,7 +65,7 @@ export function VendorDirectory({
           }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((vendor) => (
             <VendorCard key={vendor.id} vendor={vendor} />
           ))}

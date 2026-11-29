@@ -23,10 +23,7 @@ async function VendorListContent() {
 export default function VendorsPage() {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Vendors"
-        description="Vendor identities and approval status used during matching."
-      />
+      <PageHeader title="Vendors" />
       <Suspense
         fallback={<ProcurementListSkeleton label="Loading vendors…" />}
       >

@@ -59,9 +59,11 @@ export function PoUtilization({
               <li key={po.id}>
                 <Link
                   href={purchaseOrderHref(po.id)}
-                  aria-label={`Open purchase order ${po.poNumber}`}
                   className="group flex flex-col gap-2 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                 >
+                  <span className="sr-only">
+                    Open purchase order{" "}
+                  </span>
                   <div className="flex items-center justify-between gap-3">
                     <p
                       className="min-w-0 truncate text-small"

@@ -79,6 +79,13 @@
   --chart-4: var(--brand-rejected);
   --chart-5: var(--brand-neutral-gray);
 
+  /* Chart-only decision-series colors — Phase 14c. These intentionally
+   * differ from the darker status-dot tokens; status badges, banners, and
+   * ledgers keep their existing semantic colors. */
+  --chart-approved: var(--brand-money-green);
+  --chart-review: #d9822b;
+  --chart-rejected: #d64545;
+
   --radius: 0.625rem;
 
   --sidebar: var(--brand-off-white);
@@ -155,6 +162,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-approved: var(--chart-approved);
+  --color-chart-review: var(--chart-review);
+  --color-chart-rejected: var(--chart-rejected);
   --color-money-green: var(--brand-money-green);
 
   --color-sidebar: var(--sidebar);

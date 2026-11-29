@@ -34,6 +34,34 @@ export function vendorStatusBadge(
   }
 }
 
+export function vendorMetadataLine(input: {
+  country: string | null;
+  taxId: string | null;
+  aliases: string[];
+}): string {
+  const parts: string[] = [];
+  const country = input.country?.trim();
+  const taxId = input.taxId?.trim();
+
+  if (country) {
+    parts.push(country);
+  }
+
+  if (taxId) {
+    parts.push(taxId);
+  }
+
+  const aliases = input.aliases
+    .map((alias) => alias.trim())
+    .filter((alias) => alias.length > 0);
+
+  if (aliases.length > 0) {
+    parts.push(`aka ${aliases.join(", ")}`);
+  }
+
+  return parts.length > 0 ? parts.join(" · ") : "—";
+}
+
 export function vendorStatusPolicy(status: VendorStatus): string {
   switch (status) {
     case "approved":

@@ -7,6 +7,7 @@ import {
   purchaseOrderStatusBadge,
   runHref,
   vendorHref,
+  vendorMetadataLine,
   vendorStatusBadge,
   vendorStatusPolicy,
 } from "../../lib/procurement/format";
@@ -75,6 +76,44 @@ describe("procurement status formatting", () => {
 });
 
 describe("procurement formatting helpers", () => {
+  it("builds one vendor metadata line", () => {
+    expect(
+      vendorMetadataLine({
+        country: "US",
+        taxId: "US-88-1042208",
+        aliases: ["Bluepeak"],
+      }),
+    ).toBe("US · US-88-1042208 · aka Bluepeak");
+    expect(
+      vendorMetadataLine({
+        country: "US",
+        taxId: "US-88-1042208",
+        aliases: [],
+      }),
+    ).toBe("US · US-88-1042208");
+    expect(
+      vendorMetadataLine({
+        country: "US",
+        taxId: null,
+        aliases: ["A", "B"],
+      }),
+    ).toBe("US · aka A, B");
+    expect(
+      vendorMetadataLine({
+        country: null,
+        taxId: "US-1",
+        aliases: ["  "],
+      }),
+    ).toBe("US-1");
+    expect(
+      vendorMetadataLine({
+        country: null,
+        taxId: null,
+        aliases: [],
+      }),
+    ).toBe("—");
+  });
+
   it("formats utilization to one decimal and handles null", () => {
     expect(formatUtilization(50)).toBe("50.0%");
     expect(formatUtilization(92.9)).toBe("92.9%");

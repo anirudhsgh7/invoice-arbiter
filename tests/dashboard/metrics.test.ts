@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildIntegerTicks,
   dashboardStatus,
   exceptionReasonLabel,
   formatTrendLabel,
@@ -408,6 +409,17 @@ describe("dashboard formatting", () => {
     expect(parseConfidenceString(null)).toBeNull();
     expect(formatTrendLabel("2026-11-09")).toBe("Nov 9");
     expect(formatTrendLabel("bad")).toBe("—");
+  });
+
+  it("builds integer chart ticks without an empty top tick", () => {
+    expect(buildIntegerTicks(1)).toEqual([0, 1]);
+    expect(buildIntegerTicks(2)).toEqual([0, 1, 2]);
+    expect(buildIntegerTicks(5)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(buildIntegerTicks(6)).toEqual([0, 2, 4, 6]);
+    expect(buildIntegerTicks(7)).toEqual([0, 2, 4, 6, 7]);
+    expect(buildIntegerTicks(0)).toEqual([0, 1]);
+    expect(buildIntegerTicks(-3)).toEqual([0, 1]);
+    expect(buildIntegerTicks(Number.NaN)).toEqual([0, 1]);
   });
 
   it("humanizes exception reason codes", () => {

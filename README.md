@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phases 1–14, the Phase 14a dashboard redesign, and the Phase 14b green color system are implemented and verified. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, the 10-invoice extraction eval, and the Efferd-inspired dashboard are complete. Deployment and the demo package are next.
+> **Status:** Phases 1–14, the Phase 14a dashboard redesign, the Phase 14b green color system, and the Phase 14c decision-trend/vendor refinement are implemented and verified. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, the 10-invoice extraction eval, and the Efferd-inspired dashboard are complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -261,7 +261,7 @@ Phase 10 turns `/runs/[id]` into the explainability surface:
 Phase 11 made `/` the operations view; Phase 14a redesigned it using shadcn and the visual patterns of the Efferd `dashboard-3` block:
 
 - Four KPI cards show invoices processed, auto-approved rate, USD value processed (with approved value), and exceptions, with semantic accent bars and the review/rejected split. All values come from completed decisions in the database.
-- The decision trend is a stacked 14-day chart anchored to the latest completed decision. It includes summary totals, zero-count days, a legend, and an accessible daily-counts table. It does not animate.
+- The decision trend is a 160px stacked 14-day chart anchored to the latest completed decision. Its header carries an inline Approved / Review / Rejected totals legend, and its compact hover tooltip shows the date and exact counts. The Y-axis is integer-only and capped at the highest daily total; columns are 20px wide with rounded crowns in the green/amber/red chart palette. Zero-count days remain in a visually hidden daily-counts table for assistive technology. It does not animate.
 - The runs table shows invoice, vendor, PO, amount, status, and date, newest first. Rows are fully clickable and link to `/runs/[id]`; the PDF filename is available on hover. At compact widths it becomes simplified run cards.
 - Status filters and literal search are URL-driven (`?status=approved&q=northwind`) and update immediately, with a short debounce on search. They affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
 - The exceptions queue shows the four newest exceptions with humanized reason labels, compact amounts, short dates, full report links, and a “View all” filter.
@@ -277,7 +277,7 @@ Phase 12 makes procurement context visible:
 
 - `/purchase-orders` lists every PO with its vendor, status, total, approved billed, in-review amount, remaining balance, utilization bar, and issue date. The summary strip and per-PO ledgers use the PO currency; the summary is USD-labelled.
 - `/purchase-orders/[id]` shows the PO ledger, line items, vendor identity, and linked runs. Approved runs consume balance; review and rejected runs are separate and clearly labelled. The split-invoice projection is derived “if approved” and never mutates the stored decision or PO.
-- `/vendors` lists approved, pending, and blocked vendors with aliases, tax ID, country, PO counts, run counts, approved spend, and exceptions. `/vendors/[id]` adds the status policy callout, summary, POs, and runs.
+- `/vendors` lists approved, pending, and blocked vendors in a 1/2/3-column card grid. A single summary bar shows status counts and USD approved spend. Each fully clickable card combines the vendor name and status, one country/tax/alias line, and a three-column strip for approved spend, open/total POs, and run count with an amber exception count only when nonzero. `/vendors/[id]` adds the status policy callout, summary, POs, and runs.
 - Links are bidirectional: dashboard PO rows → PO detail, PO detail → vendor and runs, run reports → vendor and PO, vendor detail → POs and runs.
 - E3 is legible on PO-3011: $6,000.00 approved plus CF-2274’s $6,300.00 in review projects to $12,300.00, $300.00 over remaining and $60.00 beyond the $240.00 tolerance.
 - Empty, missing, invalid-ID, closed-PO, pending-vendor, and blocked-vendor states are explicit. No migration, pipeline change, prompt change, sample change, or new dependency was needed.
@@ -522,7 +522,8 @@ tests/
 13. ~~Hardening and QA~~ (Phase 14)
 14. ~~Dashboard UI redesign with Efferd Dashboard 3~~ (Phase 14a)
 15. ~~Green finance color system~~ (Phase 14b)
-16. Deployment, demo package, and submission
+16. ~~Decision trend and vendor refinement~~ (Phase 14c)
+17. Deployment, demo package, and submission
 
 ## License
 
