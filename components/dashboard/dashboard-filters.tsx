@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { LoaderCircle, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   buildDashboardHref,
   DASHBOARD_STATUS_OPTIONS,
@@ -53,28 +54,29 @@ export function DashboardFilters({
     <form
       role="search"
       aria-label="Filter runs"
+      aria-busy={isPending}
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
-      className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-center"
+      className="flex flex-col gap-2.5 rounded-xl border border-border bg-muted/20 p-3 sm:flex-row sm:items-center"
     >
       <div className="relative min-w-0 flex-1">
         <label htmlFor={searchId} className="sr-only">
           Search runs
         </label>
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
-        <input
+        <Input
           id={searchId}
           name="q"
           type="search"
           defaultValue={initialQuery}
           maxLength={100}
           placeholder="Search invoice, vendor, PO, or file"
-          className="h-9 w-full rounded-lg border border-border bg-background pr-3 pl-9 text-small text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="h-9 rounded-lg bg-card pr-3 pl-9 text-small focus-visible:ring-2"
         />
       </div>
 
@@ -89,7 +91,7 @@ export function DashboardFilters({
           onChange={(event) => {
             event.currentTarget.form?.requestSubmit();
           }}
-          className="h-9 rounded-lg border border-border bg-background px-2 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="h-9 rounded-lg border border-border bg-card px-2.5 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           {DASHBOARD_STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -100,8 +102,9 @@ export function DashboardFilters({
 
         <Button
           type="submit"
+          size="sm"
           disabled={isPending}
-          className="gap-1.5"
+          className="h-9 gap-1.5"
         >
           {isPending ? (
             <LoaderCircle

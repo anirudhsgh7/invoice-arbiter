@@ -4,6 +4,7 @@ import {
   CircleAlert,
   CircleCheck,
   FileText,
+  ListFilter,
 } from "lucide-react";
 
 import { parseDashboardFilters } from "@/lib/dashboard/filters";
@@ -38,16 +39,17 @@ export async function DashboardContent({
       : "No completed decisions yet";
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <section
         aria-label="Key metrics"
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         <KpiCard
           label="Invoices processed"
           value={formatInteger(summary.runsProcessed)}
           detail={`${formatInteger(summary.processing)} in progress · ${formatInteger(summary.failed)} failed`}
           icon={FileText}
+          tone="info"
         />
         <KpiCard
           label="Auto-approved"
@@ -75,9 +77,9 @@ export async function DashboardContent({
         />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
-        <div className="contents min-w-0 xl:block xl:space-y-6">
-          <div className="order-1 min-w-0 xl:order-none">
+      <div className="grid gap-5 min-[1440px]:grid-cols-[minmax(0,1fr)_360px] min-[1440px]:items-start">
+        <div className="contents min-w-0 min-[1440px]:col-start-1 min-[1440px]:row-span-2 min-[1440px]:flex min-[1440px]:flex-col min-[1440px]:gap-5">
+          <div className="order-1 min-w-0 min-[1440px]:order-none">
             <DashboardSection
               id="trend"
               title="Decision trend"
@@ -88,11 +90,13 @@ export async function DashboardContent({
             </DashboardSection>
           </div>
 
-          <div className="order-3 min-w-0 xl:order-none">
+          <div className="order-3 min-w-0 min-[1440px]:order-none">
             <DashboardSection
               id="runs"
               title="Runs"
               description="Every invoice submission and its decision."
+              icon={ListFilter}
+              contentClassName="px-4"
             >
               <DashboardFilters
                 key={`${filters.status}:${filters.query}`}
@@ -108,15 +112,15 @@ export async function DashboardContent({
           </div>
         </div>
 
-        <div className="contents min-w-0 xl:block xl:space-y-6">
-          <div className="order-2 min-w-0 xl:order-none">
+        <div className="contents min-w-0 min-[1440px]:col-start-2 min-[1440px]:row-span-2 min-[1440px]:flex min-[1440px]:flex-col min-[1440px]:gap-5">
+          <div className="order-2 min-w-0 min-[1440px]:order-none">
             <ExceptionsQueue
               exceptions={data.exceptions}
               summary={summary}
             />
           </div>
 
-          <div className="order-4 min-w-0 xl:order-none">
+          <div className="order-4 min-w-0 min-[1440px]:order-none">
             <PoUtilization pos={data.pos} />
           </div>
         </div>

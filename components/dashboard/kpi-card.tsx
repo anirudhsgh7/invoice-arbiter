@@ -1,11 +1,24 @@
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
-import { Card } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export type KpiTone = "neutral" | "approved" | "review" | "info";
 
-const TONE_CLASSES: Record<KpiTone, string> = {
+const TONE_BAR: Record<KpiTone, string> = {
+  neutral: "bg-border-strong",
+  approved: "bg-approved-dot",
+  review: "bg-review-dot",
+  info: "bg-info-dot",
+};
+
+const TONE_ICON: Record<KpiTone, string> = {
   neutral: "bg-muted text-muted-foreground",
   approved: "bg-approved-bg text-approved",
   review: "bg-review-bg text-review",
@@ -21,33 +34,37 @@ export function KpiCard({
 }: {
   label: string;
   value: string;
-  detail: string;
+  detail: ReactNode;
   icon: LucideIcon;
   tone?: KpiTone;
 }) {
   return (
-    <Card className="gap-0 rounded-[10px] border border-border bg-card p-5 shadow-card ring-0">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="min-h-9 text-small font-medium text-muted-foreground">
-            {label}
-          </p>
-          <p className="mt-3 text-display tabular-nums text-foreground">
-            {value}
-          </p>
-        </div>
+    <Card className="relative gap-0 overflow-hidden py-0 shadow-none">
+      <span
+        aria-hidden="true"
+        className={cn("absolute inset-x-0 top-0 h-1", TONE_BAR[tone])}
+      />
+      <CardHeader className="grid-cols-[1fr_auto] items-start gap-3 px-5 pt-5 pb-0">
+        <CardTitle className="!text-[13px] font-medium text-muted-foreground">
+          {label}
+        </CardTitle>
         <span
           className={cn(
-            "flex size-8 shrink-0 items-center justify-center rounded-lg",
-            TONE_CLASSES[tone],
+            "flex size-9 shrink-0 items-center justify-center rounded-xl",
+            TONE_ICON[tone],
           )}
         >
           <Icon className="size-4" aria-hidden="true" />
         </span>
-      </div>
-      <p className="mt-1 text-micro text-muted-foreground">
-        {detail}
-      </p>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2 px-5 pt-3 pb-5">
+        <p className="font-heading text-[2rem] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums">
+          {value}
+        </p>
+        <p className="text-small leading-5 text-muted-foreground">
+          {detail}
+        </p>
+      </CardContent>
     </Card>
   );
 }

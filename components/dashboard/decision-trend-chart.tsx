@@ -4,7 +4,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -12,6 +11,10 @@ import {
 } from "recharts";
 import { ChartColumn } from "lucide-react";
 
+import {
+  ChartContainer,
+  type ChartConfig,
+} from "@/components/ui/chart";
 import { formatUtcDate } from "@/lib/report/format";
 import type {
   DashboardTrend,
@@ -21,7 +24,22 @@ import { cn } from "@/lib/utils";
 
 import { DashboardEmpty } from "./dashboard-empty";
 
-function LegendItem({
+const chartConfig = {
+  approved: {
+    label: "Approved",
+    color: "var(--approved-dot)",
+  },
+  review: {
+    label: "Needs review",
+    color: "var(--review-dot)",
+  },
+  rejected: {
+    label: "Rejected",
+    color: "var(--rejected-dot)",
+  },
+} satisfies ChartConfig;
+
+function TrendStat({
   dotClassName,
   label,
   value,
@@ -31,14 +49,18 @@ function LegendItem({
   value: number;
 }) {
   return (
-    <span className="inline-flex items-center gap-1.5">
-      <span
-        aria-hidden="true"
-        className={cn("size-1.5 rounded-full", dotClassName)}
-      />
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-mono text-foreground">{value}</span>
-    </span>
+    <div className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-muted/20 px-3 py-2.5">
+      <span className="flex items-center gap-1.5 text-micro text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className={cn("size-1.5 rounded-full", dotClassName)}
+        />
+        {label}
+      </span>
+      <span className="font-heading text-h2 leading-none font-semibold text-foreground tabular-nums">
+        {value}
+      </span>
+    </div>
   );
 }
 
@@ -59,12 +81,12 @@ function TrendTooltip({
   }
 
   return (
-    <div className="rounded-lg border border-border bg-card px-3 py-2 text-micro shadow-popover">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-micro shadow-popover">
       <p className="font-medium text-foreground">
         {formatUtcDate(day.date)}
       </p>
-      <dl className="mt-1 space-y-0.5">
-        <div className="flex items-center justify-between gap-4">
+      <dl className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-6">
           <dt className="flex items-center gap-1.5 text-muted-foreground">
             <span className="size-1.5 rounded-full bg-approved-dot" />
             Approved
@@ -73,14 +95,14 @@ function TrendTooltip({
             {day.approved}
           </dd>
         </div>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-6">
           <dt className="flex items-center gap-1.5 text-muted-foreground">
             <span className="size-1.5 rounded-full bg-review-dot" />
             Needs review
           </dt>
           <dd className="font-mono text-foreground">{day.review}</dd>
         </div>
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-6">
           <dt className="flex items-center gap-1.5 text-muted-foreground">
             <span className="size-1.5 rounded-full bg-rejected-dot" />
             Rejected
@@ -90,7 +112,7 @@ function TrendTooltip({
           </dd>
         </div>
       </dl>
-      <p className="mt-1 border-t border-border pt-1 text-muted-foreground">
+      <p className="border-t border-border pt-1.5 text-muted-foreground">
         Total{" "}
         <span className="font-mono text-foreground">
           {day.total}
@@ -119,37 +141,43 @@ export function DecisionTrendChart({
     trend.startDate !== null && trend.endDate !== null
       ? `${formatUtcDate(trend.startDate)} to ${formatUtcDate(trend.endDate)}`
       : "the latest 14 days";
+  const maxTotal = Math.max(
+    2,
+    ...trend.days.map((day) => day.total),
+  );
   const ariaLabel = `Decision trend from ${range}: ${trend.totals.approved} approved, ${trend.totals.review} needs review, ${trend.totals.rejected} rejected.`;
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-micro">
-        <LegendItem
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-3 gap-2">
+        <TrendStat
           dotClassName="bg-approved-dot"
           label="Approved"
           value={trend.totals.approved}
         />
-        <LegendItem
+        <TrendStat
           dotClassName="bg-review-dot"
-          label="Needs review"
+          label="Review"
           value={trend.totals.review}
         />
-        <LegendItem
+        <TrendStat
           dotClassName="bg-rejected-dot"
           label="Rejected"
           value={trend.totals.rejected}
         />
       </div>
 
-      <div
-        role="img"
-        aria-label={ariaLabel}
-        className="h-[220px] w-full min-w-0"
-      >
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="rounded-xl border border-border bg-muted/20 p-2 sm:p-3">
+        <ChartContainer
+          config={chartConfig}
+          role="img"
+          aria-label={ariaLabel}
+          className="h-[240px] w-full min-w-0"
+        >
           <BarChart
+            accessibilityLayer
             data={trend.days}
-            margin={{ top: 4, right: 4, bottom: 0, left: -24 }}
+            margin={{ top: 8, right: 8, bottom: 0, left: -20 }}
           >
             <CartesianGrid
               vertical={false}
@@ -161,7 +189,8 @@ export function DecisionTrendChart({
               tickLine={false}
               axisLine={false}
               interval="preserveStartEnd"
-              minTickGap={16}
+              minTickGap={18}
+              tickMargin={8}
               tick={{
                 fill: "var(--muted-foreground)",
                 fontSize: 11,
@@ -169,7 +198,8 @@ export function DecisionTrendChart({
             />
             <YAxis
               allowDecimals={false}
-              width={32}
+              domain={[0, maxTotal]}
+              width={34}
               tickLine={false}
               axisLine={false}
               tick={{
@@ -179,7 +209,7 @@ export function DecisionTrendChart({
             />
             <Tooltip
               content={<TrendTooltip />}
-              cursor={{ fill: "var(--muted)", opacity: 0.4 }}
+              cursor={{ fill: "var(--muted)", opacity: 0.45 }}
             />
             <Bar
               dataKey="approved"
@@ -200,17 +230,21 @@ export function DecisionTrendChart({
               name="Rejected"
               stackId="decisions"
               fill="var(--rejected-dot)"
+              radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />
           </BarChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </div>
 
-      <details className="rounded-lg border border-border px-3 py-2">
-        <summary className="cursor-pointer rounded-sm text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
-          View daily counts
+      <details className="group rounded-xl border border-border bg-card px-3 py-2.5">
+        <summary className="flex cursor-pointer items-center justify-between gap-3 rounded-md text-small font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none">
+          <span>View daily counts</span>
+          <span className="text-micro font-normal text-muted-foreground">
+            {trend.days.length} days
+          </span>
         </summary>
-        <div className="mt-2 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[420px] border-collapse text-left text-small">
             <caption className="sr-only">
               Daily decision counts for the latest 14 days of activity

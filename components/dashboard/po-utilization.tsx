@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, ClipboardList } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { DashboardPoUtilization } from "@/lib/dashboard/types";
 import { purchaseOrderHref } from "@/lib/procurement/format";
@@ -29,7 +30,7 @@ export function PoUtilization({
           className="gap-1"
         >
           <Link href="/purchase-orders">
-            View all POs
+            View all
             <ArrowUpRight
               className="size-3.5"
               aria-hidden="true"
@@ -45,24 +46,21 @@ export function PoUtilization({
           description="Open POs and approved spend will appear here."
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="flex flex-col gap-1">
           {pos.map((po) => {
             const pct = po.utilizationPct;
             const over = pct !== null && pct > 100;
 
             return (
-              <li
-                key={po.id}
-                className="border-b border-border pb-3 last:border-b-0 last:pb-0"
-              >
+              <li key={po.id}>
                 <Link
                   href={purchaseOrderHref(po.id)}
                   aria-label={`Open purchase order ${po.poNumber}`}
-                  className="block space-y-1.5 rounded-md transition-colors hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="group flex flex-col gap-2.5 rounded-lg px-2 py-2.5 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-mono text-body-medium text-foreground">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <p className="font-mono text-body-medium font-medium text-foreground">
                         {po.poNumber}
                       </p>
                       <p
@@ -72,14 +70,24 @@ export function PoUtilization({
                         {po.vendorName}
                       </p>
                     </div>
-                    <span
-                      className={cn(
-                        "font-mono text-small tabular-nums",
-                        over ? "text-rejected" : "text-foreground",
-                      )}
-                    >
-                      {pct !== null ? `${pct.toFixed(1)}%` : "—"}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {over ? (
+                        <Badge
+                          variant="outline"
+                          className="h-5 rounded-md border-rejected-border bg-rejected-bg px-1.5 text-[10px] font-medium text-rejected"
+                        >
+                          Over
+                        </Badge>
+                      ) : null}
+                      <span
+                        className={cn(
+                          "font-mono text-small tabular-nums",
+                          over ? "text-rejected" : "text-foreground",
+                        )}
+                      >
+                        {pct !== null ? `${pct.toFixed(1)}%` : "—"}
+                      </span>
+                    </div>
                   </div>
 
                   <div

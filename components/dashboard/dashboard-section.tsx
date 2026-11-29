@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 type DashboardSectionProps = {
@@ -11,6 +19,7 @@ type DashboardSectionProps = {
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  contentClassName?: string;
 };
 
 export function DashboardSection({
@@ -21,46 +30,44 @@ export function DashboardSection({
   actions,
   children,
   className,
+  contentClassName,
 }: DashboardSectionProps) {
   const headingId = `${id}-heading`;
 
   return (
-    <section
+    <Card
       id={id}
       aria-labelledby={headingId}
-      className={cn(
-        "overflow-hidden rounded-[10px] border border-border bg-card shadow-card",
-        className,
-      )}
+      className={cn("gap-0 py-0 shadow-none", className)}
     >
-      <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+      <CardHeader className="items-start gap-3 border-b px-5 py-4">
         <div className="flex min-w-0 items-start gap-3">
           {Icon ? (
-            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <Icon className="size-4" aria-hidden="true" />
             </span>
           ) : null}
-          <div className="min-w-0 space-y-0.5">
-            <h2
-              id={headingId}
-              className="text-h3 font-semibold text-foreground"
-            >
-              {title}
-            </h2>
+          <div className="flex min-w-0 flex-col gap-1">
+            <CardTitle>
+              <h2
+                id={headingId}
+                className="text-h3 font-semibold text-foreground"
+              >
+                {title}
+              </h2>
+            </CardTitle>
             {description ? (
-              <p className="text-small text-muted-foreground">
+              <CardDescription className="text-small">
                 {description}
-              </p>
+              </CardDescription>
             ) : null}
           </div>
         </div>
-        {actions ? (
-          <div className="flex shrink-0 items-center gap-2">
-            {actions}
-          </div>
-        ) : null}
-      </div>
-      <div className="p-5">{children}</div>
-    </section>
+        {actions ? <CardAction>{actions}</CardAction> : null}
+      </CardHeader>
+      <CardContent className={cn("px-5 py-5", contentClassName)}>
+        {children}
+      </CardContent>
+    </Card>
   );
 }

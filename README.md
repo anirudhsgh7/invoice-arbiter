@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phase 14 — hardening and QA are implemented and verified. Upload validation, fail-closed provider errors, processing-issue guidance, accessibility, the full scenario matrix, and a 10-invoice extraction eval are complete. Deployment and the demo package are next.
+> **Status:** Phases 1–14 and the Phase 14a dashboard redesign are implemented and verified. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, the 10-invoice extraction eval, and the Efferd-inspired dashboard are complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -20,6 +20,7 @@ The governing principle is simple: **AI extracts, rules decide.** The extraction
 
 - Next.js 16 (App Router, TypeScript strict)
 - Tailwind CSS 4 + shadcn/ui
+- `radix-nova` shadcn preset and the `@efferd` registry; dashboard presentation adapted from the `@efferd/dashboard-3` block
 - Neon Postgres + Drizzle ORM
 - Lucide icons
 - Recharts for the dashboard trend chart; Framer Motion installed for upcoming phases
@@ -257,17 +258,18 @@ Phase 10 turns `/runs/[id]` into the explainability surface:
 
 ## Dashboard
 
-Phase 11 makes `/` the operations view:
+Phase 11 made `/` the operations view; Phase 14a redesigned it using shadcn and the visual patterns of the Efferd `dashboard-3` block:
 
-- KPI cards show invoices processed, auto-approved rate, USD value processed (with approved value), and exceptions, with the review/rejected split. All metrics are derived from completed decisions in the database.
-- The decision trend is a stacked 14-day chart anchored to the latest completed decision. It includes zero-count days, a legend with totals, and an accessible daily-counts table. It does not animate.
-- The runs table shows invoice, vendor, PO, amount, status, confidence, and time, newest first. Every row links to its `/runs/[id]` report.
+- Four KPI cards show invoices processed, auto-approved rate, USD value processed (with approved value), and exceptions, with semantic accent bars and the review/rejected split. All values come from completed decisions in the database.
+- The decision trend is a stacked 14-day chart anchored to the latest completed decision. It includes summary totals, zero-count days, a legend, and an accessible daily-counts table. It does not animate.
+- The runs table shows invoice, vendor, PO, amount, status, confidence, and time, newest first. At compact widths it becomes run cards. Every row links to its `/runs/[id]` report.
 - Status filters and literal search are URL-driven (`?status=approved&q=northwind`); they affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
-- The exceptions queue orders needs-review items before rejected items, shows reason codes, and links to the full report. “View all” applies the exceptions filter to the runs table.
+- The exceptions queue orders needs-review items before rejected items, shows reason codes and report links, and exposes “View all” as the exceptions filter.
 - The PO utilization panel shows the five most-utilized open POs with approved spend, remaining balance, and a utilization bar. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
-- Empty, filtered-empty, loading, and database-error states are explicit. The loading skeleton is the Suspense fallback; the workspace error boundary hides SQL and stack details.
+- Empty, filtered-empty, loading, and database-error states are explicit. The loading skeleton mirrors the redesigned composition; the workspace error boundary hides SQL and stack details.
+- The Efferd block’s customer-support demo data, fake deltas, remote avatars, widgets, and app-shell components are not used. The applied pieces are the card/chart/table composition and shadcn primitives (`chart`, `table`, `input`, `skeleton`) bound to Invoice Arbiter’s real dashboard view model.
 - Seed expectations: 12 processed, 7 approved (58.3%), $36,350.00 processed, $24,520.00 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026.
-- No migration, pipeline change, prompt change, sample change, or new dependency; Recharts was already installed.
+- No migration, pipeline change, prompt change, sample change, or new runtime dependency; Recharts remains at its existing version.
 
 ## Purchase orders and vendors
 
@@ -513,7 +515,8 @@ tests/
 11. ~~Purchase orders and vendors~~ (Phase 12)
 12. ~~Rules and settings~~ (Phase 13)
 13. ~~Hardening and QA~~ (Phase 14)
-14. Deployment and demo
+14. ~~Dashboard UI redesign with Efferd Dashboard 3~~ (Phase 14a)
+15. Deployment, demo package, and submission
 
 ## License
 

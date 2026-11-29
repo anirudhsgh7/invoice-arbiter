@@ -25,7 +25,7 @@ export default function DashboardPage({
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        description="Monitor invoice decisions, exceptions, and purchase order utilization across the workspace."
+        description="A live operations view of invoice decisions, exceptions, and purchase-order exposure across the workspace."
         actions={
           <Button asChild size="lg" className="gap-2 px-4">
             <Link href="/runs/new">
