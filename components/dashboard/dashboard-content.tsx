@@ -4,7 +4,6 @@ import {
   CircleAlert,
   CircleCheck,
   FileText,
-  ListFilter,
 } from "lucide-react";
 
 import { parseDashboardFilters } from "@/lib/dashboard/filters";
@@ -94,12 +93,9 @@ export async function DashboardContent({
             <DashboardSection
               id="runs"
               title="Runs"
-              description="Every invoice submission and its decision."
-              icon={ListFilter}
               contentClassName="px-4"
             >
               <DashboardFilters
-                key={`${filters.status}:${filters.query}`}
                 initialStatus={filters.status}
                 initialQuery={filters.query}
               />

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatCents,
+  formatCompactCents,
   formatConfidence,
   formatDuration,
   formatEventTime,
@@ -123,6 +124,9 @@ describe("run formatting", () => {
   it("formats cents and confidence", () => {
     expect(formatCents(486000, "USD")).toBe("$4,860.00");
     expect(formatCents(null)).toBe("—");
+    expect(formatCompactCents(486000, "USD")).toBe("$4,860");
+    expect(formatCompactCents(25050, "USD")).toBe("$250.50");
+    expect(formatCompactCents(null)).toBe("—");
     expect(formatConfidence(1)).toEqual({
       percent: "100.0%",
       exact: "1.000",

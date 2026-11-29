@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Inbox, SearchX } from "lucide-react";
+import { Inbox, SearchX } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
@@ -12,21 +12,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { isFilterActive } from "@/lib/dashboard/filters";
 import {
-  isFilterActive,
-  statusFilterLabel,
-} from "@/lib/dashboard/filters";
-import { dashboardStatus } from "@/lib/dashboard/format";
+  dashboardStatus,
+  formatTrendLabel,
+} from "@/lib/dashboard/format";
 import type {
   DashboardFilterState,
   DashboardRunRow,
 } from "@/lib/dashboard/types";
-import {
-  formatCents,
-  formatConfidence,
-  formatInboxTime,
-  formatInteger,
-} from "@/lib/run/format";
+import { formatUtcDateTime } from "@/lib/report/format";
+import { formatCompactCents } from "@/lib/run/format";
 
 import { DashboardEmpty } from "./dashboard-empty";
 
@@ -34,49 +30,35 @@ function runLabel(row: DashboardRunRow): string {
   return row.invoiceNumber ?? row.fileName;
 }
 
-function ConfidenceLine({ row }: { row: DashboardRunRow }) {
-  if (row.confidence === null) {
-    return (
-      <span className="font-mono text-micro text-muted-foreground">
-        —
-      </span>
-    );
-  }
-
-  const confidence = formatConfidence(row.confidence);
-
+function ShortDate({
+  createdAt,
+  className,
+}: {
+  createdAt: string;
+  className?: string;
+}) {
   return (
-    <span className="font-mono text-micro text-muted-foreground">
-      {confidence.percent} · {confidence.exact}
-    </span>
+    <time
+      dateTime={createdAt}
+      title={formatUtcDateTime(createdAt)}
+      className={className}
+    >
+      {formatTrendLabel(createdAt.slice(0, 10))}
+    </time>
   );
 }
 
 function RunLink({ row }: { row: DashboardRunRow }) {
-  const label = runLabel(row);
-
   return (
     <Link
       href={`/runs/${row.id}`}
-      aria-label={`Open run for ${label}`}
-      className="group inline-flex max-w-[170px] min-w-0 flex-col gap-0.5 text-foreground hover:text-primary"
+      aria-label={`Open run for ${runLabel(row)}`}
+      title={row.fileName}
+      className="font-medium text-foreground after:absolute after:inset-0 after:block after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring/40 focus-visible:after:ring-inset"
     >
-      <span className="inline-flex min-w-0 items-center gap-1 font-medium">
-        <span className="truncate" title={label}>
-          {label}
-        </span>
-        <ArrowUpRight
-          className="size-3.5 shrink-0 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
-      </span>
-      {row.invoiceNumber === null ? (
-        <span className="text-micro text-muted-foreground">
+      {row.invoiceNumber ?? (
+        <span className="text-muted-foreground">
           No invoice number
-        </span>
-      ) : (
-        <span className="truncate text-micro text-muted-foreground">
-          {row.fileName}
         </span>
       )}
     </Link>
@@ -87,31 +69,33 @@ function RunTableRow({ row }: { row: DashboardRunRow }) {
   const status = dashboardStatus(row);
 
   return (
-    <TableRow className="border-border align-top hover:bg-muted/30">
-      <TableCell className="max-w-[170px] py-3 pl-3 pr-2">
+    <TableRow className="relative border-border transition-colors hover:bg-muted/30 has-[a:focus-visible]:bg-muted/30">
+      <TableCell className="max-w-[170px] py-3 pr-2 pl-3">
         <RunLink row={row} />
       </TableCell>
-      <TableCell className="max-w-[120px] py-3 whitespace-normal">
-        <span className="line-clamp-2 text-small text-foreground">
+      <TableCell className="max-w-[150px] py-3">
+        <span
+          className="block truncate whitespace-nowrap text-small text-foreground"
+          title={row.vendorName ?? undefined}
+        >
           {row.vendorName ?? "—"}
         </span>
       </TableCell>
-      <TableCell className="px-2 py-3 font-mono text-small whitespace-nowrap text-foreground">
-        {row.poNumber ?? "No PO"}
+      <TableCell className="px-2 py-3 font-mono text-small whitespace-nowrap">
+        {row.poNumber ?? (
+          <span className="text-muted-foreground">—</span>
+        )}
       </TableCell>
       <TableCell className="px-2 py-3 text-right font-mono text-small tabular-nums text-foreground">
-        {formatCents(row.totalCents, row.currency)}
+        {formatCompactCents(row.totalCents, row.currency)}
       </TableCell>
       <TableCell className="px-2 py-3">
-        <div className="flex flex-col items-start gap-1">
-          <StatusBadge variant={status.variant}>
-            {status.label}
-          </StatusBadge>
-          <ConfidenceLine row={row} />
-        </div>
+        <StatusBadge variant={status.variant}>
+          {status.label}
+        </StatusBadge>
       </TableCell>
       <TableCell className="py-3 pr-3 pl-2 text-micro whitespace-nowrap text-muted-foreground">
-        {formatInboxTime(row.createdAt)}
+        <ShortDate createdAt={row.createdAt} />
       </TableCell>
     </TableRow>
   );
@@ -125,6 +109,7 @@ function RunCard({ row }: { row: DashboardRunRow }) {
     <Link
       href={`/runs/${row.id}`}
       aria-label={`Open run for ${label}`}
+      title={row.fileName}
       className="group flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
       <div className="flex items-start justify-between gap-3">
@@ -133,14 +118,9 @@ function RunCard({ row }: { row: DashboardRunRow }) {
             className="truncate text-body-medium font-medium text-foreground"
             title={label}
           >
-            {label}
+            {row.invoiceNumber ?? "No invoice number"}
           </p>
-          <p className="truncate text-micro text-muted-foreground">
-            {row.invoiceNumber === null
-              ? "No invoice number"
-              : row.fileName}
-          </p>
-          <p className="text-small text-muted-foreground">
+          <p className="truncate text-small text-muted-foreground">
             {row.vendorName ?? "—"}
           </p>
         </div>
@@ -149,31 +129,25 @@ function RunCard({ row }: { row: DashboardRunRow }) {
         </StatusBadge>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-small">
+      <dl className="grid grid-cols-3 gap-3 text-small">
         <div className="flex flex-col gap-0.5">
           <dt className="text-micro text-muted-foreground">PO</dt>
           <dd className="font-mono text-foreground">
-            {row.poNumber ?? "No PO"}
+            {row.poNumber ?? (
+              <span className="text-muted-foreground">—</span>
+            )}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="text-micro text-muted-foreground">Amount</dt>
           <dd className="font-mono text-foreground">
-            {formatCents(row.totalCents, row.currency)}
-          </dd>
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <dt className="text-micro text-muted-foreground">
-            Confidence
-          </dt>
-          <dd className="font-mono text-foreground">
-            <ConfidenceLine row={row} />
+            {formatCompactCents(row.totalCents, row.currency)}
           </dd>
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="text-micro text-muted-foreground">Created</dt>
           <dd className="text-foreground">
-            {formatInboxTime(row.createdAt)}
+            <ShortDate createdAt={row.createdAt} />
           </dd>
         </div>
       </dl>
@@ -227,21 +201,11 @@ export function RunsTable({
     );
   }
 
-  const countLabel = active
-    ? `${formatInteger(rows.length)} of ${formatInteger(total)} runs`
-    : `${formatInteger(total)} run${total === 1 ? "" : "s"}`;
-  const filterLabel =
-    filters.status !== "all"
-      ? ` · ${statusFilterLabel(filters.status)}`
-      : "";
-  const queryLabel =
-    filters.query.length > 0 ? ` · “${filters.query}”` : "";
-
   return (
     <div className="flex flex-col gap-3">
       <div className="hidden xl:block">
         <Table
-          className="min-w-[690px]"
+          className="min-w-[620px]"
           containerClassName="rounded-xl border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           containerProps={{
             role: "region",
@@ -251,11 +215,11 @@ export function RunsTable({
         >
           <TableCaption className="sr-only">
             Invoice runs with vendor, purchase order, amount, status,
-            confidence, and creation time
+            and creation time
           </TableCaption>
           <TableHeader className="bg-muted/40">
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="pl-3 pr-2 text-micro font-medium tracking-[0.08em] text-muted-foreground uppercase">
+              <TableHead className="pr-2 pl-3 text-micro font-medium tracking-[0.08em] text-muted-foreground uppercase">
                 Invoice
               </TableHead>
               <TableHead className="px-2 text-micro font-medium tracking-[0.08em] text-muted-foreground uppercase">
@@ -287,22 +251,6 @@ export function RunsTable({
         {rows.map((row) => (
           <RunCard key={row.id} row={row} />
         ))}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 text-micro text-muted-foreground">
-        <span>
-          Showing {countLabel}
-          {filterLabel}
-          {queryLabel}
-        </span>
-        {active ? (
-          <Link
-            href="/#runs"
-            className="text-small font-medium text-primary hover:underline"
-          >
-            Clear filters
-          </Link>
-        ) : null}
       </div>
     </div>
   );

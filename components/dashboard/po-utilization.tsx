@@ -4,24 +4,13 @@ import { ArrowUpRight, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { DashboardPoUtilization } from "@/lib/dashboard/types";
 import { purchaseOrderHref } from "@/lib/procurement/format";
+import { formatCompactCents } from "@/lib/run/format";
 import { cn } from "@/lib/utils";
 
 import { DashboardEmpty } from "./dashboard-empty";
 import { DashboardSection } from "./dashboard-section";
 
 const DISPLAY_LIMIT = 4;
-
-function formatCompactCents(cents: number, currency: string): string {
-  const code = /^[A-Z]{3}$/.test(currency) ? currency : "USD";
-  const hasCents = cents % 100 !== 0;
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: code,
-    minimumFractionDigits: hasCents ? 2 : 0,
-    maximumFractionDigits: hasCents ? 2 : 0,
-  }).format(cents / 100);
-}
 
 export function PoUtilization({
   pos,
@@ -59,8 +48,12 @@ export function PoUtilization({
         <ul className="flex flex-col gap-1">
           {pos.slice(0, DISPLAY_LIMIT).map((po) => {
             const pct = po.utilizationPct;
-            const high = pct !== null && pct >= 90;
-            const pctLabel = pct !== null ? `${Math.round(pct)}%` : "—";
+            const roundedPct =
+              pct !== null ? Math.round(pct) : null;
+            const high =
+              roundedPct !== null && roundedPct >= 97;
+            const pctLabel =
+              roundedPct !== null ? `${roundedPct}%` : "—";
 
             return (
               <li key={po.id}>
@@ -88,7 +81,7 @@ export function PoUtilization({
                   </div>
 
                   <div
-                    className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-accent"
                     aria-hidden="true"
                   >
                     <div

@@ -1,11 +1,16 @@
 "use client";
 
-import { useId, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   buildDashboardHref,
@@ -19,6 +24,8 @@ import type {
   DashboardStatusFilter,
 } from "@/lib/dashboard/types";
 
+const SEARCH_DEBOUNCE_MS = 250;
+
 export function DashboardFilters({
   initialStatus,
   initialQuery,
@@ -30,25 +37,49 @@ export function DashboardFilters({
   const [isPending, startTransition] = useTransition();
   const searchId = useId();
   const statusId = useId();
-  const active = isFilterActive({
+  const [query, setQuery] = useState(initialQuery);
+  const [status, setStatus] = useState(initialStatus);
+  const [synced, setSynced] = useState({
     status: initialStatus,
     query: initialQuery,
   });
 
-  function submit(form: HTMLFormElement) {
-    const formData = new FormData(form);
-    const rawStatus = String(formData.get("status") ?? "all");
-    const status: DashboardStatusFilter =
-      isDashboardStatusFilter(rawStatus) ? rawStatus : "all";
-    const query = normalizeDashboardQuery(
-      String(formData.get("q") ?? ""),
-    );
-    const filters: DashboardFilterState = { status, query };
-
-    startTransition(() => {
-      router.push(buildDashboardHref(filters, "runs"));
-    });
+  if (
+    initialStatus !== synced.status ||
+    initialQuery !== synced.query
+  ) {
+    setSynced({ status: initialStatus, query: initialQuery });
+    setStatus(initialStatus);
+    setQuery(initialQuery);
   }
+
+  const active = isFilterActive({ status, query });
+
+  const navigate = useCallback(
+    (nextStatus: DashboardStatusFilter, nextQuery: string) => {
+      const filters: DashboardFilterState = {
+        status: nextStatus,
+        query: nextQuery,
+      };
+
+      startTransition(() => {
+        router.replace(buildDashboardHref(filters, "runs"));
+      });
+    },
+    [router, startTransition],
+  );
+
+  useEffect(() => {
+    if (query === initialQuery) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      navigate(status, query);
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [query, initialQuery, status, navigate]);
 
   return (
     <form
@@ -57,7 +88,6 @@ export function DashboardFilters({
       aria-busy={isPending}
       onSubmit={(event) => {
         event.preventDefault();
-        submit(event.currentTarget);
       }}
       className="flex flex-col gap-2.5 rounded-xl border border-border bg-muted/20 p-3 sm:flex-row sm:items-center"
     >
@@ -65,17 +95,27 @@ export function DashboardFilters({
         <label htmlFor={searchId} className="sr-only">
           Search runs
         </label>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
+        {isPending ? (
+          <LoaderCircle
+            className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 animate-spin text-muted-foreground motion-reduce:animate-none"
+            aria-hidden="true"
+          />
+        ) : (
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+        )}
         <Input
           id={searchId}
           name="q"
           type="search"
-          defaultValue={initialQuery}
+          value={query}
           maxLength={100}
           placeholder="Search invoice, vendor, PO, or file"
+          onChange={(event) => {
+            setQuery(normalizeDashboardQuery(event.currentTarget.value));
+          }}
           className="h-9 rounded-lg bg-card pr-3 pl-9 text-small focus-visible:ring-2"
         />
       </div>
@@ -87,9 +127,16 @@ export function DashboardFilters({
         <select
           id={statusId}
           name="status"
-          defaultValue={initialStatus}
+          value={status}
           onChange={(event) => {
-            event.currentTarget.form?.requestSubmit();
+            const nextStatus = isDashboardStatusFilter(
+              event.currentTarget.value,
+            )
+              ? event.currentTarget.value
+              : "all";
+
+            setStatus(nextStatus);
+            navigate(nextStatus, query);
           }}
           className="h-9 rounded-lg border border-border bg-card px-2.5 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
         >
@@ -99,21 +146,6 @@ export function DashboardFilters({
             </option>
           ))}
         </select>
-
-        <Button
-          type="submit"
-          size="sm"
-          disabled={isPending}
-          className="h-9 gap-1.5"
-        >
-          {isPending ? (
-            <LoaderCircle
-              className="size-4 animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-          ) : null}
-          {isPending ? "Updating…" : "Apply"}
-        </Button>
 
         {active ? (
           <Link

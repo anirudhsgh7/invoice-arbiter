@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   dashboardStatus,
+  exceptionReasonLabel,
   formatTrendLabel,
   parseConfidenceString,
 } from "../../lib/dashboard/format";
@@ -227,13 +228,12 @@ describe("decision trend", () => {
 });
 
 describe("exceptions queue", () => {
-  it("sorts needs review before rejected and limits to five", () => {
+  it("returns the four most recent exceptions, newest first", () => {
     const items = buildExceptionItems(buildSeedExceptionRows());
 
     expect(items.map((item) => item.id)).toEqual([
       "run-bluepeak-mismatch",
       "run-redwood-missing-date",
-      "run-verdant-review",
       "run-summit-duplicate",
       "run-apex-rejected",
     ]);
@@ -243,14 +243,14 @@ describe("exceptions queue", () => {
       totalCents: 25000,
       reasonCodes: ["ARITHMETIC_MISMATCH"],
     });
-    expect(items[2]?.reasonCodes).toEqual([
-      "VENDOR_PENDING",
-      "PO_NOT_FOUND",
-    ]);
-    expect(items[2]?.reasonCodeCount).toBe(2);
+    expect(items[2]).toMatchObject({
+      invoiceNumber: "SC-7710",
+      decision: "rejected",
+      reasonCodes: ["DUPLICATE_INVOICE_NUMBER"],
+    });
   });
 
-  it("caps the list at five", () => {
+  it("caps the list at four", () => {
     const rows = Array.from({ length: 7 }, (_, index) =>
       makeExceptionRow({
         id: `run-${index}`,
@@ -258,7 +258,7 @@ describe("exceptions queue", () => {
       }),
     );
 
-    expect(buildExceptionItems(rows)).toHaveLength(5);
+    expect(buildExceptionItems(rows)).toHaveLength(4);
   });
 
   it("keeps two reason codes and reports the rest", () => {
@@ -408,5 +408,25 @@ describe("dashboard formatting", () => {
     expect(parseConfidenceString(null)).toBeNull();
     expect(formatTrendLabel("2026-11-09")).toBe("Nov 9");
     expect(formatTrendLabel("bad")).toBe("—");
+  });
+
+  it("humanizes exception reason codes", () => {
+    expect(exceptionReasonLabel("ARITHMETIC_MISMATCH")).toBe(
+      "Math mismatch",
+    );
+    expect(exceptionReasonLabel("MISSING_INVOICE_DATE")).toBe(
+      "Missing date",
+    );
+    expect(exceptionReasonLabel("DUPLICATE_INVOICE_NUMBER")).toBe(
+      "Duplicate",
+    );
+    expect(exceptionReasonLabel("PO_NOT_FOUND")).toBe("No PO");
+    expect(exceptionReasonLabel("VENDOR_PENDING")).toBe(
+      "Vendor pending",
+    );
+    expect(exceptionReasonLabel("VENDOR_BLOCKED")).toBe(
+      "Blocked vendor",
+    );
+    expect(exceptionReasonLabel("SOME_NEW_CODE")).toBe("Some new code");
   });
 });

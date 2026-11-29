@@ -62,6 +62,28 @@ export function formatCents(
   }).format(cents / 100);
 }
 
+export function formatCompactCents(
+  cents: number | null,
+  currency: string | null = "USD",
+): string {
+  if (cents === null || !Number.isFinite(cents)) {
+    return "—";
+  }
+
+  const code =
+    currency !== null && /^[A-Z]{3}$/.test(currency)
+      ? currency
+      : "USD";
+  const hasCents = Math.abs(cents) % 100 !== 0;
+
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: code,
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+  }).format(cents / 100);
+}
+
 export function formatConfidence(confidence: number): {
   percent: string;
   exact: string;

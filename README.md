@@ -262,10 +262,10 @@ Phase 11 made `/` the operations view; Phase 14a redesigned it using shadcn and 
 
 - Four KPI cards show invoices processed, auto-approved rate, USD value processed (with approved value), and exceptions, with semantic accent bars and the review/rejected split. All values come from completed decisions in the database.
 - The decision trend is a stacked 14-day chart anchored to the latest completed decision. It includes summary totals, zero-count days, a legend, and an accessible daily-counts table. It does not animate.
-- The runs table shows invoice, vendor, PO, amount, status, confidence, and time, newest first. At compact widths it becomes run cards. Every row links to its `/runs/[id]` report.
-- Status filters and literal search are URL-driven (`?status=approved&q=northwind`); they affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
-- The exceptions queue orders needs-review items before rejected items, shows reason codes and report links, and exposes “View all” as the exceptions filter.
-- The PO utilization panel shows the four highest-utilization open POs with compact approved-spend/total values and a utilization bar. Bars at 90%+ are amber; lower bars use Money Green. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
+- The runs table shows invoice, vendor, PO, amount, status, and date, newest first. Rows are fully clickable and link to `/runs/[id]`; the PDF filename is available on hover. At compact widths it becomes simplified run cards.
+- Status filters and literal search are URL-driven (`?status=approved&q=northwind`) and update immediately, with a short debounce on search. They affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
+- The exceptions queue shows the four newest exceptions with humanized reason labels, compact amounts, short dates, full report links, and a “View all” filter.
+- The PO utilization panel shows the four highest-utilization open POs with compact approved-spend/total values and a Pale Mint track. Bars at 97%+ are amber; lower bars use Money Green. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
 - Empty, filtered-empty, loading, and database-error states are explicit. The loading skeleton mirrors the redesigned composition; the workspace error boundary hides SQL and stack details.
 - The Efferd block’s customer-support demo data, fake deltas, remote avatars, widgets, and app-shell components are not used. The applied pieces are the card/chart/table composition and shadcn primitives (`chart`, `table`, `input`, `skeleton`) bound to Invoice Arbiter’s real dashboard view model.
 - Seed expectations: 12 processed, 7 approved (58.3%), $36,350.00 processed, $24,520.00 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026.

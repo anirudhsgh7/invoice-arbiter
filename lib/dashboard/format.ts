@@ -1,8 +1,51 @@
+import { humanizeCode } from "../report/format";
 import type {
   DashboardDecisionStatus,
   DashboardRunStatus,
   DashboardStatusBadge,
 } from "./types";
+
+const EXCEPTION_REASON_LABELS: Record<string, string> = {
+  ARITHMETIC_MISMATCH: "Math mismatch",
+  ARITHMETIC_UNVERIFIED: "Math unverified",
+  DOCUMENT_NOT_INVOICE: "Not an invoice",
+  DUPLICATE_FILE: "Duplicate file",
+  DUPLICATE_INVOICE_NUMBER: "Duplicate",
+  DUE_DATE_BEFORE_INVOICE_DATE: "Due date issue",
+  DUE_DATE_TOO_FAR: "Due date issue",
+  INVALID_CURRENCY: "Invalid currency",
+  INVALID_DUE_DATE: "Invalid due date",
+  INVALID_TOTAL: "Invalid total",
+  INVOICE_DATE_IN_FUTURE: "Future date",
+  INVOICE_DATE_STALE: "Stale date",
+  LINE_ITEMS_MISSING: "No line items",
+  LINE_ITEM_UNMATCHED: "Unmatched line",
+  LINE_PRICE_VARIANCE: "Price variance",
+  LINE_QTY_EXCEEDED: "Quantity exceeded",
+  LINE_QUANTITY_INVALID: "Invalid quantity",
+  LOW_EXTRACTION_CONFIDENCE: "Low confidence",
+  MISSING_CURRENCY: "Missing currency",
+  MISSING_INVOICE_DATE: "Missing date",
+  MISSING_INVOICE_NUMBER: "Missing number",
+  MISSING_TOTAL: "Missing total",
+  PO_AMBIGUOUS: "Ambiguous PO",
+  PO_CANCELED: "PO closed",
+  PO_CURRENCY_MISMATCH: "PO currency",
+  PO_NOT_FOUND: "No PO",
+  PO_OVER_REMAINING: "PO over balance",
+  PO_VENDOR_MISMATCH: "Vendor mismatch",
+  PROCESSING_ERROR: "Processing error",
+  TAX_MODE_MISMATCH: "Tax mismatch",
+  TAX_MODE_UNKNOWN: "Unknown tax",
+  VENDOR_AMBIGUOUS: "Ambiguous vendor",
+  VENDOR_BLOCKED: "Blocked vendor",
+  VENDOR_PENDING: "Vendor pending",
+  VENDOR_UNKNOWN: "Unknown vendor",
+};
+
+export function exceptionReasonLabel(code: string): string {
+  return EXCEPTION_REASON_LABELS[code] ?? humanizeCode(code);
+}
 
 export function parseConfidenceString(
   value: string | null,
