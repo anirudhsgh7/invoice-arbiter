@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phases 1–14 and the Phase 14a dashboard redesign are implemented and verified. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, the 10-invoice extraction eval, and the Efferd-inspired dashboard are complete. Deployment and the demo package are next.
+> **Status:** Phases 1–14, the Phase 14a dashboard redesign, and the Phase 14b green color system are implemented and verified. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, the 10-invoice extraction eval, and the Efferd-inspired dashboard are complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -265,7 +265,7 @@ Phase 11 made `/` the operations view; Phase 14a redesigned it using shadcn and 
 - The runs table shows invoice, vendor, PO, amount, status, confidence, and time, newest first. At compact widths it becomes run cards. Every row links to its `/runs/[id]` report.
 - Status filters and literal search are URL-driven (`?status=approved&q=northwind`); they affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
 - The exceptions queue orders needs-review items before rejected items, shows reason codes and report links, and exposes “View all” as the exceptions filter.
-- The PO utilization panel shows the five most-utilized open POs with approved spend, remaining balance, and a utilization bar. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
+- The PO utilization panel shows the four highest-utilization open POs with compact approved-spend/total values and a utilization bar. Bars at 90%+ are amber; lower bars use Money Green. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
 - Empty, filtered-empty, loading, and database-error states are explicit. The loading skeleton mirrors the redesigned composition; the workspace error boundary hides SQL and stack details.
 - The Efferd block’s customer-support demo data, fake deltas, remote avatars, widgets, and app-shell components are not used. The applied pieces are the card/chart/table composition and shadcn primitives (`chart`, `table`, `input`, `skeleton`) bound to Invoice Arbiter’s real dashboard view model.
 - Seed expectations: 12 processed, 7 approved (58.3%), $36,350.00 processed, $24,520.00 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026.
@@ -495,8 +495,13 @@ tests/
 
 ## Design system
 
-- Off-white canvas, navy sidebar, blue primary actions
-- Status language: approved (green), review (amber), rejected (rose)
+- Off White `#FAFBF7` collapsible sidebar with Deep Green navigation, primary actions, links, focus rings, and high-contrast text
+- The desktop sidebar collapses to a 76 px icon rail and remembers the choice; mobile navigation remains a full drawer
+- Off White `#FAFBF7` canvas with white cards; Pale Mint `#E8F7EF` for quiet supporting surfaces
+- Money Green `#3FA66B` for restrained financial/approved accents; Neutral Gray `#66736D` for secondary text and quiet borders
+- 80/20 hierarchy: most surfaces stay quiet; color is reserved for navigation, action, focus, and meaningful status
+- Status language remains semantic: approved (green), review (amber), rejected (rose), processing/info and neutral (gray-green)
+- Money Green is not used as small text on pale surfaces; contrast-safe derived tones handle text and small status dots
 - Inter for UI, JetBrains Mono for run logs and audit data
 - Light theme only
 
@@ -516,7 +521,8 @@ tests/
 12. ~~Rules and settings~~ (Phase 13)
 13. ~~Hardening and QA~~ (Phase 14)
 14. ~~Dashboard UI redesign with Efferd Dashboard 3~~ (Phase 14a)
-15. Deployment, demo package, and submission
+15. ~~Green finance color system~~ (Phase 14b)
+16. Deployment, demo package, and submission
 
 ## License
 

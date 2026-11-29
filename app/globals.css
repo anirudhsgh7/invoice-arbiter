@@ -5,79 +5,119 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f6f7f9;
-  --foreground: #101828;
+  /* ---------------------------------------------------------------------
+   * Brand anchors — Phase 14b
+   * Keep these five values as the source of truth for the green finance
+   * palette. Derived tones below are small accessibility/interaction steps.
+   * ------------------------------------------------------------------- */
+  --brand-deep-green: #12372a;
+  --brand-money-green: #3fa66b;
+  --brand-pale-mint: #e8f7ef;
+  --brand-off-white: #fafbf7;
+  --brand-neutral-gray: #66736d;
+
+  /* Derived tones. These stay visibly related to the anchors and are used
+   * only for contrast-safe text, control boundaries, and quiet surfaces. */
+  --brand-deep-green-hover: #0b241b;
+  --brand-money-green-strong: #36905e;
+  --brand-approved-border: #9cd3b4;
+  --brand-neutral-text: #5e6c65;
+  --brand-muted-surface: #f2faf5;
+  --brand-border: #dce7e0;
+  --brand-border-strong: #a9b0ab;
+  --brand-input: #848e89;
+
+  --brand-info: #3e5548;
+  --brand-info-bg: #eef3f0;
+  --brand-info-border: #c9d6cf;
+
+  --brand-review: #b54708;
+  --brand-review-bg: #fff8ec;
+  --brand-review-border: #f2ce8c;
+  --brand-review-dot: #d97706;
+
+  --brand-rejected: #b42318;
+  --brand-rejected-bg: #fef3f2;
+  --brand-rejected-border: #f5b5b0;
+  --brand-rejected-dot: #d92d20;
+
+  --brand-neutral: #4e5d56;
+  --brand-neutral-bg: #f2f5f3;
+  --brand-neutral-border: #d5ded9;
+
+  --background: var(--brand-off-white);
+  --foreground: var(--brand-deep-green);
 
   --card: #ffffff;
-  --card-foreground: #101828;
+  --card-foreground: var(--brand-deep-green);
   --popover: #ffffff;
-  --popover-foreground: #101828;
+  --popover-foreground: var(--brand-deep-green);
 
-  --primary: #155eef;
-  --primary-foreground: #ffffff;
-  --primary-hover: #004eeb;
+  --primary: var(--brand-deep-green);
+  --primary-foreground: var(--brand-off-white);
+  --primary-hover: var(--brand-deep-green-hover);
 
-  --secondary: #ffffff;
-  --secondary-foreground: #344054;
+  --secondary: var(--brand-pale-mint);
+  --secondary-foreground: var(--brand-deep-green);
 
-  --muted: #f2f4f7;
-  --muted-foreground: #667085;
+  --muted: var(--brand-muted-surface);
+  --muted-foreground: var(--brand-neutral-text);
 
-  --accent: #eff4ff;
-  --accent-foreground: #155eef;
+  --accent: var(--brand-pale-mint);
+  --accent-foreground: var(--brand-deep-green);
 
-  --destructive: #d92d20;
+  --destructive: var(--brand-rejected);
 
-  --border: #e4e7ec;
-  --border-strong: #d0d5dd;
-  --input: #d0d5dd;
-  --ring: #155eef;
+  --border: var(--brand-border);
+  --border-strong: var(--brand-border-strong);
+  --input: var(--brand-input);
+  --ring: var(--brand-deep-green);
 
-  --chart-1: #155eef;
-  --chart-2: #12b76a;
-  --chart-3: #f79009;
-  --chart-4: #f04438;
-  --chart-5: #667085;
+  --chart-1: var(--brand-deep-green);
+  --chart-2: var(--brand-money-green);
+  --chart-3: var(--brand-review);
+  --chart-4: var(--brand-rejected);
+  --chart-5: var(--brand-neutral-gray);
 
   --radius: 0.625rem;
 
-  --sidebar: #0b1220;
-  --sidebar-foreground: #f9fafb;
-  --sidebar-muted: #98a2b3;
-  --sidebar-hover: #162033;
-  --sidebar-active: #162033;
-  --sidebar-accent-bar: #2e90fa;
-  --sidebar-primary: #155eef;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #162033;
-  --sidebar-accent-foreground: #f9fafb;
-  --sidebar-border: rgb(255 255 255 / 8%);
-  --sidebar-ring: #2e90fa;
+  --sidebar: var(--brand-off-white);
+  --sidebar-foreground: var(--brand-deep-green);
+  --sidebar-muted: var(--brand-neutral-text);
+  --sidebar-hover: var(--brand-muted-surface);
+  --sidebar-active: var(--brand-pale-mint);
+  --sidebar-accent-bar: var(--brand-money-green-strong);
+  --sidebar-primary: var(--brand-deep-green);
+  --sidebar-primary-foreground: var(--brand-off-white);
+  --sidebar-accent: var(--brand-pale-mint);
+  --sidebar-accent-foreground: var(--brand-deep-green);
+  --sidebar-border: var(--brand-border);
+  --sidebar-ring: var(--brand-deep-green);
 
-  --approved: #067647;
-  --approved-bg: #ecfdf3;
-  --approved-border: #abefc6;
-  --approved-dot: #12b76a;
+  --approved: var(--brand-deep-green);
+  --approved-bg: var(--brand-pale-mint);
+  --approved-border: var(--brand-approved-border);
+  --approved-dot: var(--brand-money-green-strong);
 
-  --review: #b54708;
-  --review-bg: #fffaeb;
-  --review-border: #fedf89;
-  --review-dot: #f79009;
+  --review: var(--brand-review);
+  --review-bg: var(--brand-review-bg);
+  --review-border: var(--brand-review-border);
+  --review-dot: var(--brand-review-dot);
 
-  --rejected: #b42318;
-  --rejected-bg: #fef3f2;
-  --rejected-border: #fecdca;
-  --rejected-dot: #f04438;
+  --rejected: var(--brand-rejected);
+  --rejected-bg: var(--brand-rejected-bg);
+  --rejected-border: var(--brand-rejected-border);
+  --rejected-dot: var(--brand-rejected-dot);
 
-  --info: #175cd3;
-  --info-bg: #eff8ff;
-  --info-border: #b2ddff;
-  --info-dot: #2e90fa;
+  --info: var(--brand-info);
+  --info-bg: var(--brand-info-bg);
+  --info-border: var(--brand-info-border);
+  --info-dot: var(--brand-neutral-gray);
 
-  --neutral: #344054;
-  --neutral-bg: #f2f4f7;
-  --neutral-border: #d0d5dd;
-  --neutral-dot: #667085;
+  --neutral: var(--brand-neutral);
+  --neutral-bg: var(--brand-neutral-bg);
+  --neutral-border: var(--brand-neutral-border);
+  --neutral-dot: var(--brand-neutral-gray);
 }
 
 @theme inline {
@@ -115,6 +155,7 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-money-green: var(--brand-money-green);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -205,8 +246,8 @@
   --radius-3xl: calc(var(--radius) + 0.75rem);
   --radius-4xl: calc(var(--radius) + 1rem);
 
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 4%);
-  --shadow-popover: 0 8px 24px rgb(16 24 40 / 8%);
+  --shadow-card: 0 1px 2px rgb(18 55 42 / 5%);
+  --shadow-popover: 0 8px 24px rgb(18 55 42 / 9%);
 }
 
 @layer base {
