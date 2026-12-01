@@ -36,6 +36,7 @@ describe("dashboard summary", () => {
       failed: 0,
       valueProcessedCents: 3635000,
       approvedValueCents: 2452000,
+      nonUsdDecisions: 0,
     });
     expect(summary.autoApprovedRate).toBeCloseTo(0.583, 3);
   });
@@ -74,6 +75,7 @@ describe("dashboard summary", () => {
     expect(empty.autoApprovedRate).toBeNull();
     expect(empty.valueProcessedCents).toBe(0);
     expect(empty.approvedValueCents).toBe(0);
+    expect(empty.nonUsdDecisions).toBe(0);
 
     const withNull = buildDashboardSummary([
       makeMetricsRow({ totalCents: null }),
@@ -96,6 +98,7 @@ describe("dashboard summary", () => {
     expect(summary.approved).toBe(8);
     expect(summary.valueProcessedCents).toBe(3635000);
     expect(summary.approvedValueCents).toBe(2452000);
+    expect(summary.nonUsdDecisions).toBe(1);
   });
 });
 
@@ -229,7 +232,7 @@ describe("decision trend", () => {
 });
 
 describe("exceptions queue", () => {
-  it("returns the four most recent exceptions, newest first", () => {
+  it("returns the five most recent exceptions, newest first", () => {
     const items = buildExceptionItems(buildSeedExceptionRows());
 
     expect(items.map((item) => item.id)).toEqual([
@@ -237,6 +240,7 @@ describe("exceptions queue", () => {
       "run-redwood-missing-date",
       "run-summit-duplicate",
       "run-apex-rejected",
+      "run-verdant-review",
     ]);
     expect(items[0]).toMatchObject({
       invoiceNumber: "BP-1184",
@@ -251,7 +255,7 @@ describe("exceptions queue", () => {
     });
   });
 
-  it("caps the list at four", () => {
+  it("caps the list at five", () => {
     const rows = Array.from({ length: 7 }, (_, index) =>
       makeExceptionRow({
         id: `run-${index}`,
@@ -259,7 +263,7 @@ describe("exceptions queue", () => {
       }),
     );
 
-    expect(buildExceptionItems(rows)).toHaveLength(4);
+    expect(buildExceptionItems(rows)).toHaveLength(5);
   });
 
   it("keeps two reason codes and reports the rest", () => {

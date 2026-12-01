@@ -17,7 +17,6 @@ export function ReportSection({
   id,
   title,
   description,
-  icon: Icon,
   actions,
   children,
   className,
@@ -28,30 +27,23 @@ export function ReportSection({
     <section
       aria-labelledby={headingId}
       className={cn(
-        "overflow-hidden rounded-[10px] border border-border bg-card shadow-card",
+        "overflow-hidden rounded-xl border border-border bg-card",
         className,
       )}
     >
-      <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          {Icon ? (
-            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <Icon className="size-4" aria-hidden="true" />
-            </span>
+      <div className="flex flex-col gap-3 border-b border-border/80 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 space-y-0.5">
+          <h2
+            id={headingId}
+            className="text-[15px] leading-5 font-semibold text-foreground"
+          >
+            {title}
+          </h2>
+          {description ? (
+            <p className="text-[12px] leading-4 text-muted-foreground">
+              {description}
+            </p>
           ) : null}
-          <div className="min-w-0 space-y-0.5">
-            <h2
-              id={headingId}
-              className="text-h3 font-semibold text-foreground"
-            >
-              {title}
-            </h2>
-            {description ? (
-              <p className="text-small text-muted-foreground">
-                {description}
-              </p>
-            ) : null}
-          </div>
         </div>
         {actions ? (
           <div className="flex shrink-0 items-center gap-2">
@@ -66,7 +58,7 @@ export function ReportSection({
 
 export function ReportEmpty({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-lg border border-border bg-muted/20 px-3 py-3 text-small text-muted-foreground">
+    <p className="rounded-lg bg-surface-inset px-3 py-3 text-small text-muted-foreground">
       {children}
     </p>
   );

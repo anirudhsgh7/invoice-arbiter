@@ -81,7 +81,7 @@ export function UploadDropzone({
           }
         }}
         className={cn(
-          "flex min-h-[176px] flex-col items-center justify-center gap-3 rounded-[10px] border border-dashed border-border-strong bg-muted/30 px-5 py-8 text-center transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
+          "flex min-h-[148px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-5 py-6 text-center transition-colors outline-none hover:border-primary/40 hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
           dragging && "border-primary bg-accent",
           error && "border-rejected-border",
           disabled && "cursor-not-allowed opacity-60",
@@ -89,10 +89,11 @@ export function UploadDropzone({
       >
         {selectedFile ? (
           <>
-            <span className="flex size-11 items-center justify-center rounded-full bg-card text-primary shadow-card">
-              <FileText className="size-5" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 space-y-1">
+            <FileText
+              className="size-5 text-primary"
+              aria-hidden="true"
+            />
+            <div className="min-w-0 space-y-0.5">
               <p className="max-w-full truncate text-body-medium font-medium text-foreground">
                 {selectedFile.name}
               </p>
@@ -103,10 +104,11 @@ export function UploadDropzone({
           </>
         ) : (
           <>
-            <span className="flex size-11 items-center justify-center rounded-full bg-card text-primary shadow-card">
-              <FileUp className="size-5" aria-hidden="true" />
-            </span>
-            <div className="space-y-1">
+            <FileUp
+              className="size-5 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5">
               <p className="text-body-medium font-medium text-foreground">
                 Drop a PDF here or browse
               </p>

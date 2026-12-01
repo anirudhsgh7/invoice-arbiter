@@ -26,20 +26,20 @@ import { cn } from "@/lib/utils";
 
 type BannerTone = ReportTone | "info" | "neutral";
 
-const TONE_BAR: Record<BannerTone, string> = {
-  approved: "bg-approved-dot",
-  review: "bg-review-dot",
-  rejected: "bg-rejected-dot",
-  info: "bg-info-dot",
-  neutral: "bg-neutral-dot",
+const TONE_SURFACE: Record<BannerTone, string> = {
+  approved: "bg-approved-bg",
+  review: "bg-review-bg",
+  rejected: "bg-rejected-bg",
+  info: "bg-info-bg",
+  neutral: "bg-surface-subtle",
 };
 
 const NEXT_ACTION_STYLES: Record<BannerTone, string> = {
-  approved: "border-approved-border bg-approved-bg",
-  review: "border-review-border bg-review-bg",
-  rejected: "border-rejected-border bg-rejected-bg",
-  info: "border-info-border bg-info-bg",
-  neutral: "border-border bg-muted/20",
+  approved: "bg-approved-bg",
+  review: "bg-review-bg",
+  rejected: "bg-rejected-bg",
+  info: "bg-info-bg",
+  neutral: "bg-surface-subtle",
 };
 
 const NEXT_ACTION_LABEL: Record<BannerTone, string> = {
@@ -126,16 +126,16 @@ function ReasonRow({ reason }: { reason: ReportReason }) {
       : "text-review";
 
   return (
-    <li className="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2">
+    <li className="flex items-start gap-2.5 py-2.5">
       <Icon
         className={cn("mt-0.5 size-4 shrink-0", iconClass)}
         aria-hidden="true"
       />
       <div className="min-w-0 space-y-0.5">
+        <p className="text-small text-foreground">{reason.message}</p>
         <p className="font-mono text-micro text-muted-foreground">
           {reason.code}
         </p>
-        <p className="text-small text-foreground">{reason.message}</p>
         {reason.evidence ? (
           <p className="text-micro break-words text-muted-foreground">
             Evidence: {reason.evidence}
@@ -159,7 +159,7 @@ function SummaryItem({
     "mt-0.5 block truncate text-body-medium font-medium text-foreground";
 
   return (
-    <div className="min-w-0 rounded-lg border border-border px-3 py-2">
+    <div className="min-w-0">
       <p className="text-micro text-muted-foreground">{label}</p>
       {href ? (
         <Link
@@ -211,10 +211,9 @@ export function DecisionBanner({ report }: { report: RunReport }) {
   return (
     <section
       aria-labelledby="decision-heading"
-      className="overflow-hidden rounded-[10px] border border-border bg-card shadow-card"
+      className="overflow-hidden rounded-xl border border-border bg-card"
     >
-      <div className={cn("h-1 w-full", TONE_BAR[tone])} />
-      <div className="space-y-5 p-5">
+      <div className={cn("px-5 py-5", TONE_SURFACE[tone])}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -265,7 +264,9 @@ export function DecisionBanner({ report }: { report: RunReport }) {
             </p>
           </div>
         </div>
+      </div>
 
+      <div className="space-y-5 p-5">
         {decision?.rationale ? (
           <p className="text-body text-foreground">
             {decision.rationale}
@@ -318,7 +319,7 @@ export function DecisionBanner({ report }: { report: RunReport }) {
           </div>
         ) : null}
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 border-y border-border/80 py-4 sm:grid-cols-2 lg:grid-cols-4">
           <SummaryItem
             label="Invoice"
             value={report.run.invoiceNumber ?? "—"}
@@ -356,7 +357,7 @@ export function DecisionBanner({ report }: { report: RunReport }) {
               Decision reasons
             </h3>
             {decision.reasons.length > 0 ? (
-              <ul className="space-y-2">
+              <ul className="divide-y divide-border/80">
                 {decision.reasons.map((reason, index) => (
                   <ReasonRow
                     key={`${reason.code}-${index}`}
@@ -365,7 +366,7 @@ export function DecisionBanner({ report }: { report: RunReport }) {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-small text-muted-foreground">
+              <p className="rounded-lg bg-surface-inset px-3 py-2 text-small text-muted-foreground">
                 Reason detail was not recorded for this run.
               </p>
             )}
@@ -375,7 +376,7 @@ export function DecisionBanner({ report }: { report: RunReport }) {
         {decision?.nextAction ? (
           <div
             className={cn(
-              "rounded-lg border px-4 py-3",
+              "rounded-lg px-4 py-3",
               NEXT_ACTION_STYLES[tone],
             )}
           >

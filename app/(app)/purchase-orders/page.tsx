@@ -26,10 +26,7 @@ async function PurchaseOrderListContent() {
 export default function PurchaseOrdersPage() {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Purchase Orders"
-        description="Approved spend, remaining balances, and invoice utilization."
-      />
+      <PageHeader title="Purchase Orders" />
       <Suspense
         fallback={
           <ProcurementListSkeleton label="Loading purchase orders…" />

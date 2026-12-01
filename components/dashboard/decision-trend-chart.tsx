@@ -227,12 +227,12 @@ export function DecisionTrendChart({
         config={chartConfig}
         role="img"
         aria-label={ariaLabel}
-        className="h-[160px] w-full min-w-0"
+        className="h-[180px] w-full min-w-0"
       >
         <BarChart
           accessibilityLayer
           data={trend.days}
-          margin={{ top: 8, right: 4, bottom: 0, left: -18 }}
+          margin={{ top: 10, right: 6, bottom: 0, left: 0 }}
         >
           <CartesianGrid
             vertical={false}
@@ -258,6 +258,7 @@ export function DecisionTrendChart({
             width={30}
             tickLine={false}
             axisLine={false}
+            tickMargin={6}
             tick={{
               fill: "var(--muted-foreground)",
               fontSize: 11,
@@ -297,31 +298,33 @@ export function DecisionTrendChart({
         </BarChart>
       </ChartContainer>
 
-      <table className="sr-only">
-        <caption>
-          Daily decision counts for the latest 14 days of activity
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Approved</th>
-            <th scope="col">Review</th>
-            <th scope="col">Rejected</th>
-            <th scope="col">Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {trend.days.map((day) => (
-            <tr key={day.date}>
-              <th scope="row">{formatUtcDate(day.date)}</th>
-              <td>{day.approved}</td>
-              <td>{day.review}</td>
-              <td>{day.rejected}</td>
-              <td>{day.total}</td>
+      <div className="sr-only">
+        <table>
+          <caption>
+            Daily decision counts for the latest 14 days of activity
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Approved</th>
+              <th scope="col">Review</th>
+              <th scope="col">Rejected</th>
+              <th scope="col">Total</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {trend.days.map((day) => (
+              <tr key={day.date}>
+                <th scope="row">{formatUtcDate(day.date)}</th>
+                <td>{day.approved}</td>
+                <td>{day.review}</td>
+                <td>{day.rejected}</td>
+                <td>{day.total}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

@@ -12,11 +12,12 @@ export default function NotFound() {
         <div className="flex justify-center">
           <AppLogo tone="dark" />
         </div>
-        <Card className="rounded-[10px] border border-border bg-card p-8 text-center shadow-card ring-0">
-          <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <FileQuestion className="size-5" aria-hidden="true" />
-          </div>
-          <h1 className="mt-5 text-h1 text-foreground">Page not found</h1>
+        <Card className="p-8 text-center">
+          <FileQuestion
+            className="mx-auto size-5 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <h1 className="mt-4 text-h1 text-foreground">Page not found</h1>
           <p className="mt-1.5 text-body text-muted-foreground">
             The page you are looking for does not exist.
           </p>

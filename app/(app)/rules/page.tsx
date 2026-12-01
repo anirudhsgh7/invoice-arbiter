@@ -21,10 +21,7 @@ async function RulesContent() {
 export default function RulesPage() {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Rules"
-        description="Tolerances and decision policy used by the invoice engine."
-      />
+      <PageHeader title="Rules" />
       <Suspense fallback={<RulesSkeleton />}>
         <RulesContent />
       </Suspense>

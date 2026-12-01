@@ -313,7 +313,7 @@ export function RulesForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[10px] border border-border bg-card px-5 py-4 shadow-card">
+      <section className="rounded-xl border border-border bg-card px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge
             variant={
@@ -326,7 +326,7 @@ export function RulesForm({
             {sourceLabel}
           </p>
         </div>
-        <p className="mt-2 text-small text-muted-foreground">
+        <p className="mt-2 max-w-[70ch] text-small text-muted-foreground">
           Changes apply to new runs only. Existing runs keep the
           rules version and snapshot they started with.
         </p>
@@ -380,7 +380,7 @@ export function RulesForm({
               }))
             }
           />
-          <p className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-micro text-muted-foreground">
+          <p className="rounded-lg bg-surface-inset px-3 py-2 text-micro text-muted-foreground">
             The effective PO tolerance is the greater of the
             percentage of the PO total and the minimum amount.
             {` Built-in default: ${DEFAULT_RULE_SETTINGS.poAmountTolerancePct * 100}% / $${(DEFAULT_RULE_SETTINGS.poAmountToleranceMinCents / 100).toFixed(2)}.`}
@@ -425,7 +425,7 @@ export function RulesForm({
           />
         </RulesSection>
 
-        <div className="flex flex-col gap-3 rounded-[10px] border border-border bg-card px-5 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-xl text-micro text-muted-foreground">
             Reset fills the form with v1 defaults. It does not change
             the active rules until you save.

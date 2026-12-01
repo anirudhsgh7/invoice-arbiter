@@ -59,13 +59,13 @@ export function RunPanel({
       aria-busy={
         state.phase === "submitting" || state.phase === "running"
       }
-      className="overflow-hidden rounded-[10px] border border-border bg-card shadow-card"
+      className="overflow-hidden rounded-xl border border-border bg-card"
     >
-      <div className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border/80 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1">
           <h2
             id="live-run-heading"
-            className="text-h2 font-semibold text-foreground"
+            className="text-[15px] font-semibold text-foreground"
           >
             Live run
           </h2>
@@ -126,9 +126,9 @@ export function RunPanel({
         ) : null}
 
         {state.phase === "idle" ? (
-          <p className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-small text-muted-foreground">
-            One request runs the real pipeline. Choose a prepared sample or
-            upload a PDF to begin.
+          <p className="text-small text-muted-foreground">
+            Upload or select a sample to begin. Each request runs the real
+            pipeline and records every stage.
           </p>
         ) : null}
 

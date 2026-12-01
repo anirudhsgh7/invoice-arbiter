@@ -17,13 +17,13 @@ export function UtilizationBar({
     100 - approved,
     Math.max(0, pendingPct),
   );
-  const overApproved = (approvedPct ?? 0) > 100;
+  const high = (approvedPct ?? 0) >= 97;
 
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "h-1.5 w-full overflow-hidden rounded-full bg-muted",
+        "h-1.5 w-full overflow-hidden rounded-full bg-accent",
         className,
       )}
     >
@@ -31,7 +31,7 @@ export function UtilizationBar({
         <div
           className={cn(
             "h-full",
-            overApproved ? "bg-rejected-dot" : "bg-primary",
+            high ? "bg-review-dot" : "bg-money-green",
           )}
           style={{ width: `${approved}%` }}
         />

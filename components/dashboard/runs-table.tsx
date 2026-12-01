@@ -206,7 +206,7 @@ export function RunsTable({
       <div className="hidden xl:block">
         <Table
           className="min-w-[620px]"
-          containerClassName="rounded-xl border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+          containerClassName="focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           containerProps={{
             role: "region",
             "aria-label": "Runs table",
@@ -217,7 +217,7 @@ export function RunsTable({
             Invoice runs with vendor, purchase order, amount, status,
             and creation time
           </TableCaption>
-          <TableHeader className="bg-muted/40">
+          <TableHeader className="bg-surface-subtle">
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="pr-2 pl-3 text-micro font-medium tracking-[0.08em] text-muted-foreground uppercase">
                 Invoice

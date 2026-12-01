@@ -89,7 +89,7 @@ export function DashboardFilters({
       onSubmit={(event) => {
         event.preventDefault();
       }}
-      className="flex flex-col gap-2.5 rounded-xl border border-border bg-muted/20 p-3 sm:flex-row sm:items-center"
+      className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center"
     >
       <div className="relative min-w-0 flex-1">
         <label htmlFor={searchId} className="sr-only">
@@ -116,7 +116,7 @@ export function DashboardFilters({
           onChange={(event) => {
             setQuery(normalizeDashboardQuery(event.currentTarget.value));
           }}
-          className="h-9 rounded-lg bg-card pr-3 pl-9 text-small focus-visible:ring-2"
+          className="h-9 rounded-md bg-card pr-3 pl-9 text-small focus-visible:ring-2"
         />
       </div>
 
@@ -138,7 +138,7 @@ export function DashboardFilters({
             setStatus(nextStatus);
             navigate(nextStatus, query);
           }}
-          className="h-9 rounded-lg border border-border bg-card px-2.5 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+          className="h-9 rounded-md border border-border bg-card px-2.5 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           {DASHBOARD_STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>

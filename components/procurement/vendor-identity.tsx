@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2 } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
@@ -51,7 +50,6 @@ export function VendorIdentity({
     <ProcurementSection
       id="vendor-identity"
       title={title}
-      icon={Building2}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge variant={status.variant}>
@@ -64,13 +62,7 @@ export function VendorIdentity({
               variant="ghost"
               className="gap-1"
             >
-              <Link href={vendorHref(vendor.id)}>
-                View vendor
-                <ArrowUpRight
-                  className="size-3.5"
-                  aria-hidden="true"
-                />
-              </Link>
+              <Link href={vendorHref(vendor.id)}>View vendor</Link>
             </Button>
           ) : null}
         </div>

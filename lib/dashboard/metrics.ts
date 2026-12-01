@@ -13,7 +13,7 @@ import type {
 
 const MS_PER_DAY = 86_400_000;
 const TREND_DAYS = 14;
-const EXCEPTION_LIMIT = 4;
+const EXCEPTION_LIMIT = 5;
 const PO_LIMIT = 5;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -97,6 +97,7 @@ export function buildDashboardSummary(
         : null,
     valueProcessedCents: sumCents(usdDecisions),
     approvedValueCents: sumCents(usdApproved),
+    nonUsdDecisions: decisions.length - usdDecisions.length,
   };
 }
 

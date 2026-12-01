@@ -110,7 +110,7 @@ export function EventLog({ events }: EventLogProps) {
 
           setAutoScroll(distance < 48);
         }}
-        className="max-h-[320px] min-h-[220px] overflow-y-auto rounded-lg border border-border bg-muted/20 p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="max-h-[320px] min-h-[220px] overflow-y-auto rounded-lg border border-border/80 bg-surface-inset p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         {events.length === 0 ? (
           <p className="px-2 py-8 text-center text-small text-muted-foreground">
@@ -127,7 +127,7 @@ export function EventLog({ events }: EventLogProps) {
                   key={event.seq}
                   className="flex items-start gap-2 rounded-md px-2 py-1.5 font-mono text-mono hover:bg-card/70"
                 >
-                  <span className="w-[86px] shrink-0 tabular-nums whitespace-nowrap text-muted-foreground">
+                  <span className="w-[72px] shrink-0 tabular-nums whitespace-nowrap text-muted-foreground sm:w-[86px]">
                     {formatEventTime(event.at)}
                   </span>
                   <span
@@ -137,7 +137,7 @@ export function EventLog({ events }: EventLogProps) {
                     <Icon className="size-3.5" aria-hidden="true" />
                     <span className="sr-only">{level.label}</span>
                   </span>
-                  <span className="shrink-0 rounded bg-card px-1.5 py-0.5 text-[10px] leading-4 text-muted-foreground">
+                  <span className="hidden shrink-0 rounded bg-card px-1.5 py-0.5 text-micro leading-4 text-muted-foreground sm:inline">
                     {eventLabel(event)}
                   </span>
                   <span className="min-w-0 break-words text-foreground">

@@ -20,30 +20,36 @@
    * only for contrast-safe text, control boundaries, and quiet surfaces. */
   --brand-deep-green-hover: #0b241b;
   --brand-money-green-strong: #36905e;
-  --brand-approved-border: #9cd3b4;
+  --brand-approved-border: #b7ddc7;
   --brand-neutral-text: #5e6c65;
-  --brand-muted-surface: #f2faf5;
-  --brand-border: #dce7e0;
-  --brand-border-strong: #a9b0ab;
-  --brand-input: #848e89;
+  --brand-muted-surface: #f4f7f5;
+  --brand-border: #e1e7e3;
+  --brand-border-strong: #c4cdc7;
+  --brand-input: #8a948e;
 
-  --brand-info: #3e5548;
-  --brand-info-bg: #eef3f0;
-  --brand-info-border: #c9d6cf;
+  --surface-inset: #f6f8f6;
+  --surface-subtle: #fbfcfa;
+  --text-tertiary: #748079;
+
+  --brand-info: #40584b;
+  --brand-info-bg: #f0f4f2;
+  --brand-info-border: #d3ddd7;
 
   --brand-review: #b54708;
-  --brand-review-bg: #fff8ec;
-  --brand-review-border: #f2ce8c;
-  --brand-review-dot: #d97706;
+  --brand-review-bg: #fdf7ee;
+  --brand-review-border: #f0d3a5;
+  --brand-review-accent: #d9822b;
+  --brand-review-dot: #d9822b;
 
   --brand-rejected: #b42318;
-  --brand-rejected-bg: #fef3f2;
-  --brand-rejected-border: #f5b5b0;
-  --brand-rejected-dot: #d92d20;
+  --brand-rejected-bg: #fdf3f2;
+  --brand-rejected-border: #f2c0bc;
+  --brand-rejected-accent: #d64545;
+  --brand-rejected-dot: #d64545;
 
   --brand-neutral: #4e5d56;
-  --brand-neutral-bg: #f2f5f3;
-  --brand-neutral-border: #d5ded9;
+  --brand-neutral-bg: #f3f6f4;
+  --brand-neutral-border: #d9e1dc;
 
   --background: var(--brand-off-white);
   --foreground: var(--brand-deep-green);
@@ -83,10 +89,10 @@
    * differ from the darker status-dot tokens; status badges, banners, and
    * ledgers keep their existing semantic colors. */
   --chart-approved: var(--brand-money-green);
-  --chart-review: #d9822b;
-  --chart-rejected: #d64545;
+  --chart-review: var(--brand-review-accent);
+  --chart-rejected: var(--brand-rejected-accent);
 
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
   --sidebar: var(--brand-off-white);
   --sidebar-foreground: var(--brand-deep-green);
@@ -104,16 +110,19 @@
   --approved: var(--brand-deep-green);
   --approved-bg: var(--brand-pale-mint);
   --approved-border: var(--brand-approved-border);
+  --approved-accent: var(--brand-money-green);
   --approved-dot: var(--brand-money-green-strong);
 
   --review: var(--brand-review);
   --review-bg: var(--brand-review-bg);
   --review-border: var(--brand-review-border);
+  --review-accent: var(--brand-review-accent);
   --review-dot: var(--brand-review-dot);
 
   --rejected: var(--brand-rejected);
   --rejected-bg: var(--brand-rejected-bg);
   --rejected-border: var(--brand-rejected-border);
+  --rejected-accent: var(--brand-rejected-accent);
   --rejected-dot: var(--brand-rejected-dot);
 
   --info: var(--brand-info);
@@ -145,6 +154,9 @@
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-subtle: var(--surface-subtle);
 
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -183,16 +195,19 @@
   --color-approved: var(--approved);
   --color-approved-bg: var(--approved-bg);
   --color-approved-border: var(--approved-border);
+  --color-approved-accent: var(--approved-accent);
   --color-approved-dot: var(--approved-dot);
 
   --color-review: var(--review);
   --color-review-bg: var(--review-bg);
   --color-review-border: var(--review-border);
+  --color-review-accent: var(--review-accent);
   --color-review-dot: var(--review-dot);
 
   --color-rejected: var(--rejected);
   --color-rejected-bg: var(--rejected-bg);
   --color-rejected-border: var(--rejected-border);
+  --color-rejected-accent: var(--rejected-accent);
   --color-rejected-dot: var(--rejected-dot);
 
   --color-info: var(--info);
@@ -211,21 +226,32 @@
 
   --text-display: 2rem;
   --text-display--line-height: 2.5rem;
-  --text-display--letter-spacing: -0.02em;
+  --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 600;
+
+  --text-page: 1.625rem;
+  --text-page--line-height: 2rem;
+  --text-page--letter-spacing: -0.025em;
+  --text-page--font-weight: 600;
+
+  --text-metric: 1.875rem;
+  --text-metric--line-height: 2.25rem;
+  --text-metric--letter-spacing: -0.03em;
+  --text-metric--font-weight: 600;
 
   --text-h1: 1.5rem;
   --text-h1--line-height: 2rem;
-  --text-h1--letter-spacing: -0.01em;
+  --text-h1--letter-spacing: -0.02em;
   --text-h1--font-weight: 600;
 
   --text-h2: 1.25rem;
   --text-h2--line-height: 1.75rem;
-  --text-h2--letter-spacing: -0.01em;
+  --text-h2--letter-spacing: -0.015em;
   --text-h2--font-weight: 600;
 
   --text-h3: 1rem;
   --text-h3--line-height: 1.5rem;
+  --text-h3--letter-spacing: -0.01em;
   --text-h3--font-weight: 600;
 
   --text-body: 0.875rem;
@@ -256,33 +282,61 @@
   --radius-3xl: calc(var(--radius) + 0.75rem);
   --radius-4xl: calc(var(--radius) + 1rem);
 
-  --shadow-card: 0 1px 2px rgb(18 55 42 / 5%);
-  --shadow-popover: 0 8px 24px rgb(18 55 42 / 9%);
+  --shadow-card: 0 1px 2px rgb(18 55 42 / 4%);
+  --shadow-hover: 0 2px 8px rgb(18 55 42 / 7%);
+  --shadow-popover: 0 10px 28px rgb(18 55 42 / 10%);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--brand-border-strong) transparent;
   }
 
   html {
     @apply bg-background font-sans;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
     min-height: 100dvh;
+    caret-color: var(--brand-deep-green);
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: var(--foreground);
+    background-color: var(--brand-pale-mint);
+    color: var(--brand-deep-green);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--brand-border-strong);
+    border: 3px solid var(--background);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-neutral-gray);
   }
 
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
   }
 }
 

@@ -17,7 +17,7 @@ export function RulesSkeleton() {
       <span className="sr-only">Loading rules…</span>
       <div
         aria-hidden="true"
-        className="rounded-[10px] border border-border bg-card p-5 shadow-card"
+        className="rounded-xl border border-border bg-card p-5"
       >
         <Pulse className="h-4 w-40" />
         <Pulse className="mt-2 h-3 w-80 max-w-full" />
@@ -26,7 +26,7 @@ export function RulesSkeleton() {
         <div
           key={index}
           aria-hidden="true"
-          className="rounded-[10px] border border-border bg-card p-5 shadow-card"
+          className="rounded-xl border border-border bg-card p-5"
         >
           <Pulse className="h-4 w-48" />
           <div className="mt-4 grid gap-4 sm:grid-cols-2">

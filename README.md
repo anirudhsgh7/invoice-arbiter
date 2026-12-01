@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phases 1–14, the Phase 14a dashboard redesign, the Phase 14b green color system, and the Phase 14c decision-trend/vendor refinement are implemented and verified. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, the 10-invoice extraction eval, and the Efferd-inspired dashboard are complete. Deployment and the demo package are next.
+> **Status:** Phases 1–14 and the 14a–14d UI work are implemented and verified. Phase 14d applies a coordinated design-system and cross-route refinement to the dashboard, live intake, run report, procurement pages, rules, and application states. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, and the 10-invoice extraction eval remain complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -294,6 +294,18 @@ Phase 13 makes the deterministic policy visible and editable:
 - PO and vendor ledgers use the active PO amount tolerance. At the default 2.0%, E3 is $60.00 beyond PO-3011’s $240.00 tolerance; at 3.0% it auto-approves; at 1.0% it is $180.00 beyond tolerance.
 - `demo:reset` drops saved rules and returns to built-in v1 defaults.
 
+## Application redesign (Phase 14d)
+
+Phase 14d brings every route into one restrained finance-operations system without changing the pipeline or its data:
+
+- One application frame: Off White canvas, white content surfaces with 1 px borders and 12 px cards, no decorative header medallions or stacked card-within-card composition. The Off White sidebar keeps its Pale Mint active state and 76 px collapsed rail.
+- Tighter type and data rhythm: 26 px page titles, compact 12–14 px supporting text, tabular numerals for money and counts, and JetBrains Mono only for identifiers, live event data, and audit detail.
+- The dashboard opens with a single four-metric band, then a five-row exception queue with a visible count, a 180 px decision trend with a readable zero baseline, and a compact runs toolbar and table. Approved-only PO utilization stays visually separate from decision value.
+- Live intake is one source panel (PDF drop target and AP inbox) beside one live panel with the real stage timeline, event log, and decision card.
+- Run reports use a tinted decision header, one evidence column, a compact check ledger, definition-style summaries, and a right rail for PO context, rules, audit metadata, duplicates, and the PDF.
+- PO and vendor directories use summary bands and dense tables above `xl`, readable cards below it. Vendor detail now uses PO rows rather than nested cards. Rules keeps its ten editable fields, version/conflict behavior, first-invalid focus, and fixed safeguards.
+- Empty, loading, not-found, and error surfaces share the same visual language. No database migration, API, pipeline, decision, sample, seed, or runtime dependency changed. HAPPY still auto-approves; E1, E3, and E4 go to review; E2 is rejected and linked to its original.
+
 ## Hardening and QA
 
 Phase 14 makes the failure behavior explicit:
@@ -498,6 +510,7 @@ tests/
 - Off White `#FAFBF7` collapsible sidebar with Deep Green navigation, primary actions, links, focus rings, and high-contrast text
 - The desktop sidebar collapses to a 76 px icon rail and remembers the choice; mobile navigation remains a full drawer
 - Off White `#FAFBF7` canvas with white cards; Pale Mint `#E8F7EF` for quiet supporting surfaces
+- 1 px Neutral Gray-derived borders, 12 px cards, 8 px controls, and one shared page/section rhythm; decorative icon medallions and nested card chrome are not part of the system
 - Money Green `#3FA66B` for restrained financial/approved accents; Neutral Gray `#66736D` for secondary text and quiet borders
 - 80/20 hierarchy: most surfaces stay quiet; color is reserved for navigation, action, focus, and meaningful status
 - Status language remains semantic: approved (green), review (amber), rejected (rose), processing/info and neutral (gray-green)
@@ -523,7 +536,8 @@ tests/
 14. ~~Dashboard UI redesign with Efferd Dashboard 3~~ (Phase 14a)
 15. ~~Green finance color system~~ (Phase 14b)
 16. ~~Decision trend and vendor refinement~~ (Phase 14c)
-17. Deployment, demo package, and submission
+17. ~~Full application redesign across every route~~ (Phase 14d)
+18. Deployment, demo package, and submission
 
 ## License
 

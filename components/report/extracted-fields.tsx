@@ -61,7 +61,7 @@ export function ExtractedFields({ fields }: { fields: ReportField[] }) {
       ) : (
         <>
           <div
-            className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
+            className="hidden overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
             role="region"
             aria-label="Extracted invoice fields table"
             tabIndex={0}
@@ -70,7 +70,7 @@ export function ExtractedFields({ fields }: { fields: ReportField[] }) {
               <caption className="sr-only">
                 Extracted invoice fields with confidence and evidence
               </caption>
-              <thead className="bg-muted/30 text-micro text-muted-foreground">
+              <thead className="bg-surface-subtle text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">
                     Field
@@ -118,12 +118,9 @@ export function ExtractedFields({ fields }: { fields: ReportField[] }) {
             </table>
           </div>
 
-          <div className="space-y-2 md:hidden">
+          <div className="divide-y divide-border/80 md:hidden">
             {fields.map((field) => (
-              <div
-                key={field.key}
-                className="rounded-lg border border-border px-3 py-3"
-              >
+              <div key={field.key} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="text-body-medium font-medium text-foreground">
                     {field.label}

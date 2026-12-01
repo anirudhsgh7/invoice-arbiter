@@ -144,16 +144,10 @@ function NavGroup({
                   "relative flex h-9 items-center gap-2.5 rounded-lg text-body-medium transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none",
                   collapsed ? "justify-center px-0" : "px-2.5",
                   active
-                    ? "bg-sidebar-active text-sidebar-foreground"
+                    ? "bg-sidebar-active font-medium text-sidebar-foreground"
                     : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground",
                 )}
               >
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-sidebar-accent-bar"
-                  />
-                ) : null}
                 <Icon
                   className={cn(
                     "size-4 shrink-0",

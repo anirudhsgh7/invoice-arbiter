@@ -2,7 +2,7 @@
 
 import type { RefObject } from "react";
 import Link from "next/link";
-import { ArrowUpRight, CircleX, RotateCcw } from "lucide-react";
+import { CircleX, RotateCcw } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { describeRunError } from "@/lib/run/error-copy";
@@ -33,12 +33,13 @@ export function ErrorPanel({
     <section
       role="alert"
       aria-labelledby="run-error-heading"
-      className="rounded-[10px] border border-rejected-border bg-rejected-bg px-5 py-5"
+      className="rounded-xl border border-rejected-border bg-rejected-bg px-5 py-5"
     >
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-rejected">
-          <CircleX className="size-4" aria-hidden="true" />
-        </span>
+        <CircleX
+          className="mt-0.5 size-4 shrink-0 text-rejected"
+          aria-hidden="true"
+        />
         <div className="min-w-0 space-y-1">
           <p className="font-mono text-micro text-rejected">
             {error.code}
@@ -47,7 +48,7 @@ export function ErrorPanel({
             id="run-error-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="text-h3 font-semibold text-foreground outline-none"
+            className="text-h3 text-foreground outline-none"
           >
             {copy.title}
           </h2>
@@ -61,18 +62,15 @@ export function ErrorPanel({
       </div>
 
       {knownRunId ? (
-        <div className="mt-3 ml-12">
+        <div className="mt-3 ml-7">
           <Button asChild size="sm" variant="outline">
-            <Link href={`/runs/${knownRunId}`}>
-              View run record
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </Link>
+            <Link href={`/runs/${knownRunId}`}>View run record</Link>
           </Button>
         </div>
       ) : null}
 
       {copy.retryable ? (
-        <p className="mt-3 ml-12 text-micro text-muted-foreground">
+        <p className="mt-3 ml-7 text-micro text-muted-foreground">
           A retry creates a new run. Duplicate checks still apply.
         </p>
       ) : null}

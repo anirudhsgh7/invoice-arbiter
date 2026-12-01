@@ -62,7 +62,7 @@ export function RuleField({
           inputMode={inputMode}
           aria-invalid={error ? true : undefined}
           aria-describedby={`${helpId}${error ? ` ${errorId}` : ""}`}
-          className="h-9 w-full rounded-lg border border-border bg-background px-3 pr-16 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
+          className="h-9 w-full rounded-md border border-border bg-background px-3 pr-16 font-mono text-[13px] tabular-nums text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20"
         />
         <span
           className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-micro text-muted-foreground"

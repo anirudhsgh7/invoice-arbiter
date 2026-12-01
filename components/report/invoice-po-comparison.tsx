@@ -180,7 +180,7 @@ function CandidateCard({
   const status = purchaseOrderStatusBadge(candidate.status);
 
   return (
-    <li className="rounded-lg border border-border px-3 py-3">
+    <li className="py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href={purchaseOrderHref(candidate.poId)}
@@ -243,7 +243,7 @@ function CandidateThresholds({
     top && runnerUp ? top.score - runnerUp.score : null;
 
   return (
-    <dl className="mt-3 space-y-1 rounded-lg border border-border bg-muted/20 px-3 py-2 text-micro">
+    <dl className="mt-3 space-y-1 rounded-lg bg-surface-inset px-3 py-2 text-micro">
       <div className="flex items-baseline justify-between gap-3">
         <dt className="text-muted-foreground">Required score</dt>
         <dd className="font-mono text-foreground">
@@ -301,7 +301,7 @@ export function InvoicePoComparison({
       <ReportSection
         id="po"
         title="Invoice vs PO"
-        description="Purchase order context recorded with the decision."
+        description="Recorded at decision time."
         icon={ClipboardList}
       >
         {run.status !== "completed" ? (
@@ -315,7 +315,7 @@ export function InvoicePoComparison({
                 ? "No purchase order was selected. The engine refused to guess when the top candidates were too close."
                 : "No purchase order was selected."}
             </p>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-border/80">
               {candidates.map((candidate) => (
                 <CandidateCard
                   key={candidate.poId}

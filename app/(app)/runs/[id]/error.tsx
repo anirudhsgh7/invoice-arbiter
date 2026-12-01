@@ -29,12 +29,13 @@ export default function RunReportError({
       <section
         role="alert"
         aria-labelledby="run-report-error-heading"
-        className="rounded-[10px] border border-rejected-border bg-rejected-bg px-5 py-5"
+        className="rounded-xl border border-rejected-border bg-rejected-bg px-5 py-5"
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-card text-rejected">
-            <CircleAlert className="size-4" aria-hidden="true" />
-          </span>
+          <CircleAlert
+            className="mt-0.5 size-4 shrink-0 text-rejected"
+            aria-hidden="true"
+          />
           <div className="min-w-0 space-y-1">
             <p className="font-mono text-micro text-rejected">
               REPORT_UNAVAILABLE

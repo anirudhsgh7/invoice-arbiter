@@ -130,7 +130,7 @@ export function AuditMeta({ report }: { report: RunReport }) {
       </dl>
 
       {report.provenance === "seeded" ? (
-        <p className="mt-3 rounded-lg border border-border bg-muted/20 px-3 py-2 text-micro text-muted-foreground">
+        <p className="mt-3 rounded-lg bg-surface-inset px-3 py-2 text-micro text-muted-foreground">
           Seed fixture metadata: model <span className="font-mono">seed-fixture</span>,
           prompt <span className="font-mono">seed-v1</span>. This run is
           historical demo data, not a live model call.

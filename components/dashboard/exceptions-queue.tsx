@@ -1,13 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  CircleAlert,
-  CircleCheck,
-} from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   exceptionReasonLabel,
   formatTrendLabel,
@@ -18,7 +13,7 @@ import type {
   DashboardSummary,
 } from "@/lib/dashboard/types";
 import { formatUtcDateTime } from "@/lib/report/format";
-import { formatCompactCents } from "@/lib/run/format";
+import { formatCompactCents, formatInteger } from "@/lib/run/format";
 
 import { DashboardEmpty } from "./dashboard-empty";
 import { DashboardSection } from "./dashboard-section";
@@ -38,16 +33,16 @@ function ExceptionItem({ item }: { item: DashboardException }) {
   return (
     <Link
       href={`/runs/${item.id}`}
-      className="group flex flex-col gap-2 rounded-lg px-1 py-3 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+      className="group flex flex-col gap-1.5 rounded-md px-2 py-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
       <span className="sr-only">
         Open {status.label.toLowerCase()} run for{" "}
       </span>
       <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-body-medium font-medium text-foreground">
-          <span className="truncate">{label}</span>
+        <p className="min-w-0 truncate text-small font-medium text-foreground">
+          <span>{label}</span>
           <span className="text-muted-foreground"> · </span>
-          <span className="font-mono">
+          <span className="font-mono tabular-nums">
             {formatCompactCents(item.totalCents, item.currency)}
           </span>
         </p>
@@ -56,10 +51,10 @@ function ExceptionItem({ item }: { item: DashboardException }) {
         </StatusBadge>
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-1.5">
           <span
-            className="min-w-0 truncate text-small text-muted-foreground"
+            className="min-w-0 truncate text-micro text-muted-foreground"
             title={item.vendorName ?? undefined}
           >
             {item.vendorName ?? "—"}
@@ -69,7 +64,7 @@ function ExceptionItem({ item }: { item: DashboardException }) {
               <Badge
                 key={code}
                 variant="outline"
-                className="h-5 rounded-md px-1.5 text-[10px] font-normal text-muted-foreground"
+                className="h-5 rounded-md px-1.5 text-[12px] leading-none font-normal text-muted-foreground"
               >
                 {exceptionReasonLabel(code)}
               </Badge>
@@ -119,31 +114,33 @@ export function ExceptionsQueue({
           description:
             "Every completed invoice is auto-approved.",
         };
+  const countLabel =
+    summary.exceptions > exceptions.length
+      ? `Showing ${formatInteger(exceptions.length)} of ${formatInteger(summary.exceptions)}`
+      : `${formatInteger(summary.exceptions)} open`;
 
   return (
     <DashboardSection
       id="exceptions"
       title="Exceptions"
+      description="Decisions that need a person before payment."
       actions={
-        <Button
-          asChild
-          size="sm"
-          variant="ghost"
-          className="gap-1"
-        >
+        <div className="flex items-center gap-3">
+          {summary.exceptions > 0 ? (
+            <span className="text-micro text-muted-foreground">
+              {countLabel}
+            </span>
+          ) : null}
           <Link
             href={buildDashboardHref({
               status: "exceptions",
               query: "",
             })}
+            className="text-small font-medium text-primary underline-offset-4 hover:underline"
           >
             View all
-            <ArrowUpRight
-              className="size-3.5"
-              aria-hidden="true"
-            />
           </Link>
-        </Button>
+        </div>
       }
     >
       {exceptions.length === 0 ? (
@@ -153,7 +150,7 @@ export function ExceptionsQueue({
           description={empty.description}
         />
       ) : (
-        <ul className="flex flex-col divide-y divide-border">
+        <ul className="flex flex-col divide-y divide-border/80">
           {exceptions.map((item) => (
             <li key={item.id}>
               <ExceptionItem item={item} />

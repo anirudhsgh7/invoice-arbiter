@@ -14,10 +14,7 @@ const inboxSamples = toInboxSamples(sampleCatalog);
 export default function NewRunPage() {
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="New Run"
-        description="Upload a vendor invoice or choose a prepared AP inbox sample. One live request runs the real pipeline and records every stage."
-      />
+      <PageHeader title="New Run" />
       <NewRunView samples={inboxSamples} />
     </div>
   );

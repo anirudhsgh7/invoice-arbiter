@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -14,7 +14,7 @@ import type {
   PurchaseOrderListRow,
   PurchaseOrderSummary,
 } from "@/lib/procurement/types";
-import { formatCents } from "@/lib/run/format";
+import { formatCompactCents } from "@/lib/run/format";
 import { formatUtcDate } from "@/lib/report/format";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ function pendingPercentage(row: PurchaseOrderListRow): number {
 
 function PoTable({ rows }: { rows: PurchaseOrderListRow[] }) {
   return (
-    <div className="hidden overflow-hidden rounded-[10px] border border-border bg-card shadow-card lg:block">
+    <div className="hidden overflow-hidden rounded-xl border border-border bg-card xl:block">
       <div
         className="overflow-x-auto focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 focus-visible:outline-none"
         role="region"
@@ -41,7 +41,7 @@ function PoTable({ rows }: { rows: PurchaseOrderListRow[] }) {
             spend, in-review amounts, remaining balances, utilization,
             and issue date
           </caption>
-          <thead className="bg-muted/30 text-micro text-muted-foreground">
+          <thead className="bg-surface-subtle text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
             <tr>
               <th scope="col" className="px-3 py-2 font-medium">
                 PO
@@ -90,13 +90,9 @@ function PoTable({ rows }: { rows: PurchaseOrderListRow[] }) {
                   <td className="px-3 py-3">
                     <Link
                       href={purchaseOrderHref(row.id)}
-                      className="group inline-flex items-center gap-1 font-mono font-medium text-foreground hover:text-primary"
+                      className="font-mono font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
                     >
                       {row.poNumber}
-                      <ArrowUpRight
-                        className="size-3.5 opacity-60"
-                        aria-hidden="true"
-                      />
                     </Link>
                   </td>
                   <td className="px-3 py-3">
@@ -114,17 +110,17 @@ function PoTable({ rows }: { rows: PurchaseOrderListRow[] }) {
                     </StatusBadge>
                   </td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums text-foreground">
-                    {formatCents(row.totalCents, row.currency)}
+                    {formatCompactCents(row.totalCents, row.currency)}
                   </td>
                   <td className="px-3 py-3 text-right font-mono tabular-nums text-foreground">
-                    {formatCents(
+                    {formatCompactCents(
                       row.ledger.approvedCents,
                       row.currency,
                     )}
                     {row.ledger.pendingCents > 0 ? (
                       <span className="mt-0.5 block text-micro text-review">
                         +{" "}
-                        {formatCents(
+                        {formatCompactCents(
                           row.ledger.pendingCents,
                           row.currency,
                         )}{" "}
@@ -140,7 +136,7 @@ function PoTable({ rows }: { rows: PurchaseOrderListRow[] }) {
                         : "text-foreground",
                     )}
                   >
-                    {formatCents(
+                    {formatCompactCents(
                       row.ledger.remainingCents,
                       row.currency,
                     )}
@@ -178,9 +174,9 @@ function PoCard({ row }: { row: PurchaseOrderListRow }) {
   return (
     <Link
       href={purchaseOrderHref(row.id)}
-      aria-label={`Open purchase order ${row.poNumber}`}
-      className="block rounded-lg border border-border bg-card px-3 py-3 transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40"
+      className="block rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-money-green focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
+      <span className="sr-only">Open purchase order </span>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-mono text-body-medium font-medium text-foreground">
@@ -202,13 +198,13 @@ function PoCard({ row }: { row: PurchaseOrderListRow }) {
         <div>
           <dt className="text-muted-foreground">Total</dt>
           <dd className="font-mono text-foreground">
-            {formatCents(row.totalCents, row.currency)}
+            {formatCompactCents(row.totalCents, row.currency)}
           </dd>
         </div>
         <div>
           <dt className="text-muted-foreground">Billed</dt>
           <dd className="font-mono text-foreground">
-            {formatCents(
+            {formatCompactCents(
               row.ledger.approvedCents,
               row.currency,
             )}
@@ -224,7 +220,7 @@ function PoCard({ row }: { row: PurchaseOrderListRow }) {
                 : "text-muted-foreground",
             )}
           >
-            {formatCents(
+            {formatCompactCents(
               row.ledger.pendingCents,
               row.currency,
             )}
@@ -233,7 +229,7 @@ function PoCard({ row }: { row: PurchaseOrderListRow }) {
         <div>
           <dt className="text-muted-foreground">Remaining</dt>
           <dd className="font-mono text-foreground">
-            {formatCents(
+            {formatCompactCents(
               row.ledger.remainingCents,
               row.currency,
             )}
@@ -259,6 +255,30 @@ function PoCard({ row }: { row: PurchaseOrderListRow }) {
   );
 }
 
+function SummaryMetric({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: string;
+  detail: string;
+}) {
+  return (
+    <div className="min-w-0 px-5 py-4">
+      <p className="text-[11px] leading-4 font-medium tracking-[0.06em] text-muted-foreground uppercase">
+        {label}
+      </p>
+      <p className="mt-2 text-[24px] leading-7 font-semibold tracking-[-0.03em] text-foreground tabular-nums">
+        {value}
+      </p>
+      <p className="mt-1 text-micro leading-4 text-muted-foreground">
+        {detail}
+      </p>
+    </div>
+  );
+}
+
 function PoSummary({
   summary,
 }: {
@@ -270,29 +290,30 @@ function PoSummary({
       : "";
 
   return (
-    <div className="rounded-[10px] border border-border bg-card px-5 py-4 shadow-card">
-      <p className="text-body-medium font-medium text-foreground">
-        {summary.totalCount} POs · {summary.openCount} open ·{" "}
-        {summary.closedCount} closed{canceled}
-      </p>
-      <p className="mt-1 text-small text-muted-foreground">
-        Approved spend{" "}
-        <span className="font-mono text-foreground">
-          {formatCents(summary.approvedCents, "USD")}
-        </span>{" "}
-        · Remaining{" "}
-        <span className="font-mono text-foreground">
-          {formatCents(summary.remainingCents, "USD")}
-        </span>{" "}
-        · In review{" "}
-        <span className="font-mono text-foreground">
-          {formatCents(summary.inReviewCents, "USD")}
-        </span>
-      </p>
-      <p className="mt-1 text-micro text-muted-foreground">
-        USD amounts · approved spend only.
-      </p>
-    </div>
+    <section aria-label="Purchase order summary">
+      <div className="grid grid-cols-2 divide-x divide-y divide-border/80 overflow-hidden rounded-xl border border-border bg-card lg:grid-cols-4 lg:divide-y-0">
+        <SummaryMetric
+          label="Purchase orders"
+          value={String(summary.totalCount)}
+          detail={`${summary.openCount} open · ${summary.closedCount} closed${canceled}`}
+        />
+        <SummaryMetric
+          label="Approved spend"
+          value={formatCompactCents(summary.approvedCents, "USD")}
+          detail="Approved invoices only"
+        />
+        <SummaryMetric
+          label="Remaining"
+          value={formatCompactCents(summary.remainingCents, "USD")}
+          detail="Open PO balances"
+        />
+        <SummaryMetric
+          label="In review"
+          value={formatCompactCents(summary.inReviewCents, "USD")}
+          detail="Not billed"
+        />
+      </div>
+    </section>
   );
 }
 
@@ -326,7 +347,7 @@ export function PoList({
       ) : (
         <>
           <PoTable rows={rows} />
-          <div className="space-y-2 lg:hidden">
+          <div className="grid gap-3 md:grid-cols-2 xl:hidden">
             {rows.map((row) => (
               <PoCard key={row.id} row={row} />
             ))}

@@ -35,7 +35,7 @@ export function VendorCard({ vendor }: { vendor: VendorListRow }) {
   return (
     <Link
       href={vendorHref(vendor.id)}
-      className="group flex h-full flex-col rounded-[10px] border border-border bg-card p-4 shadow-card transition-colors hover:border-money-green focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+      className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-money-green focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
       <span className="sr-only">Open vendor </span>
       <div className="flex items-start justify-between gap-3">
@@ -89,7 +89,7 @@ export function VendorCard({ vendor }: { vendor: VendorListRow }) {
           <dd className="mt-0.5 font-mono text-small text-foreground tabular-nums">
             {runsLabel}
             {exceptionsLabel ? (
-              <span className="mt-0.5 flex w-fit items-center rounded bg-review-bg px-1.5 py-0.5 text-[10px] leading-4 font-medium text-review">
+              <span className="mt-0.5 flex w-fit items-center rounded bg-review-bg px-1.5 py-0.5 text-[11px] leading-4 font-medium text-review">
                 {exceptionsLabel}
               </span>
             ) : null}

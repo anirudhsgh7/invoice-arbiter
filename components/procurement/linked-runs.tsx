@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
 import { dashboardStatus } from "@/lib/dashboard/format";
@@ -34,8 +34,8 @@ function ConfidenceCell({ run }: { run: PurchaseOrderRun }) {
   const confidence = formatConfidence(run.confidence);
 
   return (
-    <span className="font-mono text-micro text-muted-foreground">
-      {confidence.percent} · {confidence.exact}
+    <span className="font-mono text-micro text-foreground tabular-nums">
+      {confidence.percent}
     </span>
   );
 }
@@ -74,7 +74,7 @@ function RunsTable({
 }) {
   return (
     <div
-      className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
+      className="hidden overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
       role="region"
       aria-label="Linked runs table"
       tabIndex={0}
@@ -84,7 +84,7 @@ function RunsTable({
           Linked invoice runs with amount, decision status, confidence,
           and completion time
         </caption>
-        <thead className="bg-muted/30 text-micro text-muted-foreground">
+        <thead className="bg-surface-subtle text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
           <tr>
             <th scope="col" className="px-3 py-2 font-medium">
               Invoice
@@ -106,9 +106,6 @@ function RunsTable({
             </th>
             <th scope="col" className="px-3 py-2 font-medium">
               Completed
-            </th>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Open
             </th>
           </tr>
         </thead>
@@ -175,19 +172,6 @@ function RunsTable({
                     run.completedAt ?? run.createdAt,
                   )}
                 </td>
-                <td className="px-3 py-3">
-                  <Link
-                    href={runHref(run.id)}
-                    aria-label={`Open run for ${runLabel(run)}`}
-                    className="inline-flex items-center gap-1 text-small font-medium text-primary hover:underline"
-                  >
-                    Open
-                    <ArrowUpRight
-                      className="size-3.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </td>
               </tr>
             );
           })}
@@ -207,16 +191,13 @@ function RunsCards({
   poCurrency?: string | null;
 }) {
   return (
-    <div className="space-y-2 md:hidden">
+    <div className="divide-y divide-border/80 md:hidden">
       {runs.map((run) => {
         const status = dashboardStatus(run);
         const label = runLabel(run);
 
         return (
-          <div
-            key={run.id}
-            className="rounded-lg border border-border px-3 py-3"
-          >
+          <div key={run.id} className="py-3 first:pt-0 last:pb-0">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p
@@ -285,19 +266,6 @@ function RunsCards({
                 </dd>
               </div>
             </dl>
-            <div className="mt-2 flex justify-end">
-              <Link
-                href={runHref(run.id)}
-                aria-label={`Open run for ${label}`}
-                className="inline-flex items-center gap-1 text-small font-medium text-primary hover:underline"
-              >
-                Open
-                <ArrowUpRight
-                  className="size-3.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
           </div>
         );
       })}

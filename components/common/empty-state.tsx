@@ -21,16 +21,14 @@ export function EmptyState({
   return (
     <Card
       className={cn(
-        "flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-[10px] border border-border bg-card px-6 py-12 text-center shadow-card ring-0",
+        "flex min-h-[280px] flex-col items-center justify-center gap-4 px-6 py-12 text-center",
         className,
       )}
     >
-      <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        <Icon className="size-5" aria-hidden="true" />
-      </div>
+      <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
       <div className="space-y-1.5">
-        <h2 className="text-h3 font-semibold text-foreground">{title}</h2>
-        <p className="mx-auto max-w-md text-body text-muted-foreground">
+        <h2 className="text-h3 text-foreground">{title}</h2>
+        <p className="mx-auto max-w-md text-small text-muted-foreground">
           {description}
         </p>
       </div>

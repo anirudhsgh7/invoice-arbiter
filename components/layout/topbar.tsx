@@ -24,8 +24,8 @@ export function Topbar({
     : PanelLeftClose;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card">
-      <div className="flex h-14 items-center gap-3 px-4 sm:h-16 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background">
+      <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
         <MobileNav version={version} />
         <button
           type="button"
@@ -42,7 +42,7 @@ export function Topbar({
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <Badge
             variant="outline"
-            className="hidden h-[22px] border-border bg-muted px-2 text-[11px] font-medium text-muted-foreground sm:inline-flex"
+            className="inline-flex h-[22px] border-border bg-muted px-2 text-[11px] font-medium text-muted-foreground"
           >
             Demo
           </Badge>

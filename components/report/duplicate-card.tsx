@@ -99,7 +99,7 @@ export function DuplicateCard({
           ) : null}
         </>
       ) : (
-        <div className="mt-3 rounded-lg border border-border bg-muted/20 px-3 py-2 text-small text-muted-foreground">
+        <div className="mt-3 rounded-lg bg-surface-inset px-3 py-2 text-small text-muted-foreground">
           {duplicate.runId
             ? "The original run is no longer available."
             : "The original run link was not recorded."}

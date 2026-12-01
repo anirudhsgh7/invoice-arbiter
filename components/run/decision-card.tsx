@@ -3,13 +3,11 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight,
   CircleAlert,
   CircleCheck,
   RotateCcw,
 } from "lucide-react";
 
-import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { describeRunError } from "@/lib/run/error-copy";
 import {
@@ -31,7 +29,13 @@ type DecisionCardProps = {
   onReset: () => void;
 };
 
-const TONE_BAR = {
+const TONE_BG = {
+  approved: "bg-approved-bg",
+  review: "bg-review-bg",
+  rejected: "bg-rejected-bg",
+} as const;
+
+const TONE_DOT = {
   approved: "bg-approved-dot",
   review: "bg-review-dot",
   rejected: "bg-rejected-dot",
@@ -66,42 +70,42 @@ export function DecisionCard({
   return (
     <section
       aria-labelledby="decision-heading"
-      className="overflow-hidden rounded-[10px] border border-border bg-card shadow-card"
+      className="overflow-hidden rounded-xl border border-border bg-card"
     >
-      <div className={cn("h-1 w-full", TONE_BAR[tone])} />
       <div className="space-y-5 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge variant={tone}>
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={cn("size-2 rounded-full", TONE_DOT[tone])}
+              />
+              <h2
+                id="decision-heading"
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-h2 text-foreground outline-none"
+              >
                 {decisionLabel(decision.decision)}
-              </StatusBadge>
-              {sourceLabel ? (
-                <span className="truncate text-micro text-muted-foreground">
-                  {sourceLabel}
-                </span>
-              ) : null}
+              </h2>
             </div>
-            <h2
-              id="decision-heading"
-              ref={headingRef}
-              tabIndex={-1}
-              className="text-h2 font-semibold text-foreground outline-none"
-            >
-              {decisionLabel(decision.decision)}
-            </h2>
+            {sourceLabel ? (
+              <p className="truncate text-micro text-muted-foreground">
+                {sourceLabel}
+              </p>
+            ) : null}
             {needsHuman ? (
               <p className="text-small text-muted-foreground">
-                No payment action will be taken from this decision.
+                No payment action was taken from this decision.
               </p>
             ) : null}
           </div>
 
-          <div className="shrink-0 rounded-lg bg-muted/60 px-3 py-2 text-right">
+          <div className="shrink-0 text-left sm:text-right">
             <p className="text-micro text-muted-foreground">
               Confidence
             </p>
-            <p className="font-mono text-h3 tabular-nums text-foreground">
+            <p className="font-mono text-[20px] leading-7 font-semibold tabular-nums text-foreground">
               {confidence.percent}
             </p>
             <p className="font-mono text-micro text-muted-foreground">
@@ -110,7 +114,7 @@ export function DecisionCard({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-border/80 py-4">
           <SummaryItem
             label="Invoice"
             value={invoice?.number ?? "—"}
@@ -127,13 +131,13 @@ export function DecisionCard({
             label="Purchase order"
             value={po?.poNumber ?? "No PO matched"}
           />
-        </div>
+        </dl>
 
         <div className="space-y-2">
-          <h3 className="text-body-medium font-medium text-foreground">
+          <h3 className="text-[13px] font-semibold text-foreground">
             Why
           </h3>
-          <ul className="space-y-2">
+          <ul className="divide-y divide-border/80">
             {decision.reasons.map((reason, index) => {
               const passed = reason.code === "ALL_CHECKS_PASSED";
               const Icon = passed ? CircleCheck : CircleAlert;
@@ -146,7 +150,7 @@ export function DecisionCard({
               return (
                 <li
                   key={`${reason.code}-${index}`}
-                  className="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2"
+                  className="flex items-start gap-2.5 py-2.5"
                 >
                   <Icon
                     className={cn(
@@ -156,11 +160,11 @@ export function DecisionCard({
                     aria-hidden="true"
                   />
                   <div className="min-w-0 space-y-0.5">
-                    <p className="font-mono text-micro text-muted-foreground">
-                      {reason.code}
-                    </p>
                     <p className="text-small text-foreground">
                       {reason.message}
+                    </p>
+                    <p className="font-mono text-micro text-muted-foreground">
+                      {reason.code}
                     </p>
                   </div>
                 </li>
@@ -174,7 +178,7 @@ export function DecisionCard({
             role="alert"
             className="rounded-lg border border-review-border bg-review-bg px-4 py-3"
           >
-            <p className="text-micro font-medium tracking-[0.04em] text-review uppercase">
+            <p className="text-micro font-medium text-review">
               Processing issue
             </p>
             <p className="mt-1 text-body-medium font-medium text-foreground">
@@ -215,11 +219,11 @@ export function DecisionCard({
           </div>
         ) : null}
 
-        <div className="rounded-lg border border-info-border bg-info-bg px-4 py-3">
-          <p className="text-micro font-medium tracking-[0.04em] text-info uppercase">
+        <div className={cn("rounded-lg px-4 py-3", TONE_BG[tone])}>
+          <p className="text-micro font-medium text-muted-foreground">
             Next action
           </p>
-          <p className="mt-1 text-body-medium text-foreground">
+          <p className="mt-1 text-body-medium font-medium text-foreground">
             {decision.nextAction}
           </p>
         </div>
@@ -229,7 +233,7 @@ export function DecisionCard({
         </p>
 
         {decision.duplicate ? (
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+          <div className="rounded-lg border border-border/80 bg-surface-subtle px-4 py-3">
             <p className="text-body-medium font-medium text-foreground">
               Duplicate submission
             </p>
@@ -252,14 +256,13 @@ export function DecisionCard({
                   href={`/runs/${decision.duplicate.originalRunId}`}
                 >
                   View original run
-                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </Button>
             ) : null}
           </div>
         ) : null}
 
-        <div className="grid grid-cols-2 gap-3 border-t border-border pt-4 text-micro sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 border-t border-border/80 pt-4 text-micro">
           <AuditItem label="Model" value={decision.model ?? "—"} />
           <AuditItem
             label="Prompt"
@@ -287,15 +290,11 @@ export function DecisionCard({
           </Button>
           {runId ? (
             <Button asChild className="gap-2">
-              <Link href={`/runs/${runId}`}>
-                View full report
-                <ArrowUpRight className="size-4" aria-hidden="true" />
-              </Link>
+              <Link href={`/runs/${runId}`}>View full report</Link>
             </Button>
           ) : (
             <Button disabled className="gap-2">
               View full report
-              <ArrowUpRight className="size-4" aria-hidden="true" />
             </Button>
           )}
         </div>
@@ -312,11 +311,11 @@ function SummaryItem({
   value: string;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-border px-3 py-2">
-      <p className="text-micro text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate text-body-medium font-medium text-foreground">
+    <div className="min-w-0">
+      <dt className="text-micro text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 truncate text-body-medium font-medium text-foreground">
         {value}
-      </p>
+      </dd>
     </div>
   );
 }
@@ -330,10 +329,13 @@ function AuditItem({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate font-mono text-foreground" title={value}>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd
+        className="mt-0.5 truncate font-mono text-foreground"
+        title={value}
+      >
         {value}
-      </p>
+      </dd>
     </div>
   );
 }

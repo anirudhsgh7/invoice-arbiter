@@ -49,6 +49,7 @@ export type DashboardSummary = {
   autoApprovedRate: number | null;
   valueProcessedCents: number;
   approvedValueCents: number;
+  nonUsdDecisions: number;
 };
 
 export type DashboardTrendDay = {

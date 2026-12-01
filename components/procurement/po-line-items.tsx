@@ -41,7 +41,7 @@ export function PoLineItems({
       ) : (
         <>
           <div
-            className="hidden overflow-x-auto rounded-lg border border-border focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
+            className="hidden overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none md:block"
             role="region"
             aria-label="Purchase order line items table"
             tabIndex={0}
@@ -51,7 +51,7 @@ export function PoLineItems({
                 Purchase order line items with quantity, unit price,
                 and amount
               </caption>
-              <thead className="bg-muted/30 text-micro text-muted-foreground">
+              <thead className="bg-surface-subtle text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">
                     #
@@ -109,12 +109,9 @@ export function PoLineItems({
             </table>
           </div>
 
-          <div className="space-y-2 md:hidden">
+          <div className="divide-y divide-border/80 md:hidden">
             {lineItems.map((line) => (
-              <div
-                key={line.id}
-                className="rounded-lg border border-border px-3 py-3"
-              >
+              <div key={line.id} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-body-medium font-medium text-foreground">
                     {line.description}
@@ -152,7 +149,7 @@ export function PoLineItems({
             ))}
           </div>
 
-          <div className="mt-3 flex items-center justify-between rounded-lg border border-border bg-muted/20 px-4 py-3 text-small">
+          <div className="mt-3 flex items-center justify-between border-t border-border/80 pt-3 text-small">
             <span className="text-muted-foreground">
               PO total
             </span>

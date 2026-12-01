@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FileUp } from "lucide-react";
 
 import { RunPanel } from "./run-panel";
 import { SampleInbox } from "./sample-inbox";
@@ -393,45 +392,42 @@ export function NewRunView({ samples }: NewRunViewProps) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-      <div className="min-w-0 space-y-4">
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start">
+      <div className="min-w-0">
         <section
-          aria-labelledby="upload-heading"
-          className="rounded-[10px] border border-border bg-card p-5 shadow-card"
+          aria-labelledby="source-heading"
+          className="overflow-hidden rounded-xl border border-border bg-card"
         >
-          <div className="mb-4 flex items-start justify-between gap-3">
-            <div className="min-w-0 space-y-1">
-              <h2
-                id="upload-heading"
-                ref={sourceHeadingRef}
-                tabIndex={-1}
-                className="text-h3 font-semibold text-foreground outline-none"
-              >
-                Upload an invoice
-              </h2>
-              <p className="text-small text-muted-foreground">
-                Drop a real vendor PDF, or choose a prepared sample below.
-              </p>
-            </div>
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              <FileUp className="size-4" aria-hidden="true" />
-            </span>
+          <div className="border-b border-border/80 px-5 py-4">
+            <h2
+              id="source-heading"
+              ref={sourceHeadingRef}
+              tabIndex={-1}
+              className="text-[15px] font-semibold text-foreground outline-none"
+            >
+              Source invoice
+            </h2>
+            <p className="mt-1 text-small text-muted-foreground">
+              Upload a vendor PDF or choose a prepared sample.
+            </p>
           </div>
 
-          <UploadDropzone
+          <div className="p-5">
+            <UploadDropzone
+              disabled={isBusy}
+              error={uploadError}
+              selectedFile={selectedFile}
+              onFiles={handleFiles}
+            />
+          </div>
+
+          <SampleInbox
+            samples={samples}
             disabled={isBusy}
-            error={uploadError}
-            selectedFile={selectedFile}
-            onFiles={handleFiles}
+            selectedSampleId={selectedSampleId}
+            onSelect={handleSample}
           />
         </section>
-
-        <SampleInbox
-          samples={samples}
-          disabled={isBusy}
-          selectedSampleId={selectedSampleId}
-          onSelect={handleSample}
-        />
       </div>
 
       <div ref={livePanelRef} className="min-w-0">

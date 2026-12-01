@@ -1,15 +1,8 @@
 "use client";
 
-import { Play, ScanLine } from "lucide-react";
+import { ScanLine } from "lucide-react";
 
 import { StatusBadge } from "@/components/common/status-badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { formatInboxTime } from "@/lib/run/format";
 import type { SampleInboxItem } from "@/lib/run/types";
 import { cn } from "@/lib/utils";
@@ -28,33 +21,37 @@ export function SampleInbox({
   onSelect,
 }: SampleInboxProps) {
   return (
-    <Card className="gap-3 rounded-[10px] border border-border bg-card shadow-card ring-0">
-      <CardHeader>
-        <CardTitle className="text-h3">Simulated AP inbox</CardTitle>
-        <CardDescription>
-          Prepared vendor emails. Running a sample executes the same real
-          pipeline as an upload.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2.5">
+    <div className="border-t border-border/80">
+      <div className="flex items-baseline justify-between gap-3 px-5 pt-4">
+        <h3 className="text-[13px] font-semibold text-foreground">
+          Simulated AP inbox
+        </h3>
+        <span className="text-micro text-muted-foreground">
+          {samples.length} messages
+        </span>
+      </div>
+      <p className="px-5 pt-1 text-micro text-muted-foreground">
+        Prepared vendor emails. Every sample runs the real pipeline.
+      </p>
+
+      <ul className="mt-2 divide-y divide-border/80">
         {samples.map((sample) => {
           const selected = selectedSampleId === sample.id;
 
           return (
-            <button
-              key={sample.id}
-              type="button"
-              disabled={disabled}
-              aria-label={`Run ${sample.scenario}: ${sample.title}`}
-              onClick={() => onSelect(sample)}
-              className={cn(
-                "group w-full rounded-[10px] border border-border bg-card p-3.5 text-left transition-all outline-none hover:border-border-strong hover:bg-muted/30 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60",
-                selected && "border-primary bg-accent/40",
-              )}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
+            <li key={sample.id}>
+              <button
+                type="button"
+                disabled={disabled}
+                aria-label={`Run ${sample.scenario}: ${sample.title}`}
+                onClick={() => onSelect(sample)}
+                className={cn(
+                  "group flex w-full flex-col gap-1.5 px-5 py-3 text-left transition-colors outline-none hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-60",
+                  selected && "bg-accent/50",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                     <StatusBadge
                       variant={sample.renderMode === "scan" ? "info" : "neutral"}
                     >
@@ -67,45 +64,34 @@ export function SampleInbox({
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-body-medium font-medium text-foreground">
-                    {sample.title}
-                  </p>
-                  <p className="line-clamp-2 text-small text-muted-foreground">
-                    {sample.description}
-                  </p>
+                  <time className="shrink-0 text-micro text-muted-foreground">
+                    {formatInboxTime(sample.sourceEmail.receivedAt)}
+                  </time>
                 </div>
-                <span className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  <Play className="size-3.5" aria-hidden="true" />
-                </span>
-              </div>
 
-              <div className="mt-3 space-y-1 border-t border-border pt-3">
+                <p className="truncate text-body-medium font-medium text-foreground">
+                  {sample.title}
+                </p>
                 <p
-                  className="truncate text-small text-foreground"
+                  className="truncate text-micro text-muted-foreground"
                   title={sample.sourceEmail.from}
                 >
                   {sample.sourceEmail.from}
                 </p>
                 <p
-                  className="truncate text-small text-muted-foreground"
+                  className="truncate text-micro text-muted-foreground"
                   title={sample.sourceEmail.subject}
                 >
                   {sample.sourceEmail.subject}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-micro text-muted-foreground">
-                  <span>{formatInboxTime(sample.sourceEmail.receivedAt)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono">{sample.fileName}</span>
-                </div>
-              </div>
-
-              <div className="mt-2 flex items-center justify-end text-micro font-medium text-primary">
-                Run sample
-              </div>
-            </button>
+                <p className="truncate font-mono text-micro text-muted-foreground">
+                  {sample.fileName}
+                </p>
+              </button>
+            </li>
           );
         })}
-      </CardContent>
-    </Card>
+      </ul>
+    </div>
   );
 }

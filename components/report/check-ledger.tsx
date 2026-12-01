@@ -97,11 +97,11 @@ export function CheckLedger({ checks }: { checks: ReportCheck[] }) {
             </StatusBadge>
           </div>
 
-          <ul className="space-y-2">
+          <ul className="divide-y divide-border/80">
             {checks.map((check, index) => (
               <li
                 key={`${check.code}-${index}`}
-                className="flex items-start gap-3 rounded-lg border border-border px-3 py-3"
+                className="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
               >
                 <StatusIcon status={check.status} />
                 <div className="min-w-0 flex-1 space-y-1">

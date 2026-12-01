@@ -17,7 +17,7 @@ function VendorSummaryStrip({
   summary: VendorListSummary;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-[10px] border border-border bg-card px-5 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-body-medium text-foreground">
         {formatInteger(summary.totalCount)} vendors ·{" "}
         {formatInteger(summary.approvedCount)} approved ·{" "}

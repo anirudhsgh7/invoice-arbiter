@@ -10,7 +10,7 @@ export type StatusVariant =
   | "neutral";
 
 const statusBadgeVariants = cva(
-  "inline-flex h-[22px] items-center gap-1.5 rounded-full border px-2 text-[11px] leading-none font-medium whitespace-nowrap",
+  "inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full border px-2 text-[11px] leading-none font-medium whitespace-nowrap",
   {
     variants: {
       variant: {

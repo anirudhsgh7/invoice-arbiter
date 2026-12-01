@@ -28,7 +28,7 @@ function AmountItem({
   tone?: "default" | "review" | "rejected";
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-border px-3 py-2">
+    <div className="min-w-0">
       <p className="text-micro text-muted-foreground">{label}</p>
       <p
         className={cn(
@@ -139,7 +139,7 @@ export function PoLedger({ po }: { po: PurchaseOrderListRow }) {
         </p>
       </div>
 
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4 border-y border-border/80 py-4 sm:grid-cols-3">
         <AmountItem
           label="PO total"
           value={formatCents(po.totalCents, po.currency)}

@@ -1,5 +1,3 @@
-import { ChartColumn } from "lucide-react";
-
 import type { VendorSummary as VendorSummaryData } from "@/lib/procurement/types";
 import { formatCents, formatInteger } from "@/lib/run/format";
 
@@ -13,7 +11,7 @@ function Stat({
   value: string;
 }) {
   return (
-    <div className="rounded-lg border border-border px-3 py-2">
+    <div className="min-w-0">
       <dt className="text-micro text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 font-mono text-body-medium tabular-nums text-foreground">
         {value}
@@ -32,9 +30,8 @@ export function VendorSummary({
       id="vendor-summary"
       title="Vendor summary"
       description="Activity across purchase orders and runs."
-      icon={ChartColumn}
     >
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-2 gap-4 border-y border-border/80 py-4 sm:grid-cols-4">
         <Stat
           label="POs"
           value={`${formatInteger(summary.openPoCount)} open · ${formatInteger(summary.poCount)} total`}

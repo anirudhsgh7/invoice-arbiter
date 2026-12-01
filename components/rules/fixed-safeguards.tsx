@@ -26,15 +26,15 @@ export function FixedSafeguards() {
         Rules can tune thresholds; they cannot turn a reject or review
         into an approval when a safeguard applies.
       </p>
-      <ul className="space-y-2">
+      <ul className="divide-y divide-border/80">
         {SAFEGUARDS.map((safeguard) => (
           <li
             key={safeguard}
-            className="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 text-small text-foreground"
+            className="flex items-start gap-2 py-2 text-small text-foreground first:pt-0 last:pb-0"
           >
             <span
               aria-hidden="true"
-              className="mt-1.5 size-1.5 shrink-0 rounded-full bg-muted-foreground"
+              className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground"
             />
             {safeguard}
           </li>
