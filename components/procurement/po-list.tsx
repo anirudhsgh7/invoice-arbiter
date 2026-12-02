@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, SearchX } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -279,7 +279,7 @@ function SummaryMetric({
   );
 }
 
-function PoSummary({
+export function PoSummary({
   summary,
 }: {
   summary: PurchaseOrderSummary;
@@ -319,31 +319,47 @@ function PoSummary({
 
 export function PoList({
   rows,
-  summary,
+  totalCount,
 }: {
   rows: PurchaseOrderListRow[];
-  summary: PurchaseOrderSummary;
+  totalCount: number;
 }) {
   return (
     <div className="space-y-6">
-      <PoSummary summary={summary} />
-
       {rows.length === 0 ? (
-        <EmptyState
-          icon={ClipboardList}
-          title="No purchase orders loaded"
-          description="The procurement dataset is empty. Restore the demo seed to see purchase orders and utilization."
-          action={
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="px-4"
-            >
-              <Link href="/dashboard">Back to dashboard</Link>
-            </Button>
-          }
-        />
+        totalCount === 0 ? (
+          <EmptyState
+            icon={ClipboardList}
+            title="No purchase orders loaded"
+            description="The procurement dataset is empty. Restore the demo seed to see purchase orders and utilization."
+            action={
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="px-4"
+              >
+                <Link href="/dashboard">Back to dashboard</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={SearchX}
+            title="No purchase orders match"
+            description="Try a different search or status."
+            action={
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="px-4"
+              >
+                <Link href="/purchase-orders">Clear filters</Link>
+              </Button>
+            }
+          />
+        )
       ) : (
         <>
           <PoTable rows={rows} />

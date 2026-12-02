@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { Building2, SearchX } from "lucide-react";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { formatCompactCents, formatInteger } from "@/lib/run/format";
 
 import { VendorCard } from "./vendor-card";
 
-function VendorSummaryStrip({
+export function VendorSummaryStrip({
   summary,
 }: {
   summary: VendorListSummary;
@@ -39,31 +39,47 @@ function VendorSummaryStrip({
 
 export function VendorDirectory({
   rows,
-  summary,
+  totalCount,
 }: {
   rows: VendorListRow[];
-  summary: VendorListSummary;
+  totalCount: number;
 }) {
   return (
     <div className="space-y-6">
-      <VendorSummaryStrip summary={summary} />
-
       {rows.length === 0 ? (
-        <EmptyState
-          icon={Building2}
-          title="No vendors loaded"
-          description="The vendor master is empty. Restore the demo seed to see approved, pending, and blocked vendors."
-          action={
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="px-4"
-            >
-              <Link href="/dashboard">Back to dashboard</Link>
-            </Button>
-          }
-        />
+        totalCount === 0 ? (
+          <EmptyState
+            icon={Building2}
+            title="No vendors loaded"
+            description="The vendor master is empty. Restore the demo seed to see approved, pending, and blocked vendors."
+            action={
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="px-4"
+              >
+                <Link href="/dashboard">Back to dashboard</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={SearchX}
+            title="No vendors match"
+            description="Try a different search or status."
+            action={
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="px-4"
+              >
+                <Link href="/vendors">Clear filters</Link>
+              </Button>
+            }
+          />
+        )
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((vendor) => (
