@@ -3,7 +3,7 @@ import { parseDashboardFilters } from "@/lib/dashboard/filters";
 import { loadDashboardData } from "@/lib/dashboard/repository";
 import { formatInteger } from "@/lib/run/format";
 
-import { DashboardFilters } from "./dashboard-filters";
+import { DashboardRunsPanel } from "./dashboard-runs-panel";
 import { DashboardSection } from "./dashboard-section";
 import { DecisionTrendChart } from "./decision-trend-chart";
 import { ExceptionsQueue } from "./exceptions-queue";
@@ -58,15 +58,16 @@ export async function DashboardContent({
               description="All completed, processing, and failed submissions."
               contentClassName="px-4 pb-2"
             >
-              <DashboardFilters
+              <DashboardRunsPanel
                 initialStatus={filters.status}
                 initialQuery={filters.query}
-              />
-              <RunsTable
-                rows={data.runs}
-                total={data.runsTotal}
-                filters={filters}
-              />
+              >
+                <RunsTable
+                  rows={data.runs}
+                  total={data.runsTotal}
+                  filters={filters}
+                />
+              </DashboardRunsPanel>
             </DashboardSection>
           </div>
         </div>

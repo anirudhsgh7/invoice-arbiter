@@ -1,91 +1,41 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useState,
-  useTransition,
-} from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { LoaderCircle, Search } from "lucide-react";
+import { useId } from "react";
+import { ChevronDown, LoaderCircle, Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import {
-  buildDashboardHref,
   DASHBOARD_STATUS_OPTIONS,
   isDashboardStatusFilter,
   isFilterActive,
-  normalizeDashboardQuery,
 } from "@/lib/dashboard/filters";
-import type {
-  DashboardFilterState,
-  DashboardStatusFilter,
-} from "@/lib/dashboard/types";
+import type { DashboardStatusFilter } from "@/lib/dashboard/types";
 
-const SEARCH_DEBOUNCE_MS = 250;
+type DashboardFiltersProps = {
+  status: DashboardStatusFilter;
+  query: string;
+  isPending: boolean;
+  onStatusChange: (status: DashboardStatusFilter) => void;
+  onQueryChange: (query: string) => void;
+  onClear: () => void;
+};
 
 export function DashboardFilters({
-  initialStatus,
-  initialQuery,
-}: {
-  initialStatus: DashboardStatusFilter;
-  initialQuery: string;
-}) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  status,
+  query,
+  isPending,
+  onStatusChange,
+  onQueryChange,
+  onClear,
+}: DashboardFiltersProps) {
   const searchId = useId();
   const statusId = useId();
-  const [query, setQuery] = useState(initialQuery);
-  const [status, setStatus] = useState(initialStatus);
-  const [synced, setSynced] = useState({
-    status: initialStatus,
-    query: initialQuery,
-  });
-
-  if (
-    initialStatus !== synced.status ||
-    initialQuery !== synced.query
-  ) {
-    setSynced({ status: initialStatus, query: initialQuery });
-    setStatus(initialStatus);
-    setQuery(initialQuery);
-  }
-
   const active = isFilterActive({ status, query });
-
-  const navigate = useCallback(
-    (nextStatus: DashboardStatusFilter, nextQuery: string) => {
-      const filters: DashboardFilterState = {
-        status: nextStatus,
-        query: nextQuery,
-      };
-
-      startTransition(() => {
-        router.replace(buildDashboardHref(filters, "runs"));
-      });
-    },
-    [router, startTransition],
-  );
-
-  useEffect(() => {
-    if (query === initialQuery) {
-      return;
-    }
-
-    const timer = window.setTimeout(() => {
-      navigate(status, query);
-    }, SEARCH_DEBOUNCE_MS);
-
-    return () => window.clearTimeout(timer);
-  }, [query, initialQuery, status, navigate]);
 
   return (
     <form
       role="search"
       aria-label="Filter runs"
-      aria-busy={isPending}
       onSubmit={(event) => {
         event.preventDefault();
       }}
@@ -95,17 +45,10 @@ export function DashboardFilters({
         <label htmlFor={searchId} className="sr-only">
           Search runs
         </label>
-        {isPending ? (
-          <LoaderCircle
-            className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 animate-spin text-muted-foreground motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-        ) : (
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-        )}
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
         <Input
           id={searchId}
           name="q"
@@ -114,7 +57,7 @@ export function DashboardFilters({
           maxLength={100}
           placeholder="Search invoice, vendor, PO, or file"
           onChange={(event) => {
-            setQuery(normalizeDashboardQuery(event.currentTarget.value));
+            onQueryChange(event.currentTarget.value);
           }}
           className="h-9 rounded-md bg-card pr-3 pl-9 text-small focus-visible:ring-2"
         />
@@ -124,36 +67,53 @@ export function DashboardFilters({
         <label htmlFor={statusId} className="sr-only">
           Filter by status
         </label>
-        <select
-          id={statusId}
-          name="status"
-          value={status}
-          onChange={(event) => {
-            const nextStatus = isDashboardStatusFilter(
-              event.currentTarget.value,
-            )
-              ? event.currentTarget.value
-              : "all";
+        <div className="relative">
+          <select
+            id={statusId}
+            name="status"
+            value={status}
+            onChange={(event) => {
+              const nextStatus = isDashboardStatusFilter(
+                event.currentTarget.value,
+              )
+                ? event.currentTarget.value
+                : "all";
 
-            setStatus(nextStatus);
-            navigate(nextStatus, query);
-          }}
-          className="h-9 rounded-md border border-border bg-card px-2.5 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
-        >
-          {DASHBOARD_STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+              onStatusChange(nextStatus);
+            }}
+            className="h-9 appearance-none rounded-md border border-border bg-card pr-9 pl-2.5 text-small text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            {DASHBOARD_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </div>
 
-        {active ? (
-          <Link
-            href="/dashboard#runs"
-            className="text-small font-medium text-primary hover:underline"
+        {isPending ? (
+          <span
+            role="status"
+            className="inline-flex items-center gap-1.5 text-small text-muted-foreground"
+          >
+            <LoaderCircle
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            Updating runs…
+          </span>
+        ) : active ? (
+          <button
+            type="button"
+            onClick={onClear}
+            className="text-small font-medium text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             Clear
-          </Link>
+          </button>
         ) : null}
       </div>
     </form>
