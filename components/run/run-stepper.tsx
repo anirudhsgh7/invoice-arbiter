@@ -483,10 +483,10 @@ export function RunStepper({ stages }: RunStepperProps) {
             {!last ? (
               <span
                 aria-hidden="true"
-                className="absolute top-9 bottom-0 left-[15px] w-px bg-border"
+                className="absolute top-8 bottom-0 left-[15px] w-px bg-border"
               />
             ) : null}
-            <span className="absolute top-2.5 left-0 z-10 flex size-8 items-center justify-center rounded-full bg-card">
+            <span className="absolute top-0.5 left-0 z-10 flex size-8 items-center justify-center rounded-full bg-card">
               <StageIcon status={state.status} />
             </span>
 
