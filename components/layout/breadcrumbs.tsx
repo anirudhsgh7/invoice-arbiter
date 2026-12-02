@@ -12,7 +12,7 @@ type ParentContext = {
 
 function parentContext(pathname: string): ParentContext | null {
   if (pathname.startsWith("/runs/") && pathname !== "/runs/new") {
-    return { label: "Runs", href: "/#runs", current: "Report" };
+    return { label: "Runs", href: "/dashboard#runs", current: "Report" };
   }
 
   if (pathname.startsWith("/purchase-orders/")) {

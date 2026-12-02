@@ -16,7 +16,7 @@ export type NavItem = {
 export const workspaceNav: NavItem[] = [
   {
     label: "Dashboard",
-    href: "/",
+    href: "/dashboard",
     icon: LayoutDashboard,
     exact: true,
   },

@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phases 1–14 and the 14a–14d UI work are implemented and verified. Phase 14d applies a coordinated design-system and cross-route refinement to the dashboard, live intake, run report, procurement pages, rules, and application states. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, and the 10-invoice extraction eval remain complete. Deployment and the demo package are next.
+> **Status:** Phases 1–14 and the 14a–14h UI work are implemented and verified. Phase 14d applies a coordinated design-system and cross-route refinement; Phase 14e moves the workspace dashboard to `/dashboard`; Phase 14f replaces the ZAMP-only cover with a product-focused landing page for Invoice Arbiter; Phase 14g refines the hero pipeline spacing and motion; Phase 14h trims the landing copy and finishes the decision-card proportion. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, and the 10-invoice extraction eval remain complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -306,6 +306,34 @@ Phase 14d brings every route into one restrained finance-operations system witho
 - PO and vendor directories use summary bands and dense tables above `xl`, readable cards below it. Vendor detail now uses PO rows rather than nested cards. Rules keeps its ten editable fields, version/conflict behavior, first-invalid focus, and fixed safeguards.
 - Empty, loading, not-found, and error surfaces share the same visual language. No database migration, API, pipeline, decision, sample, seed, or runtime dependency changed. HAPPY still auto-approves; E1, E3, and E4 go to review; E2 is rejected and linked to its original.
 
+## Product landing (Phase 14f)
+
+`/` is a standalone Invoice Arbiter product landing page outside the app shell. The workspace dashboard remains canonical at `/dashboard`.
+
+- The top header is 64 px on the Off White canvas. A replaceable `<ZampLogo />` wordmark slot in cobalt sits left, separated by a hairline from `Invoice Arbiter`; the right side holds section anchors and `Open Demo` → `/dashboard`.
+- The hero uses the finance palette and a two-column composition. The left column carries the product promise and the two CTAs (`Open Dashboard` → `/dashboard`, `Test an Invoice` → `/runs/new`). The right column is an animated three-column reconciliation diagram over a faint radial-masked ledger grid.
+- Three fictional seeded records illustrate actual outcomes: `BP-1184 · $250` → Needs review / Arithmetic mismatch; `RL-3328 · $1,950` → Auto-approved; `SC-7710 · $3,900` → Rejected / Duplicate invoice. The diagram is labelled as seeded illustration with representative checks, not an execution trace, and never creates a run. Its display projection is checked against `scripts/lib/seed-data.ts`.
+- The pipeline motion uses SVG `stroke-dashoffset` pulses and opacity only (Phase 14g removed the invoice float). The outcome card cycles every 3.0 s; the workflow rail draws once in a loop. `prefers-reduced-motion` stops pulses and cycling, shows all three outcomes statically, and keeps the complete diagram readable.
+- Three ordered steps (`Extract & Normalize`, `Reconcile & Validate`, `Decide & Explain`) summarize the seven-stage pipeline. Six representative edge-case tiles cover clean match, arithmetic mismatch, missing date, split-PO overrun, duplicate invoice, and blocked/pending vendor outcomes with text-visible status labels; tests confirm that the sample inbox also covers missing invoice number and ambiguous PO.
+- The page ends in a Deep Green action strip with a white `Launch Invoice Arbiter` CTA. No footer, extra navigation, fake metrics, customer logos, or invented claims were added.
+- `/dashboard`, `/purchase-orders`, `/vendors`, `/rules`, `/runs/new`, and `/runs/[id]` are unchanged. The ZAMP slot is intentionally isolated for an official SVG/PNG swap later.
+
+### Hero pipeline refinement (Phase 14g)
+
+The `/` hero pipeline was tightened without changing its data, copy, or routes:
+
+- The three zones use a 13% left gutter (59.7 px at 1024, 67.1 px at 1440) and a 12.333% right gutter (56.7 px at 1024, 63.6 px at 1440). Invoice cards are 20%, stage nodes 32%, and the decision card 22.667% of the diagram width.
+- The three invoice cards feed a horizontal collector spine at `x=166`. The spine runs bottom-to-top into a curved arch that enters stage 01 at top-center; stages 01 → 02 → 03 are chained vertically at `x=294`; stage 03 exits right into a curved sweep to the decision card's bottom-center.
+- Ten border port dots and three junction dots sit on the exact card and spine coordinates. The decision card is a `136 × 105.8` landscape rectangle (23% height) centered at `y=230`, so its bottom-center outputs at `(532, 282.9)`. Eight staggered pulses follow the feeders, spine, arch, stage chain, and output.
+- Pulses run at 2.3–3.6 s (about 33% faster), the seeded-state cycle is 3.0 s, and the decision card swaps with a 240 ms opacity-only transition. The invoice float was removed so the ports stay aligned; the active invoice uses an opacity ring.
+- Only `transform`, `opacity`, and `stroke-dashoffset` animate in the diagram. `pathLength="100"` keeps the 9/91 dash pattern normalized across the new curve lengths. CLS is 0 during state swaps, reduced motion is fully static with all three outcomes visible and fitting inside the stack, and forced colors preserves wires, dots, borders, and statuses.
+
+### Decision card and copy trim (Phase 14h)
+
+- The decision card is a `136 × 105.8` rectangle (`1.29:1`) with 6 px horizontal padding. `Arithmetic mismatch` stays on one line at 1024 and 1440; all three cards fit both axes.
+- The hero metadata row (`3-part overview`, `6 representative cases`, `Full audit JSON`), the How It Works note, and the Edge Cases note are removed. Both section heads are heading-only; no replacement copy was added.
+- The right gutter is 74 units (`56.7 px` at 1024, `63.6 px` at 1440); the left gutter remains 78 units.
+
 ## Hardening and QA
 
 Phase 14 makes the failure behavior explicit:
@@ -349,7 +377,8 @@ Phase 14 makes the failure behavior explicit:
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Dashboard with KPIs, trend, runs, exceptions, and PO utilization |
+| `/` | Invoice Arbiter product landing with ZAMP logo slot and working demo links |
+| `/dashboard` | Dashboard with KPIs, trend, runs, exceptions, and PO utilization |
 | `/runs/new` | Upload, simulated AP inbox, and live run view |
 | `/runs/[id]` | Full read-only decision report |
 | `/purchase-orders` | Purchase order directory with ledgers and utilization |
@@ -365,8 +394,10 @@ Phase 14 makes the failure behavior explicit:
 
 ```text
 app/
-  (app)/              Application shell, pages, and routes
-  api/runs/route.ts   Multipart intake and NDJSON pipeline endpoint
+  (landing)/page.tsx   Product landing page at /
+  (app)/               Application shell, workspace pages, and routes
+  (app)/dashboard/     Workspace dashboard at /dashboard
+  api/runs/route.ts    Multipart intake and NDJSON pipeline endpoint
   api/runs/[id]/file/  Original PDF preview and download
   api/runs/[id]/audit/ Structured audit JSON export
   (app)/runs/new/      Upload, AP inbox, and live run page
@@ -380,6 +411,7 @@ app/
   not-found.tsx        Branded 404
 components/
   common/              Page header, empty state, status badge
+  landing/             Product landing, ZAMP logo slot, pipeline, sections
   run/                 Upload, sample inbox, live panel, stepper, log, decision
   report/              Decision banner, ledger, fields, lines, PO, rules, PDF, audit
   dashboard/           KPIs, trend chart, filters, runs table, queue, PO summary
@@ -388,6 +420,9 @@ components/
   layout/              Sidebar, topbar, breadcrumbs, mobile navigation
   ui/                  shadcn/ui primitives
 lib/
+  landing/
+    demo-cases.ts      Public-safe seeded cases for the landing diagram
+    pipeline-geometry.ts  Fixed hero pipeline zones, wires, ports, and cadence
   ai/
     gemini.ts          Lazy Gemini provider, retries, timeouts, attempt observer
     retry.ts           Retry-After parsing and backoff
@@ -537,7 +572,11 @@ tests/
 15. ~~Green finance color system~~ (Phase 14b)
 16. ~~Decision trend and vendor refinement~~ (Phase 14c)
 17. ~~Full application redesign across every route~~ (Phase 14d)
-18. Deployment, demo package, and submission
+18. ~~ZAMP entry page and dashboard route split~~ (Phase 14e)
+19. ~~Product-focused landing page~~ (Phase 14f)
+20. ~~Hero pipeline spacing and motion refinement~~ (Phase 14g)
+21. ~~Decision card proportion and landing copy trim~~ (Phase 14h)
+22. Deployment, demo package, and submission
 
 ## License
 

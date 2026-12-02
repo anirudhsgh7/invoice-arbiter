@@ -60,7 +60,7 @@ export function VendorDirectory({
               size="lg"
               className="px-4"
             >
-              <Link href="/">Back to dashboard</Link>
+              <Link href="/dashboard">Back to dashboard</Link>
             </Button>
           }
         />

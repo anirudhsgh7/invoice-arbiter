@@ -90,7 +90,10 @@ export function buildDashboardHref(
   }
 
   const serialized = params.toString();
-  const path = serialized.length > 0 ? `/?${serialized}` : "/";
+  const path =
+    serialized.length > 0
+      ? `/dashboard?${serialized}`
+      : "/dashboard";
 
   return hash !== null ? `${path}#${hash}` : path;
 }

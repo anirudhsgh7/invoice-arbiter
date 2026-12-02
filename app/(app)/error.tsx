@@ -56,7 +56,7 @@ export default function WorkspaceError({
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
           <Button asChild variant="outline">
-            <Link href="/">Back to dashboard</Link>
+            <Link href="/dashboard">Back to dashboard</Link>
           </Button>
           <Button type="button" onClick={reset} className="gap-2">
             <RotateCcw className="size-4" aria-hidden="true" />

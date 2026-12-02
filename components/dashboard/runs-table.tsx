@@ -194,7 +194,7 @@ export function RunsTable({
             size="lg"
             className="px-4"
           >
-            <Link href="/#runs">Clear filters</Link>
+            <Link href="/dashboard#runs">Clear filters</Link>
           </Button>
         }
       />

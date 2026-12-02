@@ -149,7 +149,7 @@ export function DashboardFilters({
 
         {active ? (
           <Link
-            href="/#runs"
+            href="/dashboard#runs"
             className="text-small font-medium text-primary hover:underline"
           >
             Clear

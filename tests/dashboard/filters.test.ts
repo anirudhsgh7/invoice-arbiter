@@ -65,19 +65,19 @@ describe("dashboard filters", () => {
   it("builds shareable URLs and hashes", () => {
     expect(
       buildDashboardHref({ status: "all", query: "" }),
-    ).toBe("/#runs");
+    ).toBe("/dashboard#runs");
     expect(
       buildDashboardHref({ status: "approved", query: "" }),
-    ).toBe("/?status=approved#runs");
+    ).toBe("/dashboard?status=approved#runs");
     expect(
       buildDashboardHref({ status: "all", query: "north wind" }),
-    ).toBe("/?q=north+wind#runs");
+    ).toBe("/dashboard?q=north+wind#runs");
     expect(
       buildDashboardHref(
         { status: "exceptions", query: "summit" },
         null,
       ),
-    ).toBe("/?status=exceptions&q=summit");
+    ).toBe("/dashboard?status=exceptions&q=summit");
   });
 
   it("labels statuses and detects active filters", () => {

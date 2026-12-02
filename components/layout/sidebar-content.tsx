@@ -40,7 +40,7 @@ export function SidebarContent({
         )}
       >
         <Link
-          href="/"
+          href="/dashboard"
           onClick={onNavigate}
           aria-label="Invoice Arbiter home"
           className="rounded-lg focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar focus-visible:outline-none"

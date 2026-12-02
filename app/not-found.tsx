@@ -22,7 +22,7 @@ export default function NotFound() {
             The page you are looking for does not exist.
           </p>
           <Button asChild size="lg" className="mt-6 self-center px-4">
-            <Link href="/">Go to dashboard</Link>
+            <Link href="/dashboard">Go to dashboard</Link>
           </Button>
         </Card>
       </div>
