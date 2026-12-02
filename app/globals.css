@@ -343,6 +343,21 @@
   }
 }
 
+/* Workspace skeleton breath — shared by the Skeleton primitive. */
+@keyframes skeleton-pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.55;
+  }
+}
+
+.skeleton-pulse {
+  animation: skeleton-pulse 0.9s var(--ease-in-out) infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -354,5 +369,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .skeleton-pulse {
+    animation: none;
+    opacity: 1;
   }
 }

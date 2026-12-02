@@ -140,6 +140,7 @@ export function RunPanel({
         <EventLog
           key={`events-${state.runId ?? "idle"}`}
           events={state.events}
+          phase={state.phase}
         />
       </div>
     </section>

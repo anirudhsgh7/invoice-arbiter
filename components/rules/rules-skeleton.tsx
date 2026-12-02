@@ -1,14 +1,8 @@
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 function Pulse({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        "rounded bg-muted animate-pulse motion-reduce:animate-none",
-        className,
-      )}
-    />
-  );
+  return <Skeleton className={cn("rounded", className)} />;
 }
 
 export function RulesSkeleton() {

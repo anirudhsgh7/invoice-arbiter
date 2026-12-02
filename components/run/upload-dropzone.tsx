@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { FileText, FileUp } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { formatFileSize } from "@/lib/run/format";
 import { cn } from "@/lib/utils";
 
@@ -42,18 +43,7 @@ export function UploadDropzone({
   return (
     <div className="space-y-2">
       <div
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-label="Upload invoice PDF"
-        aria-disabled={disabled}
-        aria-describedby={error ? "upload-error" : undefined}
         onClick={openPicker}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openPicker();
-          }
-        }}
         onDragEnter={(event) => {
           event.preventDefault();
 
@@ -81,7 +71,8 @@ export function UploadDropzone({
           }
         }}
         className={cn(
-          "flex min-h-[148px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-5 py-6 text-center transition-colors outline-none hover:border-primary/40 hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40",
+          "flex min-h-[148px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-surface-subtle px-5 py-6 text-center transition-colors",
+          !disabled && "cursor-pointer",
           dragging && "border-primary bg-accent",
           error && "border-rejected-border",
           disabled && "cursor-not-allowed opacity-60",
@@ -93,13 +84,28 @@ export function UploadDropzone({
               className="size-5 text-primary"
               aria-hidden="true"
             />
-            <div className="min-w-0 space-y-0.5">
-              <p className="max-w-full truncate text-body-medium font-medium text-foreground">
-                {selectedFile.name}
-              </p>
-              <p className="text-micro text-muted-foreground">
-                {formatFileSize(selectedFile.size)} · PDF
-              </p>
+            <div className="min-w-0 space-y-2">
+              <div className="space-y-0.5">
+                <p className="max-w-full truncate text-body-medium font-medium text-foreground">
+                  {selectedFile.name}
+                </p>
+                <p className="text-micro text-muted-foreground">
+                  {formatFileSize(selectedFile.size)} · PDF
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  openPicker();
+                }}
+                disabled={disabled}
+                aria-describedby={error ? "upload-error" : undefined}
+              >
+                Choose another file
+              </Button>
             </div>
           </>
         ) : (
@@ -108,11 +114,31 @@ export function UploadDropzone({
               className="size-5 text-muted-foreground"
               aria-hidden="true"
             />
-            <div className="space-y-0.5">
-              <p className="text-body-medium font-medium text-foreground">
-                Drop a PDF here or browse
-              </p>
-              <p className="text-micro text-muted-foreground">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2">
+                <span className="text-body-medium font-medium text-foreground">
+                  Drop a PDF here or
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="default"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openPicker();
+                  }}
+                  disabled={disabled}
+                  aria-describedby={
+                    error ? "upload-help upload-error" : "upload-help"
+                  }
+                >
+                  Browse
+                </Button>
+              </div>
+              <p
+                id="upload-help"
+                className="text-micro text-muted-foreground"
+              >
                 PDF only · up to 4 MB
               </p>
             </div>
