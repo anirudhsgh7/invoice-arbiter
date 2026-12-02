@@ -4,13 +4,7 @@ import { cn } from "@/lib/utils";
 
 import { SidebarContent } from "./sidebar-content";
 
-export function Sidebar({
-  version,
-  collapsed,
-}: {
-  version: string;
-  collapsed: boolean;
-}) {
+export function Sidebar({ collapsed }: { collapsed: boolean }) {
   return (
     <aside
       id="app-sidebar"
@@ -20,7 +14,7 @@ export function Sidebar({
         collapsed ? "w-[76px]" : "w-[248px]",
       )}
     >
-      <SidebarContent version={version} collapsed={collapsed} />
+      <SidebarContent collapsed={collapsed} />
     </aside>
   );
 }

@@ -8,10 +8,8 @@ import { Topbar } from "./topbar";
 import { useSidebarCollapsed } from "./use-sidebar-collapsed";
 
 export function AppShellFrame({
-  version,
   children,
 }: {
-  version: string;
   children: React.ReactNode;
 }) {
   const { collapsed, toggle } = useSidebarCollapsed();
@@ -19,7 +17,7 @@ export function AppShellFrame({
   return (
     <div className="min-h-dvh bg-background">
       <SkipLink />
-      <Sidebar version={version} collapsed={collapsed} />
+      <Sidebar collapsed={collapsed} />
       <div
         className={cn(
           "flex min-h-dvh flex-col transition-[padding] duration-200",
@@ -27,7 +25,6 @@ export function AppShellFrame({
         )}
       >
         <Topbar
-          version={version}
           sidebarCollapsed={collapsed}
           onToggleSidebar={toggle}
         />

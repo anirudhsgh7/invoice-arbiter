@@ -17,7 +17,7 @@ import {
 
 import { SidebarContent } from "./sidebar-content";
 
-export function MobileNav({ version }: { version: string }) {
+export function MobileNav() {
   const pathname = usePathname();
   const [sheet, setSheet] = useState({ pathname, open: false });
   const open = sheet.pathname === pathname ? sheet.open : false;
@@ -59,10 +59,7 @@ export function MobileNav({ version }: { version: string }) {
             <span className="sr-only">Close navigation</span>
           </Button>
         </SheetClose>
-        <SidebarContent
-          version={version}
-          onNavigate={() => setOpen(false)}
-        />
+        <SidebarContent onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   );

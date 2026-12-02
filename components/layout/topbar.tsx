@@ -8,11 +8,9 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { MobileNav } from "./mobile-nav";
 
 export function Topbar({
-  version,
   sidebarCollapsed,
   onToggleSidebar,
 }: {
-  version: string;
   sidebarCollapsed: boolean;
   onToggleSidebar: () => void;
 }) {
@@ -26,7 +24,7 @@ export function Topbar({
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-background">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
-        <MobileNav version={version} />
+        <MobileNav />
         <button
           type="button"
           onClick={onToggleSidebar}

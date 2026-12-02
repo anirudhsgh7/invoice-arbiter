@@ -54,7 +54,7 @@ async function PurchaseOrderListContent({
         initialStatus={filters.status}
         statusOptions={PURCHASE_ORDER_STATUS_OPTIONS}
         entityLabel="purchase orders"
-        searchPlaceholder="Search PO, vendor, description, or date"
+        searchPlaceholder="Search PO, vendor, or description"
         basePath="/purchase-orders"
         resultCount={rows.length}
         totalCount={data.rows.length}

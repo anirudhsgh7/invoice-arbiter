@@ -13,17 +13,14 @@ import {
 } from "@/lib/navigation";
 
 import { AppLogo } from "./app-logo";
-import { VersionFooter } from "./version-footer";
 
 type SidebarContentProps = {
-  version: string;
   collapsed?: boolean;
   onNavigate?: () => void;
   className?: string;
 };
 
 export function SidebarContent({
-  version,
   collapsed = false,
   onNavigate,
   className,
@@ -70,7 +67,7 @@ export function SidebarContent({
       <nav
         aria-label="Primary"
         className={cn(
-          "mt-6 flex-1 overflow-y-auto pb-4",
+          "mt-6 flex flex-1 flex-col overflow-y-auto pb-4",
           collapsed ? "px-3" : "px-4",
         )}
       >
@@ -87,11 +84,9 @@ export function SidebarContent({
           pathname={pathname}
           collapsed={collapsed}
           onNavigate={onNavigate}
-          className="mt-6"
+          className="mt-auto pt-6"
         />
       </nav>
-
-      <VersionFooter version={version} collapsed={collapsed} />
     </div>
   );
 }
