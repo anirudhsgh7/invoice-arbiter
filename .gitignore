@@ -14,6 +14,9 @@
 /plans/
 /agents.md
 /AGENTS.md
+# Local agent skills installed via `npx skills` (not app/runtime code)
+/.agents/
+/skills-lock.json
 /notes/
 /NOTES.md
 *.prd.md
