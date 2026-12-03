@@ -50,7 +50,7 @@ export function SampleInbox({
                   selected && "bg-accent/50",
                 )}
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                     <StatusBadge
                       variant={sample.renderMode === "scan" ? "info" : "neutral"}

@@ -37,9 +37,9 @@ describe("report formatting", () => {
   });
 
   it("formats signed cents and quantities", () => {
-    expect(formatSignedCents(30000, "USD")).toBe("+$300.00");
-    expect(formatSignedCents(-500, "USD")).toBe("-$5.00");
-    expect(formatSignedCents(0, "USD")).toBe("$0.00");
+    expect(formatSignedCents(3_000_000)).toBe("+₹30,000.00");
+    expect(formatSignedCents(-500)).toBe("-₹5.00");
+    expect(formatSignedCents(0)).toBe("₹0.00");
     expect(formatSignedCents(null)).toBe("—");
 
     expect(formatSignedQuantityMilli(1000)).toBe("+1");
@@ -99,11 +99,11 @@ describe("report HTTP helpers", () => {
 
   it("builds safe inline and attachment headers", () => {
     const inline = buildContentDisposition(
-      "01-northwind-clean.pdf",
+      "01-sundara-clean.pdf",
       "inline",
     );
     expect(inline).toBe(
-      'inline; filename="01-northwind-clean.pdf"; filename*=UTF-8\'\'01-northwind-clean.pdf',
+      'inline; filename="01-sundara-clean.pdf"; filename*=UTF-8\'\'01-sundara-clean.pdf',
     );
 
     const attachment = buildContentDisposition(

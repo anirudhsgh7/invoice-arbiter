@@ -37,7 +37,7 @@ describe("rule settings defaults", () => {
     expect(DEFAULT_RULE_SETTINGS).toMatchObject({
       schemaVersion: 1,
       poAmountTolerancePct: 0.02,
-      poAmountToleranceMinCents: 10_000,
+      poAmountToleranceMinCents: 1_000_000,
       linePriceTolerancePct: 0.05,
       arithmeticToleranceCents: 5,
       vendorMatchMinScore: 0.82,
@@ -162,7 +162,7 @@ describe("rule form parsing", () => {
     const result = parseRulesSubmission(
       formWith({
         poAmountTolerancePct: "25.0",
-        poAmountToleranceMinCents: "1000.00",
+        poAmountToleranceMinCents: "100000.00",
         linePriceTolerancePct: "0",
         arithmeticToleranceCents: "1.00",
         vendorMatchMinScore: "50.0",
@@ -193,7 +193,7 @@ describe("rule form values", () => {
     const values = ruleSettingsToFormValues(DEFAULT_RULE_SETTINGS);
 
     expect(values.poAmountTolerancePct).toBe("2.0");
-    expect(values.poAmountToleranceMinCents).toBe("100.00");
+    expect(values.poAmountToleranceMinCents).toBe("10000.00");
     expect(values.arithmeticToleranceCents).toBe("0.05");
     expect(values.duplicateWindowDays).toBe("365");
   });

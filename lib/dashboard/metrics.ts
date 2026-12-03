@@ -73,11 +73,11 @@ export function buildDashboardSummary(
   const rejectedRows = decisions.filter(
     (row) => row.decision === "rejected",
   );
-  const usdDecisions = decisions.filter(
-    (row) => row.currency === "USD",
+  const inrDecisions = decisions.filter(
+    (row) => row.currency === "INR",
   );
-  const usdApproved = approvedRows.filter(
-    (row) => row.currency === "USD",
+  const inrApproved = approvedRows.filter(
+    (row) => row.currency === "INR",
   );
 
   return {
@@ -95,9 +95,9 @@ export function buildDashboardSummary(
       decisions.length > 0
         ? approvedRows.length / decisions.length
         : null,
-    valueProcessedCents: sumCents(usdDecisions),
-    approvedValueCents: sumCents(usdApproved),
-    nonUsdDecisions: decisions.length - usdDecisions.length,
+    valueProcessedCents: sumCents(inrDecisions),
+    approvedValueCents: sumCents(inrApproved),
+    nonInrDecisions: decisions.length - inrDecisions.length,
   };
 }
 

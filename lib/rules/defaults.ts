@@ -8,7 +8,7 @@ export const DEFAULT_RULE_SETTINGS: RuleSettings = {
   schemaVersion: RULES_SETTINGS_SCHEMA_VERSION,
 
   poAmountTolerancePct: 0.02,
-  poAmountToleranceMinCents: 10_000,
+  poAmountToleranceMinCents: 1_000_000,
   linePriceTolerancePct: 0.05,
   arithmeticToleranceCents: 5,
 

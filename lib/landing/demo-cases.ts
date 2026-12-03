@@ -27,21 +27,21 @@ export type LandingPipelineCase = {
 export const landingPipelineCases: LandingPipelineCase[] = [
   {
     invoiceNumber: "BP-1184",
-    amountCents: 25000,
+    amountCents: 2_500_000,
     decision: "needs_review",
     reasonCode: "ARITHMETIC_MISMATCH",
     reasonLabel: "Arithmetic mismatch",
   },
   {
     invoiceNumber: "RL-3328",
-    amountCents: 195000,
+    amountCents: 19_500_000,
     decision: "auto_approved",
     reasonCode: "ALL_CHECKS_PASSED",
     reasonLabel: "All checks passed",
   },
   {
     invoiceNumber: "SC-7710",
-    amountCents: 390000,
+    amountCents: 39_000_000,
     decision: "rejected",
     reasonCode: "DUPLICATE_INVOICE_NUMBER",
     reasonLabel: "Duplicate invoice",

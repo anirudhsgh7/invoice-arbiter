@@ -449,7 +449,7 @@ async function loadVendorRunAggregates(
       approvedCount: sql<string>`count(${runs.id}) filter (where ${runs.decision} = 'auto_approved')`,
       reviewCount: sql<string>`count(${runs.id}) filter (where ${runs.decision} = 'needs_review')`,
       rejectedCount: sql<string>`count(${runs.id}) filter (where ${runs.decision} = 'rejected')`,
-      approvedSpendCents: sql<string>`coalesce(sum(${runs.totalCents}) filter (where ${runs.decision} = 'auto_approved' and ${runs.currency} = 'USD'), 0)`,
+      approvedSpendCents: sql<string>`coalesce(sum(${runs.totalCents}) filter (where ${runs.decision} = 'auto_approved' and ${runs.currency} = 'INR'), 0)`,
     })
     .from(runs)
     .where(and(...conditions))
@@ -508,8 +508,8 @@ export async function loadPurchaseOrderList(
       options,
     ),
   );
-  const usdRows = rows.filter(
-    (row) => row.currency === "USD",
+  const inrRows = rows.filter(
+    (row) => row.currency === "INR",
   );
   const summary: PurchaseOrderSummary = {
     totalCount: rows.length,
@@ -521,15 +521,15 @@ export async function loadPurchaseOrderList(
     canceledCount: rows.filter(
       (row) => row.status === "canceled",
     ).length,
-    approvedCents: usdRows.reduce(
+    approvedCents: inrRows.reduce(
       (total, row) => total + row.ledger.approvedCents,
       0,
     ),
-    remainingCents: usdRows.reduce(
+    remainingCents: inrRows.reduce(
       (total, row) => total + row.ledger.remainingCents,
       0,
     ),
-    inReviewCents: usdRows.reduce(
+    inReviewCents: inrRows.reduce(
       (total, row) => total + row.ledger.pendingCents,
       0,
     ),

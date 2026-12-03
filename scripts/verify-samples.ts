@@ -10,10 +10,23 @@ import { sampleCatalog } from "../lib/samples";
 const MAX_SIZE = 4_194_304;
 
 const expectedTokens: Record<string, string[]> = {
-  happy: ["NW-2026-0417", "PO-1042", "$4,860.00"],
-  duplicate: ["BL-8841", "PO-4108", "$1,240.00"],
-  "split-overrun": ["CF-2274", "PO-3011", "$6,300.00"],
-  "ambiguous-po": ["MI-9912", "$8,410.00"],
+  happy: ["SIS-2026-0417", "PO-1042", "INR 4,72,000.00", "29AAACS1234A1Z5"],
+  duplicate: ["BL-8841", "PO-4108", "INR 1,24,000.00"],
+  "split-overrun": ["CF-2274", "PO-3011", "INR 6,30,000.00"],
+  "ambiguous-po": ["MI-9912", "INR 8,41,000.00"],
+  "price-variance": ["CF-2281", "PO-3011", "INR 5,50,000.00"],
+  "quantity-mismatch": [
+    "MPM-2026-0518",
+    "PO-2087",
+    "INR 3,20,000.00",
+  ],
+  "gst-mismatch": [
+    "MPM-2026-0602",
+    "PO-2087",
+    "INR 2,40,000.00",
+  ],
+  "missing-po": ["SIS-2026-0603", "PO-9999", "INR 1,18,000.00"],
+  "closed-po": ["SC-7716", "PO-6004", "INR 1,48,000.00"],
 };
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -31,13 +44,13 @@ function sha256(bytes: Uint8Array) {
 }
 
 async function main() {
-  assert(sampleCatalog.length === 5, "Expected exactly five samples.");
+  assert(sampleCatalog.length === 10, "Expected exactly ten samples.");
   assert(
-    new Set(sampleCatalog.map((sample) => sample.id)).size === 5,
+    new Set(sampleCatalog.map((sample) => sample.id)).size === 10,
     "Sample IDs must be unique.",
   );
   assert(
-    new Set(sampleCatalog.map((sample) => sample.fileName)).size === 5,
+    new Set(sampleCatalog.map((sample) => sample.fileName)).size === 10,
     "Sample file names must be unique.",
   );
   assert(
@@ -45,7 +58,7 @@ async function main() {
     "Every sample needs a positive demo order.",
   );
   assert(
-    new Set(sampleCatalog.map((sample) => sample.demoOrder)).size === 5,
+    new Set(sampleCatalog.map((sample) => sample.demoOrder)).size === 10,
     "Sample demo order values must be unique.",
   );
 

@@ -4,7 +4,7 @@ AI-assisted invoice processing with deterministic decisions and a visible audit 
 
 Built for the Zamp AI Solutions Analyst case study — PS-1 (Finance / AP).
 
-> **Status:** Phases 1–14 and the 14a–14h UI work are implemented and verified. Phase 14d applies a coordinated design-system and cross-route refinement; Phase 14e moves the workspace dashboard to `/dashboard`; Phase 14f replaces the ZAMP-only cover with a product-focused landing page for Invoice Arbiter; Phase 14g refines the hero pipeline spacing and motion; Phase 14h trims the landing copy and finishes the decision-card proportion. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, and the 10-invoice extraction eval remain complete. Deployment and the demo package are next.
+> **Status:** Phases 1–14 and the 14a–14k UI, data, and localization work are implemented and verified. Phase 14d applies a coordinated design-system and cross-route refinement; Phase 14e moves the workspace dashboard to `/dashboard`; Phase 14f replaces the ZAMP-only cover with a product-focused landing page for Invoice Arbiter; Phase 14g refines the hero pipeline spacing and motion; Phase 14h trims the landing copy and finishes the decision-card proportion; Phase 14k localizes the demo to Indian vendors and INR. Upload validation, fail-closed provider errors, accessibility, the full scenario matrix, and the 15-case extraction eval remain complete. Deployment and the demo package are next.
 
 ## What it is
 
@@ -109,29 +109,41 @@ Reset drops the `public` and `drizzle` schemas, recreates them, and re-applies a
 
 Conventions:
 
-- Money is stored as integer cents in `bigint` columns.
+- Money is stored as integer cents in `bigint` columns; the demo corpus is INR and the purchase-order currency defaults to `INR`.
 - Invoice/PO dates use `date`; timestamps use `timestamptz`.
 - The original PDF is stored as base64 text in Postgres for the demo (4 MB cap). This is a deliberate demo tradeoff, not a production file-storage recommendation.
 - Duplicate detection uses `file_hash` and `(vendor_id, normalized_invoice_number)`; duplicate submissions create a new run linked to the original.
 
+## Currency and locale
+
+- All demo data is INR. The UI uses `₹` and Indian digit grouping (`en-IN`, e.g. `₹36,35,000`).
+- Dashboard KPI values use compact Indian notation (`₹36.35L`, `₹24.52L`); tables, ledgers, reports, and landing cards use full grouping.
+- Generated sample and historical PDFs print `INR 4,72,000.00` rather than `₹`, because `pdf-lib`'s standard fonts cannot encode the rupee glyph. No font asset or new dependency is used.
+- Money stays integer cents through parsing, validation, matching, decisions, ledgers, and storage. Formatting is display-only; there is no FX conversion.
+
 ## Sample corpus
 
-Five committed PDFs live in `public/samples/`:
+Ten committed PDFs live in `public/samples/`:
 
 | Sample | Scenario | Expected |
 | --- | --- | --- |
-| `01-northwind-clean.pdf` | Clean digital invoice, explicit PO | Auto-approved |
-| `02-helios-scan-missing-number.pdf` | Image-only scan, missing invoice number | Needs review |
-| `03-brightline-duplicate.pdf` | Duplicate of seeded `BL-8841` | Rejected |
-| `04-cascade-split-overrun.pdf` | Split invoice over PO remaining | Needs review |
-| `05-meridian-ambiguous-po.pdf` | Implied PO with near-tied candidates | Needs review |
+| `01-sundara-clean.pdf` | Clean digital invoice, explicit PO-1042, ₹4,72,000 | Auto-approved |
+| `02-meghdoot-scan-missing-number.pdf` | Image-only scan, missing invoice number, ₹3,54,000 | Needs review |
+| `03-brightline-duplicate.pdf` | Duplicate of seeded `BL-8841`, ₹1,24,000 | Rejected |
+| `04-cascade-split-overrun.pdf` | Split invoice over PO-3011 remaining, ₹6,30,000 | Needs review |
+| `05-meridian-ambiguous-po.pdf` | Implied PO with near-tied candidates, ₹8,41,000 | Needs review |
+| `06-cascade-price-variance.pdf` | PO line 8.3% below the ordered price, ₹5,50,000 | Needs review |
+| `07-meghdoot-quantity-mismatch.pdf` | 11,000 units against a 10,000-unit PO line, ₹3,20,000 | Needs review |
+| `08-meghdoot-gst-mismatch.pdf` | GST added correctly but printed total is ₹4,000 high | Needs review |
+| `09-sundara-missing-po.pdf` | Explicit `PO-9999` that does not exist, ₹1,18,000 | Needs review |
+| `10-sahyadri-closed-po.pdf` | Invoice against closed `PO-6004`, ₹1,48,000 | Rejected |
 
 ```bash
 npm run samples:generate   # regenerate committed PDFs
 npm run samples:verify     # validate size, text layer, hashes, and catalog
 ```
 
-The seeded dataset contains 10 vendors, 11 purchase orders, 12 historical runs, and 108 run events. The duplicate original and split-invoice prior are seeded deliberately so the demo scenarios work without running earlier invoices live.
+The seeded dataset contains 10 Indian vendors, 11 purchase orders, 12 historical runs, and 108 run events. The duplicate original, split-invoice prior, and closed-PO history are seeded deliberately so the demo scenarios work without running earlier invoices live. Vendors store GSTIN-style tax IDs and country `IN`; the schema is unchanged.
 
 Sample metadata and expected outcomes live in `lib/samples/`. The catalog is shared by future UI and tests and does not import server-only code.
 
@@ -147,12 +159,12 @@ curl -N -X POST http://localhost:3000/api/runs -F "file=@invoice.pdf;type=applic
 Intake validates the PDF, computes its SHA-256, and stores the original bytes. The run row is created as `processing` before extraction. `unpdf` reads the text layer; digital invoices use the Gemini text path, while image-only scans send the PDF to Gemini's vision path. The model returns a schema-constrained extraction with per-field confidence and evidence. The same request then validates, matches, decides, records the terminal state, and closes the stream.
 
 ```bash
-npm run extract:samples              # verify extraction + matching + decision for all five samples
+npm run extract:samples              # verify extraction + matching + decision for all ten samples
 npm run extract:samples -- --sample missing-number-scan
 npm run extract:samples -- --json    # print sanitized extraction, matching, and decision JSON
 ```
 
-The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals, loads the seeded matching dataset to assert vendor/PO matches, balances, and candidates, and runs the deterministic decision engine to assert final outcomes. The Helios scan must use vision and return no invoice number; the Meridian invoice must return no PO reference and must not be forced onto a PO.
+The extraction prompt (`extract-v2`) expects Indian tax invoices: `₹`, `INR`, or `Rs.` map to currency `INR`, CGST + SGST or IGST are returned as the combined tax amount, and GSTIN/PAN remain identifier text rather than new extraction fields. The extraction CLI never writes to the database. It asserts the catalog's exact vendor, invoice number, PO reference, dates, line amounts, and totals, loads the seeded matching dataset to assert vendor/PO matches, balances, and candidates, and runs the deterministic decision engine to assert final outcomes. The Meghdoot scan must use vision and return no invoice number; the Meridian invoice must return no PO reference and must not be forced onto a PO.
 
 ## Validation
 
@@ -172,7 +184,7 @@ Validation is deterministic and never calls an LLM. Unit tests:
 npm run test:validation
 ```
 
-The Helios scan validates as `MISSING_INVOICE_NUMBER` and requires review; the clean, duplicate, split, and ambiguous samples validate without unrelated issues.
+The Meghdoot scan validates as `MISSING_INVOICE_NUMBER` and requires review; the GST-mismatch sample validates as `ARITHMETIC_MISMATCH`; the clean, duplicate, split, ambiguous, price-variance, quantity, missing-PO, and closed-PO samples validate without unrelated issues.
 
 ## Matching
 
@@ -186,7 +198,7 @@ Phase 6 resolves the validated invoice to a vendor and purchase order:
 - Invoice lines match PO lines one-to-one or through a bundled-line fallback; price and quantity variance are recorded.
 - `runs.vendor_id`, `runs.po_id`, and `runs.match_json` are persisted; no decision is made in Phase 6.
 
-The split sample reports a `$300` cumulative overage on PO-3011 (`$24,000` tolerance, `$60` beyond tolerance). The ambiguous sample returns PO-5018 and PO-5021 as near-tied candidates without assigning a PO.
+The split sample reports a ₹30,000 cumulative overage on PO-3011 (₹24,000 tolerance, ₹6,000 beyond tolerance). The ambiguous sample returns PO-5018 and PO-5021 as near-tied candidates without assigning a PO; the price-variance sample flags `LINE_PRICE_VARIANCE` without an over-balance reason.
 
 ```bash
 npm run test:matching
@@ -207,7 +219,7 @@ Phase 7 turns matching into a deterministic decision:
 npm test
 ```
 
-The Helios scan requires review for its missing invoice number; the duplicate sample is rejected and linked to the seeded `BL-8841` original; the split and ambiguous samples require review.
+The Meghdoot scan requires review for its missing invoice number; the duplicate sample is rejected and linked to the seeded `BL-8841` original; the split, ambiguous, GST-mismatch, missing-PO, price-variance, and quantity samples require review; the closed-PO sample is rejected.
 
 ## Run streaming
 
@@ -229,7 +241,7 @@ Phase 8 makes one request the unit of execution and audit:
 Phase 9 connects `/runs/new` to the real stream:
 
 - The upload dropzone accepts one PDF up to 4 MB and validates type and size before sending.
-- The simulated AP inbox shows the five prepared samples with scenario, sender, subject, received time, and file metadata. The catalog's `sourceEmail` fields are surfaced; expected outcomes and invoice fixtures stay server-side.
+- The simulated AP inbox shows the ten prepared samples with scenario, sender, subject, received time, and file metadata. The catalog's `sourceEmail` fields are surfaced; expected outcomes and invoice fixtures stay server-side.
 - One request consumes NDJSON incrementally. The client validates the content type, envelope, run ID, sequence, terminal event, and chunk boundaries.
 - The vertical stepper shows Intake, Read, AI Extract, Validate, Match, Decide, and Record with live status, real durations, skipped stages, and expandable summaries.
 - The event log auto-scrolls while the user is at the bottom and offers “Jump to latest” after scrolling up.
@@ -260,26 +272,26 @@ Phase 10 turns `/runs/[id]` into the explainability surface:
 
 Phase 11 made `/` the operations view; Phase 14a redesigned it using shadcn and the visual patterns of the Efferd `dashboard-3` block:
 
-- Four KPI cards show invoices processed, auto-approved rate, USD value processed (with approved value), and exceptions, with semantic accent bars and the review/rejected split. All values come from completed decisions in the database.
+- Four KPI cards show invoices processed, auto-approved rate, INR value processed (with approved value), and exceptions, with semantic accent bars and the review/rejected split. All values come from completed decisions in the database.
 - The decision trend is a 160px stacked 14-day chart anchored to the latest completed decision. Its header carries an inline Approved / Review / Rejected totals legend, and its compact hover tooltip shows the date and exact counts. The Y-axis is integer-only and capped at the highest daily total; columns are 20px wide with rounded crowns in the green/amber/red chart palette. Zero-count days remain in a visually hidden daily-counts table for assistive technology. It does not animate.
 - The runs table shows invoice, vendor, PO, amount, status, and date, newest first. Rows are fully clickable and link to `/runs/[id]`; the PDF filename is available on hover. At compact widths it becomes simplified run cards.
-- Status filters and literal search are URL-driven (`?status=approved&q=northwind`) and update immediately, with a short debounce on search. They affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
+- Status filters and literal search are URL-driven (`?status=approved&q=sundara`) and update immediately, with a short debounce on search. They affect the runs table only. The KPIs, trend, exceptions queue, and PO summary stay global.
 - The exceptions queue shows the four newest exceptions with humanized reason labels, compact amounts, short dates, full report links, and a “View all” filter.
 - The PO utilization panel shows the four highest-utilization open POs with compact approved-spend/total values and a Pale Mint track. Bars at 97%+ are amber; lower bars use Money Green. Closed/canceled POs are excluded here; Phase 12 owns the full PO pages.
 - Empty, filtered-empty, loading, and database-error states are explicit. The loading skeleton mirrors the redesigned composition; the workspace error boundary hides SQL and stack details.
 - The Efferd block’s customer-support demo data, fake deltas, remote avatars, widgets, and app-shell components are not used. The applied pieces are the card/chart/table composition and shadcn primitives (`chart`, `table`, `input`, `skeleton`) bound to Invoice Arbiter’s real dashboard view model.
-- Seed expectations: 12 processed, 7 approved (58.3%), $36,350.00 processed, $24,520.00 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026.
+- Seed expectations: 12 processed, 7 approved (58.3%), ₹36,35,000 processed, ₹24,52,000 approved, 5 exceptions, trend 7/3/2 over Nov 9–22, 2026. The KPI card uses compact `₹36.35L` / `₹24.52L`.
 - No migration, pipeline change, prompt change, sample change, or new runtime dependency; Recharts remains at its existing version.
 
 ## Purchase orders and vendors
 
 Phase 12 makes procurement context visible:
 
-- `/purchase-orders` lists every PO with its vendor, status, total, approved billed, in-review amount, remaining balance, utilization bar, and issue date. The summary strip and per-PO ledgers use the PO currency; the summary is USD-labelled.
+- `/purchase-orders` lists every PO with its vendor, status, total, approved billed, in-review amount, remaining balance, utilization bar, and issue date. The summary strip and per-PO ledgers use the PO currency; the summary is INR-labelled.
 - `/purchase-orders/[id]` shows the PO ledger, line items, vendor identity, and linked runs. Approved runs consume balance; review and rejected runs are separate and clearly labelled. The split-invoice projection is derived “if approved” and never mutates the stored decision or PO.
-- `/vendors` lists approved, pending, and blocked vendors in a 1/2/3-column card grid. A single summary bar shows status counts and USD approved spend. Each fully clickable card combines the vendor name and status, one country/tax/alias line, and a three-column strip for approved spend, open/total POs, and run count with an amber exception count only when nonzero. `/vendors/[id]` adds the status policy callout, summary, POs, and runs.
+- `/vendors` lists approved, pending, and blocked vendors in a 1/2/3-column card grid. A single summary bar shows status counts and INR approved spend. Each fully clickable card combines the vendor name and status, one country/tax/alias line (`IN · GSTIN · aka`), and a three-column strip for approved spend, open/total POs, and run count with an amber exception count only when nonzero. `/vendors/[id]` adds the status policy callout, summary, POs, and runs.
 - Links are bidirectional: dashboard PO rows → PO detail, PO detail → vendor and runs, run reports → vendor and PO, vendor detail → POs and runs.
-- E3 is legible on PO-3011: $6,000.00 approved plus CF-2274’s $6,300.00 in review projects to $12,300.00, $300.00 over remaining and $60.00 beyond the $240.00 tolerance.
+- E3 is legible on PO-3011: ₹6,00,000 approved plus CF-2274’s ₹6,30,000 in review projects to ₹12,30,000, ₹30,000 over remaining and ₹6,000 beyond the ₹24,000 tolerance.
 - Empty, missing, invalid-ID, closed-PO, pending-vendor, and blocked-vendor states are explicit. No migration, pipeline change, prompt change, sample change, or new dependency was needed.
 
 ## Rules and settings
@@ -291,7 +303,7 @@ Phase 13 makes the deterministic policy visible and editable:
 - Saves are validated server-side, reject stale tabs with a version conflict, and only increment the version when a value actually changes.
 - New runs resolve the active rules once, use them in validation, matching, duplicate detection, and decision, and store `rules_version` plus the exact `rules_json` snapshot. In-flight and historical runs are unaffected by later edits.
 - Run reports show “Rules in effect”; seeded runs state that their exact snapshot was not recorded. The audit JSON includes the snapshot.
-- PO and vendor ledgers use the active PO amount tolerance. At the default 2.0%, E3 is $60.00 beyond PO-3011’s $240.00 tolerance; at 3.0% it auto-approves; at 1.0% it is $180.00 beyond tolerance.
+- PO and vendor ledgers use the active PO amount tolerance. At the default 2.0%, E3 is ₹6,000 beyond PO-3011’s ₹24,000 tolerance; at 3.0% it has ₹36,000 tolerance and auto-approves; at 1.0% it has ₹12,000 tolerance and is ₹18,000 beyond. The minimum PO tolerance is ₹10,000; arithmetic tolerance is ₹0.05.
 - `demo:reset` drops saved rules and returns to built-in v1 defaults.
 
 ## Application redesign (Phase 14d)
@@ -312,7 +324,7 @@ Phase 14d brings every route into one restrained finance-operations system witho
 
 - The top header is 64 px on the Off White canvas. A replaceable `<ZampLogo />` wordmark slot in cobalt sits left, separated by a hairline from `Invoice Arbiter`; the right side holds section anchors and `Open Demo` → `/dashboard`.
 - The hero uses the finance palette and a two-column composition. The left column carries the product promise and the two CTAs (`Open Dashboard` → `/dashboard`, `Test an Invoice` → `/runs/new`). The right column is an animated three-column reconciliation diagram over a faint radial-masked ledger grid.
-- Three fictional seeded records illustrate actual outcomes: `BP-1184 · $250` → Needs review / Arithmetic mismatch; `RL-3328 · $1,950` → Auto-approved; `SC-7710 · $3,900` → Rejected / Duplicate invoice. The diagram is labelled as seeded illustration with representative checks, not an execution trace, and never creates a run. Its display projection is checked against `scripts/lib/seed-data.ts`.
+- Three fictional seeded records illustrate actual outcomes: `BP-1184 · ₹25,000` → Needs review / Arithmetic mismatch; `RL-3328 · ₹1,95,000` → Auto-approved; `SC-7710 · ₹3,90,000` → Rejected / Duplicate invoice. The diagram is labelled as seeded illustration with representative checks, not an execution trace, and never creates a run. Its display projection is checked against `scripts/lib/seed-data.ts`.
 - The pipeline motion uses SVG `stroke-dashoffset` pulses and opacity only (Phase 14g removed the invoice float). The outcome card cycles every 3.0 s; the workflow rail draws once in a loop. `prefers-reduced-motion` stops pulses and cycling, shows all three outcomes statically, and keeps the complete diagram readable.
 - Three ordered steps (`Extract & Normalize`, `Reconcile & Validate`, `Decide & Explain`) summarize the seven-stage pipeline. Six representative edge-case tiles cover clean match, arithmetic mismatch, missing date, split-PO overrun, duplicate invoice, and blocked/pending vendor outcomes with text-visible status labels; tests confirm that the sample inbox also covers missing invoice number and ambiguous PO.
 - The page ends in a Deep Green action strip with a white `Launch Invoice Arbiter` CTA. No footer, extra navigation, fake metrics, customer logos, or invented claims were added.
@@ -345,7 +357,7 @@ Phase 14 makes the failure behavior explicit:
 - Fail-closed tests cover read, extraction, matching, decision, database, and rules failures; no error path emits `ALL_CHECKS_PASSED` or auto-approves.
 - HAPPY and E1–E4 pass in the UI; client-side and server-side upload failures were verified separately.
 - Accessibility: no serious/critical axe violations, visible focus rings on table regions and disclosures, first-invalid-field focus on the Rules form, keyboard and 200%-zoom checks.
-- `npm run eval:invoices` evaluates five committed samples plus five generated probes with real Gemini calls; `npm run extract:samples` remains the five-scenario decision regression.
+- `npm run eval:invoices` evaluates ten committed samples plus five generated probes with real Gemini calls; `npm run extract:samples` remains the ten-scenario decision regression.
 - The client inbox projection is covered by a test that proves expected outcomes and invoice fixtures are not sent to the browser.
 
 ## Scripts
@@ -366,8 +378,8 @@ Phase 14 makes the failure behavior explicit:
 | `npm run db:studio` | Open Drizzle Studio |
 | `npm run samples:generate` | Regenerate the committed sample PDFs |
 | `npm run samples:verify` | Verify the sample corpus and catalog |
-| `npm run extract:samples` | Verify extraction + matching + decision for all five samples |
-| `npm run eval:invoices` | Run the 10-invoice real-Gemini extraction eval (5 samples + 5 probes) |
+| `npm run extract:samples` | Verify extraction + matching + decision for all ten samples |
+| `npm run eval:invoices` | Run the 15-case real-Gemini extraction eval (10 samples + 5 probes) |
 | `npm run test:validation` | Run deterministic normalization and validation unit tests |
 | `npm run test:matching` | Run deterministic vendor/PO/line matching unit tests |
 | `npm test` | Run all validation, matching, decision, pipeline, run-view, report, dashboard, procurement, rules, intake, read, and error-copy tests |
@@ -426,7 +438,7 @@ lib/
   ai/
     gemini.ts          Lazy Gemini provider, retries, timeouts, attempt observer
     retry.ts           Retry-After parsing and backoff
-    prompt.ts          extract-v1 prompt builders
+    prompt.ts          extract-v2 prompt builders
     schema.ts          Zod extraction schema
   db/
     schema/            Enums, tables, relations, and inferred types
@@ -513,12 +525,12 @@ lib/
   navigation.ts        Typed navigation configuration
   utils.ts             Class-name helper
 drizzle/               Generated migrations and metadata
-public/samples/        Five committed invoice PDFs
+public/samples/        Ten committed invoice PDFs
 scripts/
   generate-samples.ts  PDF generation
   verify-samples.ts    Corpus verification
-  extract-samples.ts   Real-model five-scenario decision verification
-  eval-invoices.ts     10-invoice real-model extraction eval
+  extract-samples.ts   Real-model ten-scenario decision verification
+  eval-invoices.ts     15-case real-model extraction eval
   eval-probes.ts       Five runtime-generated extraction probes
   db-seed.ts           Demo data seeding
   db-check.ts          Schema presence check

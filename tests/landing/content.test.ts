@@ -119,7 +119,7 @@ describe("landing demo content", () => {
     }
   });
 
-  it("confirms the two sample-inbox cases not shown as tiles", () => {
+  it("confirms the sample-inbox cases not shown as tiles", () => {
     const missingNumber = findSample("missing-number-scan").expected;
     expect(missingNumber.decision).toBe("needs_review");
     expect(missingNumber.reasonCodes).toContain(
@@ -129,5 +129,20 @@ describe("landing demo content", () => {
     const ambiguousPo = findSample("ambiguous-po").expected;
     expect(ambiguousPo.decision).toBe("needs_review");
     expect(ambiguousPo.reasonCodes).toContain("PO_AMBIGUOUS");
+
+    const cases = [
+      ["price-variance", "needs_review", "LINE_PRICE_VARIANCE"],
+      ["quantity-mismatch", "needs_review", "LINE_QTY_EXCEEDED"],
+      ["gst-mismatch", "needs_review", "ARITHMETIC_MISMATCH"],
+      ["missing-po", "needs_review", "PO_NOT_FOUND"],
+      ["closed-po", "rejected", "PO_CANCELED"],
+    ] as const;
+
+    for (const [id, decision, reason] of cases) {
+      const expected = findSample(id).expected;
+
+      expect(expected.decision).toBe(decision);
+      expect(expected.reasonCodes).toContain(reason);
+    }
   });
 });

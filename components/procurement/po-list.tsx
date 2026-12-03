@@ -174,7 +174,7 @@ function PoCard({ row }: { row: PurchaseOrderListRow }) {
   return (
     <Link
       href={purchaseOrderHref(row.id)}
-      className="block rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-money-green focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+      className="block min-w-0 rounded-xl border border-border bg-card px-4 py-4 transition-colors hover:border-money-green focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
     >
       <span className="sr-only">Open purchase order </span>
       <div className="flex items-start justify-between gap-2">
@@ -299,17 +299,17 @@ export function PoSummary({
         />
         <SummaryMetric
           label="Approved spend"
-          value={formatCompactCents(summary.approvedCents, "USD")}
+          value={formatCompactCents(summary.approvedCents)}
           detail="Approved invoices only"
         />
         <SummaryMetric
           label="Remaining"
-          value={formatCompactCents(summary.remainingCents, "USD")}
+          value={formatCompactCents(summary.remainingCents)}
           detail="Open PO balances"
         />
         <SummaryMetric
           label="In review"
-          value={formatCompactCents(summary.inReviewCents, "USD")}
+          value={formatCompactCents(summary.inReviewCents)}
           detail="Not billed"
         />
       </div>

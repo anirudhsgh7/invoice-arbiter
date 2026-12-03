@@ -12,25 +12,28 @@ import {
 
 describe("vendor normalization", () => {
   it("strips legal suffixes and normalizes punctuation", () => {
-    expect(normalizeVendorName("Northwind Supply Co.")).toBe(
-      "northwind supply",
+    expect(normalizeVendorName("Sundara Industrial Supplies Pvt. Ltd.")).toBe(
+      "sundara industrial supplies",
     );
-    expect(normalizeVendorName("Brightline Office Co.")).toBe(
-      "brightline office",
+    expect(normalizeVendorName("Brightline Office Solutions Pvt. Ltd.")).toBe(
+      "brightline office solutions",
     );
-    expect(normalizeVendorName("The Brightline Office Company")).toBe(
-      "brightline office",
+    expect(normalizeVendorName("The Brightline Office Solutions Company")).toBe(
+      "brightline office solutions",
+    );
+    expect(normalizeVendorName("Verdant Packaging LLP")).toBe(
+      "verdant packaging",
     );
   });
 
   it("normalizes ampersands and leaves service names intact", () => {
-    expect(normalizeVendorName("Helios Print & Mail")).toBe(
-      "helios print and mail",
+    expect(normalizeVendorName("Meghdoot Print & Mail Pvt. Ltd.")).toBe(
+      "meghdoot print and mail",
     );
-    expect(normalizeVendorName("Cascade Facility Services")).toBe(
+    expect(normalizeVendorName("Cascade Facility Services Pvt. Ltd.")).toBe(
       "cascade facility services",
     );
-    expect(normalizeVendorName("Meridian Industrial Supply")).toBe(
+    expect(normalizeVendorName("Meridian Industrial Supply Pvt. Ltd.")).toBe(
       "meridian industrial supply",
     );
   });
@@ -52,7 +55,7 @@ describe("reference normalization", () => {
   it("keeps compact forms for duplicate comparisons", () => {
     expect(compactReference("BL-8841")).toBe("bl8841");
     expect(compactReference("BL 8841")).toBe("bl8841");
-    expect(compactReference("NW-2026-0417")).toBe("nw20260417");
+    expect(compactReference("SIS-2026-0417")).toBe("sis20260417");
   });
 
   it("canonicalizes PO references", () => {
@@ -65,8 +68,10 @@ describe("reference normalization", () => {
 
 describe("currency normalization", () => {
   it("accepts three-letter codes only", () => {
-    expect(normalizeCurrencyCode("usd")).toBe("USD");
-    expect(normalizeCurrencyCode(" USD ")).toBe("USD");
+    expect(normalizeCurrencyCode("eur")).toBe("EUR");
+    expect(normalizeCurrencyCode(" EUR ")).toBe("EUR");
+    expect(normalizeCurrencyCode("inr")).toBe("INR");
+    expect(normalizeCurrencyCode(" INR ")).toBe("INR");
     expect(normalizeCurrencyCode("US")).toBeNull();
     expect(normalizeCurrencyCode("US1")).toBeNull();
     expect(normalizeCurrencyCode(null)).toBeNull();

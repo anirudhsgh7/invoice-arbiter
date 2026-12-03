@@ -39,8 +39,8 @@ describe("dashboard filters", () => {
 
   it("trims and caps the query", () => {
     expect(
-      parseDashboardFilters({ q: "  Northwind  " }),
-    ).toEqual({ status: "all", query: "Northwind" });
+      parseDashboardFilters({ q: "  Sundara  " }),
+    ).toEqual({ status: "all", query: "Sundara" });
     expect(
       parseDashboardFilters({ q: "x".repeat(150) }).query,
     ).toHaveLength(100);
@@ -51,9 +51,9 @@ describe("dashboard filters", () => {
     expect(
       parseDashboardFilters({
         status: ["approved", "rejected"],
-        q: ["summit", "brightline"],
+        q: ["sahyadri", "brightline"],
       }),
-    ).toEqual({ status: "approved", query: "summit" });
+    ).toEqual({ status: "approved", query: "sahyadri" });
   });
 
   it("ignores unknown parameters", () => {
@@ -74,10 +74,10 @@ describe("dashboard filters", () => {
     ).toBe("/dashboard?q=north+wind#runs");
     expect(
       buildDashboardHref(
-        { status: "exceptions", query: "summit" },
+        { status: "exceptions", query: "sahyadri" },
         null,
       ),
-    ).toBe("/dashboard?status=exceptions&q=summit");
+    ).toBe("/dashboard?status=exceptions&q=sahyadri");
   });
 
   it("labels statuses and detects active filters", () => {

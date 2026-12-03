@@ -43,44 +43,60 @@ export function decisionTone(
   }
 }
 
+export const DEFAULT_CURRENCY = "INR" as const;
+
+function currencyCode(currency: string | null): string {
+  return currency !== null && /^[A-Z]{3}$/.test(currency)
+    ? currency
+    : DEFAULT_CURRENCY;
+}
+
 export function formatCents(
   cents: number | null,
-  currency: string | null = "USD",
+  currency: string | null = DEFAULT_CURRENCY,
 ): string {
   if (cents === null || !Number.isFinite(cents)) {
     return "—";
   }
 
-  const code =
-    currency !== null && /^[A-Z]{3}$/.test(currency)
-      ? currency
-      : "USD";
-
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: code,
+    currency: currencyCode(currency),
   }).format(cents / 100);
 }
 
 export function formatCompactCents(
   cents: number | null,
-  currency: string | null = "USD",
+  currency: string | null = DEFAULT_CURRENCY,
 ): string {
   if (cents === null || !Number.isFinite(cents)) {
     return "—";
   }
 
-  const code =
-    currency !== null && /^[A-Z]{3}$/.test(currency)
-      ? currency
-      : "USD";
   const hasCents = Math.abs(cents) % 100 !== 0;
 
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: code,
+    currency: currencyCode(currency),
     minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: hasCents ? 2 : 0,
+  }).format(cents / 100);
+}
+
+export function formatMetricCents(
+  cents: number | null,
+  currency: string | null = DEFAULT_CURRENCY,
+): string {
+  if (cents === null || !Number.isFinite(cents)) {
+    return "—";
+  }
+
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: currencyCode(currency),
+    notation: "compact",
+    compactDisplay: "short",
+    maximumFractionDigits: 2,
   }).format(cents / 100);
 }
 
@@ -164,6 +180,6 @@ export function shortHash(value: string): string {
 
 export function formatInteger(value: number): string {
   return Number.isFinite(value)
-    ? value.toLocaleString("en-US")
+    ? value.toLocaleString("en-IN")
     : "—";
 }

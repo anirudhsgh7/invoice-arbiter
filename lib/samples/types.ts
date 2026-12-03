@@ -3,7 +3,12 @@ export type SampleId =
   | "missing-number-scan"
   | "duplicate"
   | "split-overrun"
-  | "ambiguous-po";
+  | "ambiguous-po"
+  | "price-variance"
+  | "quantity-mismatch"
+  | "gst-mismatch"
+  | "missing-po"
+  | "closed-po";
 
 export type SampleDecision =
   | "auto_approved"
@@ -29,7 +34,7 @@ export type InvoiceFixture = {
   invoiceDate: string;
   dueDate: string;
   poNumber: string | null;
-  currency: "USD";
+  currency: "INR";
   billTo: string[];
   lineItems: InvoiceLineFixture[];
   subtotalCents: number;

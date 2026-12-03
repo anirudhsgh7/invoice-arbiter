@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { saveRulesAction } from "@/app/(app)/rules/actions";
 import { DEFAULT_RULE_SETTINGS } from "@/lib/rules/defaults";
 import { formatUtcDateTime } from "@/lib/report/format";
+import { formatRuleMoney } from "@/lib/rules/format";
 import {
   defaultRuleFormValues,
   ruleSettingsToFormValues,
@@ -41,7 +42,7 @@ type FieldDefinition = {
   key: RuleFieldKey;
   label: string;
   help: string;
-  unit: "%" | "pp" | "USD" | "days";
+  unit: "%" | "pp" | "INR" | "days";
   min: number;
   max: number;
   step: number;
@@ -62,9 +63,9 @@ const TOLERANCE_FIELDS: FieldDefinition[] = [
     key: "poAmountToleranceMinCents",
     label: "Minimum PO tolerance",
     help: "Floor applied when the percentage produces a smaller amount.",
-    unit: "USD",
+    unit: "INR",
     min: 0,
-    max: 1_000,
+    max: 100_000,
     step: 0.01,
   },
   {
@@ -80,7 +81,7 @@ const TOLERANCE_FIELDS: FieldDefinition[] = [
     key: "arithmeticToleranceCents",
     label: "Arithmetic tolerance",
     help: "Maximum difference allowed when quantity × unit price is compared with the line amount, or when totals are compared with line sums.",
-    unit: "USD",
+    unit: "INR",
     min: 0,
     max: 1,
     step: 0.01,
@@ -159,8 +160,11 @@ function defaultDisplay(
       return `${value}%`;
     case "pp":
       return `${value} pp`;
-    case "USD":
-      return `$${value}`;
+    case "INR":
+      return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+      }).format(Number(value));
     case "days":
       return `${value} days`;
   }
@@ -196,7 +200,7 @@ function FieldGrid({
           onChange={(value) => onChange(field.key, value)}
           help={field.help}
           defaultValue={defaultDisplay(field.key, field.unit)}
-          unit={field.unit === "USD" ? "USD" : field.unit}
+          unit={field.unit}
           min={field.min}
           max={field.max}
           step={field.step}
@@ -383,7 +387,7 @@ export function RulesForm({
           <p className="rounded-lg bg-surface-inset px-3 py-2 text-micro text-muted-foreground">
             The effective PO tolerance is the greater of the
             percentage of the PO total and the minimum amount.
-            {` Built-in default: ${DEFAULT_RULE_SETTINGS.poAmountTolerancePct * 100}% / $${(DEFAULT_RULE_SETTINGS.poAmountToleranceMinCents / 100).toFixed(2)}.`}
+            {` Built-in default: ${(DEFAULT_RULE_SETTINGS.poAmountTolerancePct * 100).toFixed(1)}% / ${formatRuleMoney(DEFAULT_RULE_SETTINGS.poAmountToleranceMinCents)}.`}
           </p>
         </RulesSection>
 

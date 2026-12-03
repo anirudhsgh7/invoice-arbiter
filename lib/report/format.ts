@@ -1,4 +1,4 @@
-import { formatCents } from "../run/format";
+import { DEFAULT_CURRENCY, formatCents } from "../run/format";
 import { formatQuantityMilli } from "../validation/normalize";
 
 const UTC = "UTC";
@@ -93,7 +93,7 @@ export function formatUtcDateTime(value: string | null): string {
 
 export function formatSignedCents(
   cents: number | null,
-  currency: string | null = "USD",
+  currency: string | null = DEFAULT_CURRENCY,
 ): string {
   if (cents === null || !Number.isFinite(cents)) {
     return "—";

@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  outputFileTracingIncludes: {
+    "/api/runs": ["./public/samples/**/*.pdf"],
+  },
   turbopack: {
     rules: {
       "*.css": {

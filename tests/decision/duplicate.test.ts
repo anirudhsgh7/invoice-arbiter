@@ -72,7 +72,7 @@ describe("duplicate detection", () => {
 
   it("resolves a prior rejected duplicate to its original", () => {
     const result = duplicateFor({
-      vendorId: "vendor-summit",
+      vendorId: "vendor-sahyadri",
       normalizedInvoiceNumber: "sc-7710",
     });
 

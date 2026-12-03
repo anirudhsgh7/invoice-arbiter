@@ -12,7 +12,7 @@ function field<T>(
   return { value, confidence: CONFIDENCE, evidence };
 }
 
-function dollars(cents: number): string {
+function money(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
@@ -29,7 +29,13 @@ function taxModeFromLabel(
     return "included";
   }
 
-  if (normalized.includes("tax")) {
+  if (
+    normalized.includes("tax") ||
+    normalized.includes("gst") ||
+    normalized.includes("cgst") ||
+    normalized.includes("sgst") ||
+    normalized.includes("igst")
+  ) {
     return "separated";
   }
 
@@ -58,15 +64,15 @@ export function rawFromSample(id: SampleId): InvoiceExtraction {
     lineItems: invoice.lineItems.map((line) => ({
       description: line.description,
       quantity: line.quantity,
-      unitPrice: dollars(line.unitPriceCents),
-      amount: dollars(line.amountCents),
+      unitPrice: money(line.unitPriceCents),
+      amount: money(line.amountCents),
       confidence: CONFIDENCE,
       evidence: `${line.quantity} ${line.description}`,
     })),
-    subtotal: field(dollars(invoice.subtotalCents), "Subtotal"),
-    tax: field(dollars(invoice.taxCents), invoice.taxLabel),
-    shipping: field(dollars(invoice.shippingCents), "Shipping"),
-    total: field(dollars(invoice.totalCents), "Total"),
+    subtotal: field(money(invoice.subtotalCents), "Subtotal"),
+    tax: field(money(invoice.taxCents), invoice.taxLabel),
+    shipping: field(money(invoice.shippingCents), "Shipping"),
+    total: field(money(invoice.totalCents), "Total"),
     overallConfidence: 0.95,
     notes: [],
   };

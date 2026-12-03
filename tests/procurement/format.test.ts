@@ -79,32 +79,32 @@ describe("procurement formatting helpers", () => {
   it("builds one vendor metadata line", () => {
     expect(
       vendorMetadataLine({
-        country: "US",
-        taxId: "US-88-1042208",
+        country: "IN",
+        taxId: "36AAACB1234H1Z9",
         aliases: ["Bluepeak"],
       }),
-    ).toBe("US · US-88-1042208 · aka Bluepeak");
+    ).toBe("IN · 36AAACB1234H1Z9 · aka Bluepeak");
     expect(
       vendorMetadataLine({
-        country: "US",
-        taxId: "US-88-1042208",
+        country: "IN",
+        taxId: "36AAACB1234H1Z9",
         aliases: [],
       }),
-    ).toBe("US · US-88-1042208");
+    ).toBe("IN · 36AAACB1234H1Z9");
     expect(
       vendorMetadataLine({
-        country: "US",
+        country: "IN",
         taxId: null,
         aliases: ["A", "B"],
       }),
-    ).toBe("US · aka A, B");
+    ).toBe("IN · aka A, B");
     expect(
       vendorMetadataLine({
         country: null,
-        taxId: "US-1",
+        taxId: "29AAACS1234A1Z5",
         aliases: ["  "],
       }),
-    ).toBe("US-1");
+    ).toBe("29AAACS1234A1Z5");
     expect(
       vendorMetadataLine({
         country: null,

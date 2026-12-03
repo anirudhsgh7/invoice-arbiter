@@ -20,9 +20,9 @@ const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 const FIXED_DATE = new Date("2026-11-01T00:00:00.000Z");
 
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
+const inr = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
 const colors = {
@@ -39,7 +39,7 @@ const colors = {
 };
 
 export function formatMoney(cents: number): string {
-  return usd.format(cents / 100);
+  return `INR ${inr.format(cents / 100)}`;
 }
 
 function setFixedMetadata(
@@ -376,7 +376,7 @@ async function createClassicInvoice(invoice: InvoiceFixture) {
     valueRight: 564,
   });
 
-  drawNotes(page, invoice, regular, 160);
+  drawNotes(page, invoice, regular, 170);
 
   return document;
 }
@@ -483,7 +483,7 @@ async function createModernInvoice(invoice: InvoiceFixture) {
     thickness: 0.5,
     color: colors.border,
   });
-  page.drawText("Aperture Manufacturing · Accounts Payable", {
+  page.drawText("Aperture Manufacturing India · Accounts Payable", {
     x: 48,
     y: 62,
     font: regular,
@@ -618,9 +618,9 @@ async function createScannedInvoice(invoice: InvoiceFixture) {
       const y = 660 + index * 78;
       return `
         <text x="120" y="${y}" font-size="25" fill="#101828">${escapeXml(line.description)}</text>
-        <text x="880" y="${y}" font-size="25" fill="#475467" text-anchor="end">${escapeXml(line.quantity)}</text>
-        <text x="1030" y="${y}" font-size="25" fill="#475467" text-anchor="end">${formatMoney(line.unitPriceCents)}</text>
-        <text x="1160" y="${y}" font-size="25" fill="#101828" text-anchor="end">${formatMoney(line.amountCents)}</text>
+        <text x="760" y="${y}" font-size="25" fill="#475467" text-anchor="end">${escapeXml(line.quantity)}</text>
+        <text x="920" y="${y}" font-size="25" fill="#475467" text-anchor="end">${formatMoney(line.unitPriceCents)}</text>
+        <text x="1170" y="${y}" font-size="25" fill="#101828" text-anchor="end">${formatMoney(line.amountCents)}</text>
         <line x1="120" y1="${y + 22}" x2="1160" y2="${y + 22}" stroke="#E4E7EC" stroke-width="1.5"/>
       `;
     })
@@ -658,9 +658,9 @@ async function createScannedInvoice(invoice: InvoiceFixture) {
 
         <rect x="108" y="560" width="1052" height="56" fill="#EFF4FF"/>
         <text x="120" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF">DESCRIPTION</text>
-        <text x="880" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF" text-anchor="end">QTY</text>
-        <text x="1030" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF" text-anchor="end">UNIT</text>
-        <text x="1160" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF" text-anchor="end">AMOUNT</text>
+        <text x="760" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF" text-anchor="end">QTY</text>
+        <text x="920" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF" text-anchor="end">UNIT</text>
+        <text x="1170" y="596" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#155EEF" text-anchor="end">AMOUNT</text>
         ${lineRows}
 
         <text x="860" y="930" font-family="Helvetica, Arial, sans-serif" font-size="23" fill="#667085">Subtotal</text>

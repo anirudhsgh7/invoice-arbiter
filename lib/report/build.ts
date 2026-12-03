@@ -448,7 +448,7 @@ function formatDetailValue(
   }
 
   if (typeof value === "number") {
-    return value.toLocaleString("en-US");
+    return value.toLocaleString("en-IN");
   }
 
   if (typeof value === "string") {
@@ -844,7 +844,7 @@ function parsePurchaseOrder(
     vendorId: stringValue(source.vendorId) ?? "",
     description: stringValue(source.description),
     totalCents: nonNegativeNumber(source.totalCents) ?? 0,
-    currency: stringValue(source.currency) ?? "USD",
+    currency: stringValue(source.currency) ?? "INR",
     issuedAt: stringValue(source.issuedAt) ?? "",
     status: parsePoStatus(source.status),
     lineItems: [...lineItems].sort(
@@ -944,7 +944,7 @@ function parseCandidates(matchJson: unknown): ReportPoCandidate[] {
           vendorName:
             stringValue(record.vendorName) ?? "Unknown vendor",
           status: parsePoStatus(record.status),
-          currency: stringValue(record.currency) ?? "USD",
+          currency: stringValue(record.currency) ?? "INR",
           score: clampConfidence(record.score) ?? 0,
           amountScore: clampConfidence(record.amountScore),
           dateScore: clampConfidence(record.dateScore),

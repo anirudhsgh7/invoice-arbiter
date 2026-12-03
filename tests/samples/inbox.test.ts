@@ -16,7 +16,7 @@ const DISPLAY_KEYS = [
 const SOURCE_EMAIL_KEYS = ["from", "receivedAt", "subject"];
 
 describe("sample inbox projection", () => {
-  it("returns the five samples in demo order", () => {
+  it("returns the ten samples in demo order", () => {
     const items = toInboxSamples(sampleCatalog);
 
     expect(items.map((item) => item.id)).toEqual([
@@ -25,6 +25,11 @@ describe("sample inbox projection", () => {
       "duplicate",
       "split-overrun",
       "ambiguous-po",
+      "price-variance",
+      "quantity-mismatch",
+      "gst-mismatch",
+      "missing-po",
+      "closed-po",
     ]);
   });
 

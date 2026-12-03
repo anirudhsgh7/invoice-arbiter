@@ -42,7 +42,7 @@ export function VendorSummary({
         />
         <Stat
           label="Approved spend"
-          value={formatCents(summary.approvedSpendCents, "USD")}
+          value={formatCents(summary.approvedSpendCents)}
         />
         <Stat
           label="Exceptions"
@@ -52,7 +52,7 @@ export function VendorSummary({
       <p className="mt-2 text-micro text-muted-foreground">
         {formatInteger(summary.approvedCount)} approved ·{" "}
         {formatInteger(summary.reviewCount)} review ·{" "}
-        {formatInteger(summary.rejectedCount)} rejected · USD approved
+        {formatInteger(summary.rejectedCount)} rejected · INR approved
         spend.
       </p>
     </ProcurementSection>

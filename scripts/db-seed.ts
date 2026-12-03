@@ -21,17 +21,17 @@ const EXPECTED_BALANCES: Record<
   string,
   { billedCents: number; remainingCents: number }
 > = {
-  "PO-1042": { billedCents: 0, remainingCents: 500000 },
-  "PO-2087": { billedCents: 0, remainingCents: 360000 },
-  "PO-3011": { billedCents: 600000, remainingCents: 600000 },
-  "PO-4108": { billedCents: 124000, remainingCents: 126000 },
-  "PO-5018": { billedCents: 0, remainingCents: 840000 },
-  "PO-5021": { billedCents: 0, remainingCents: 845000 },
-  "PO-6001": { billedCents: 390000, remainingCents: 30000 },
-  "PO-6002": { billedCents: 275000, remainingCents: 5000 },
-  "PO-6003": { billedCents: 720000, remainingCents: 30000 },
-  "PO-6004": { billedCents: 148000, remainingCents: 2000 },
-  "PO-6005": { billedCents: 195000, remainingCents: 5000 },
+  "PO-1042": { billedCents: 0, remainingCents: 50_000_000 },
+  "PO-2087": { billedCents: 0, remainingCents: 36_000_000 },
+  "PO-3011": { billedCents: 60_000_000, remainingCents: 60_000_000 },
+  "PO-4108": { billedCents: 12_400_000, remainingCents: 12_600_000 },
+  "PO-5018": { billedCents: 0, remainingCents: 84_000_000 },
+  "PO-5021": { billedCents: 0, remainingCents: 84_500_000 },
+  "PO-6001": { billedCents: 39_000_000, remainingCents: 3_000_000 },
+  "PO-6002": { billedCents: 27_500_000, remainingCents: 500_000 },
+  "PO-6003": { billedCents: 72_000_000, remainingCents: 3_000_000 },
+  "PO-6004": { billedCents: 14_800_000, remainingCents: 200_000 },
+  "PO-6005": { billedCents: 19_500_000, remainingCents: 500_000 },
 };
 
 const reasonMessages: Record<string, string> = {
@@ -138,7 +138,7 @@ function buildJsonForRun(run: SeedRun): {
         evidence: poNumber ? "PO reference field" : "No PO reference found",
       },
       currency: {
-        value: "USD",
+        value: "INR",
         confidence: 0.99,
         evidence: "Currency field",
       },
@@ -488,7 +488,7 @@ async function main() {
           dueDate: run.dueDate,
           vendorNameRaw: json.vendorName,
           poNumberRaw: json.poNumber,
-          currency: "USD",
+          currency: "INR",
           subtotalCents: run.subtotalCents,
           taxCents: run.taxCents,
           shippingCents: run.shippingCents,
@@ -561,7 +561,7 @@ async function main() {
       ),
       demoInvoices: await scalar(
         client,
-        "select count(*)::text as value from runs where invoice_number in ('NW-2026-0417', 'CF-2274', 'MI-9912')",
+        "select count(*)::text as value from runs where invoice_number in ('SIS-2026-0417', 'SIS-2026-0603', 'MPM-2026-0518', 'MPM-2026-0602', 'CF-2274', 'CF-2281', 'MI-9912', 'SC-7716')",
       ),
       orphanVendors: await scalar(
         client,

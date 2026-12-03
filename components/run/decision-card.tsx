@@ -123,7 +123,7 @@ export function DecisionCard({
             label="Total"
             value={formatCents(
               invoice?.totalCents ?? null,
-              invoice?.currency ?? "USD",
+              invoice?.currency ?? "INR",
             )}
           />
           <SummaryItem label="Vendor" value={vendor?.name ?? "—"} />

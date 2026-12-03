@@ -109,7 +109,13 @@ function expectedTaxMode(sample: SampleDefinition): TaxMode {
     return "included";
   }
 
-  if (label.includes("tax")) {
+  if (
+    label.includes("tax") ||
+    label.includes("gst") ||
+    label.includes("cgst") ||
+    label.includes("sgst") ||
+    label.includes("igst")
+  ) {
     return "separated";
   }
 
@@ -324,6 +330,15 @@ function assertValidation(
       "validation issue",
     );
     assertEqual(validation.coverage, 0.857, "coverage");
+  } else if (sample.id === "gst-mismatch") {
+    assertEqual(validation.reviewRequired, true, "review required");
+    assertEqual(validation.issues.length, 1, "validation issue count");
+    assertEqual(
+      validation.issues[0]?.code,
+      "ARITHMETIC_MISMATCH",
+      "validation issue",
+    );
+    assertEqual(validation.coverage, 1, "coverage");
   } else {
     assertEqual(validation.reviewRequired, false, "review required");
     assertEqual(validation.issues.length, 0, "validation issue count");
@@ -339,19 +354,23 @@ function assertMatching(
 
   assertEqual(
     matching.rejectRecommended,
-    false,
+    sample.id === "closed-po",
     "matching reject recommended",
   );
 
   if (sample.id === "happy") {
-    assertEqual(matching.vendor.name, "Northwind Supply Co.", "vendor");
+    assertEqual(
+      matching.vendor.name,
+      "Sundara Industrial Supplies Pvt. Ltd.",
+      "vendor",
+    );
     assertEqual(matching.vendor.status, "approved", "vendor status");
     assert(matching.vendor.vendorId !== null, "vendor id");
     assertEqual(matching.purchaseOrder.poNumber, "PO-1042", "PO number");
     assertEqual(matching.purchaseOrder.method, "explicit", "PO method");
     assertEqual(
       matching.purchaseOrder.remainingCents,
-      500_000,
+      50_000_000,
       "remaining balance",
     );
     assertEqual(matching.issues.length, 0, "matching issues");
@@ -360,12 +379,16 @@ function assertMatching(
   }
 
   if (sample.id === "missing-number-scan") {
-    assertEqual(matching.vendor.name, "Helios Print & Mail", "vendor");
+    assertEqual(
+      matching.vendor.name,
+      "Meghdoot Print & Mail Pvt. Ltd.",
+      "vendor",
+    );
     assert(matching.vendor.vendorId !== null, "vendor id");
     assertEqual(matching.purchaseOrder.poNumber, "PO-2087", "PO number");
     assertEqual(
       matching.purchaseOrder.remainingCents,
-      360_000,
+      36_000_000,
       "remaining balance",
     );
     assertEqual(matching.issues.length, 0, "matching issues");
@@ -374,13 +397,17 @@ function assertMatching(
   }
 
   if (sample.id === "duplicate") {
-    assertEqual(matching.vendor.name, "Brightline Office Co.", "vendor");
+    assertEqual(
+      matching.vendor.name,
+      "Brightline Office Solutions Pvt. Ltd.",
+      "vendor",
+    );
     assert(matching.vendor.vendorId !== null, "vendor id");
     assertEqual(matching.purchaseOrder.poNumber, "PO-4108", "PO number");
-    assertEqual(matching.purchaseOrder.billedCents, 124_000, "billed");
+    assertEqual(matching.purchaseOrder.billedCents, 12_400_000, "billed");
     assertEqual(
       matching.purchaseOrder.remainingCents,
-      126_000,
+      12_600_000,
       "remaining balance",
     );
     assertEqual(matching.issues.length, 0, "matching issues");
@@ -389,28 +416,32 @@ function assertMatching(
   }
 
   if (sample.id === "split-overrun") {
-    assertEqual(matching.vendor.name, "Cascade Facility Services", "vendor");
+    assertEqual(
+      matching.vendor.name,
+      "Cascade Facility Services Pvt. Ltd.",
+      "vendor",
+    );
     assert(matching.vendor.vendorId !== null, "vendor id");
     assertEqual(matching.purchaseOrder.poNumber, "PO-3011", "PO number");
-    assertEqual(matching.purchaseOrder.billedCents, 600_000, "billed");
+    assertEqual(matching.purchaseOrder.billedCents, 60_000_000, "billed");
     assertEqual(
       matching.purchaseOrder.remainingCents,
-      600_000,
+      60_000_000,
       "remaining balance",
     );
     assertEqual(
       matching.purchaseOrder.toleranceCents,
-      24_000,
+      2_400_000,
       "tolerance",
     );
     assertEqual(
       matching.purchaseOrder.overRemainingCents,
-      30_000,
+      3_000_000,
       "over remaining",
     );
     assertEqual(
       matching.purchaseOrder.overToleranceCents,
-      6_000,
+      600_000,
       "over tolerance",
     );
     assert(issueCodes.includes("PO_OVER_REMAINING"), "PO over remaining");
@@ -422,8 +453,80 @@ function assertMatching(
     return;
   }
 
+  if (sample.id === "price-variance") {
+    assertEqual(
+      matching.vendor.name,
+      "Cascade Facility Services Pvt. Ltd.",
+      "vendor",
+    );
+    assertEqual(matching.purchaseOrder.poNumber, "PO-3011", "PO number");
+    assert(issueCodes.includes("LINE_PRICE_VARIANCE"), "line price variance");
+    assert(
+      !issueCodes.includes("PO_OVER_REMAINING"),
+      "price variance invoice is within the remaining balance",
+    );
+    assertEqual(matching.reviewRequired, true, "matching review");
+    return;
+  }
+
+  if (sample.id === "quantity-mismatch") {
+    assertEqual(
+      matching.vendor.name,
+      "Meghdoot Print & Mail Pvt. Ltd.",
+      "vendor",
+    );
+    assertEqual(matching.purchaseOrder.poNumber, "PO-2087", "PO number");
+    assert(issueCodes.includes("LINE_QTY_EXCEEDED"), "line quantity");
+    assert(
+      !issueCodes.includes("LINE_PRICE_VARIANCE"),
+      "quantity mismatch keeps the unit price exact",
+    );
+    assertEqual(matching.reviewRequired, true, "matching review");
+    return;
+  }
+
+  if (sample.id === "gst-mismatch") {
+    assertEqual(
+      matching.vendor.name,
+      "Meghdoot Print & Mail Pvt. Ltd.",
+      "vendor",
+    );
+    assertEqual(matching.purchaseOrder.poNumber, "PO-2087", "PO number");
+    assertEqual(matching.issues.length, 0, "matching issues");
+    assertEqual(matching.reviewRequired, false, "matching review");
+    return;
+  }
+
+  if (sample.id === "missing-po") {
+    assertEqual(
+      matching.vendor.name,
+      "Sundara Industrial Supplies Pvt. Ltd.",
+      "vendor",
+    );
+    assertEqual(matching.purchaseOrder.poId, null, "PO");
+    assert(issueCodes.includes("PO_NOT_FOUND"), "PO not found");
+    assertEqual(matching.reviewRequired, true, "matching review");
+    return;
+  }
+
+  if (sample.id === "closed-po") {
+    assertEqual(
+      matching.vendor.name,
+      "Sahyadri Components Pvt. Ltd.",
+      "vendor",
+    );
+    assertEqual(matching.purchaseOrder.poNumber, "PO-6004", "PO number");
+    assert(issueCodes.includes("PO_CANCELED"), "PO canceled");
+    assertEqual(matching.rejectRecommended, true, "matching reject");
+    return;
+  }
+
   assertEqual(sample.id, "ambiguous-po", "sample id");
-  assertEqual(matching.vendor.name, "Meridian Industrial Supply", "vendor");
+  assertEqual(
+    matching.vendor.name,
+    "Meridian Industrial Supply Pvt. Ltd.",
+    "vendor",
+  );
   assert(matching.vendor.vendorId !== null, "vendor id");
   assertEqual(matching.purchaseOrder.poId, null, "PO");
   assertEqual(matching.purchaseOrder.method, "implied", "PO method");
@@ -555,6 +658,70 @@ function assertDecision(
     return;
   }
 
+  if (sample.id === "price-variance") {
+    assertEqual(decision.status, "needs_review", "decision status");
+    assert(
+      reasonCodes.includes("LINE_PRICE_VARIANCE"),
+      "line price variance reason",
+    );
+    assertEqual(
+      decision.nextAction,
+      "Review the line items against the purchase order.",
+      "next action",
+    );
+    return;
+  }
+
+  if (sample.id === "quantity-mismatch") {
+    assertEqual(decision.status, "needs_review", "decision status");
+    assert(
+      reasonCodes.includes("LINE_QTY_EXCEEDED"),
+      "line quantity reason",
+    );
+    assertEqual(
+      decision.nextAction,
+      "Review the line items against the purchase order.",
+      "next action",
+    );
+    return;
+  }
+
+  if (sample.id === "gst-mismatch") {
+    assertEqual(decision.status, "needs_review", "decision status");
+    assert(
+      reasonCodes.includes("ARITHMETIC_MISMATCH"),
+      "arithmetic mismatch reason",
+    );
+    assertEqual(
+      decision.nextAction,
+      "Confirm the invoice arithmetic with the vendor.",
+      "next action",
+    );
+    return;
+  }
+
+  if (sample.id === "missing-po") {
+    assertEqual(decision.status, "needs_review", "decision status");
+    assert(reasonCodes.includes("PO_NOT_FOUND"), "PO not found reason");
+    assertEqual(
+      decision.nextAction,
+      "Confirm the purchase order and its remaining balance.",
+      "next action",
+    );
+    return;
+  }
+
+  if (sample.id === "closed-po") {
+    assertEqual(decision.status, "rejected", "decision status");
+    assert(reasonCodes.includes("PO_CANCELED"), "PO canceled reason");
+    assertEqual(
+      decision.nextAction,
+      "Do not pay. The purchase order is closed or canceled.",
+      "next action",
+    );
+    return;
+  }
+
   assertEqual(sample.id, "ambiguous-po", "sample id");
   assertEqual(decision.status, "needs_review", "decision status");
   assert(reasonCodes.includes("PO_AMBIGUOUS"), "PO ambiguity reason");
@@ -570,14 +737,14 @@ function formatMoney(cents: number | null): string {
     return "n/a";
   }
 
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "USD",
+    currency: "INR",
   }).format(cents / 100);
 }
 
 function formatTokens(tokens: number | null): string {
-  return tokens === null ? "n/a" : tokens.toLocaleString("en-US");
+  return tokens === null ? "n/a" : tokens.toLocaleString("en-IN");
 }
 
 function sanitizedOutcome(

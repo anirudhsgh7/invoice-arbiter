@@ -14,8 +14,8 @@ export const TEST_VENDOR_ID = "22222222-2222-4222-8222-222222222222";
 export const TEST_RUN_ID = "33333333-3333-4333-8333-333333333333";
 
 export const E3_BEFORE_INPUT: PurchaseOrderLedgerInput = {
-  totalCents: 1_200_000,
-  approvedCents: 600_000,
+  totalCents: 120_000_000,
+  approvedCents: 60_000_000,
   pendingCents: 0,
   rejectedCents: 0,
   approvedRunCount: 1,
@@ -24,9 +24,9 @@ export const E3_BEFORE_INPUT: PurchaseOrderLedgerInput = {
 };
 
 export const E3_AFTER_INPUT: PurchaseOrderLedgerInput = {
-  totalCents: 1_200_000,
-  approvedCents: 600_000,
-  pendingCents: 630_000,
+  totalCents: 120_000_000,
+  approvedCents: 60_000_000,
+  pendingCents: 63_000_000,
   rejectedCents: 0,
   approvedRunCount: 1,
   pendingRunCount: 1,

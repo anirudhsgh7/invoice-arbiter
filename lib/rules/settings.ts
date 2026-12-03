@@ -27,7 +27,7 @@ export const ruleSettingsSchema = z
   .object({
     schemaVersion: z.literal(RULES_SETTINGS_SCHEMA_VERSION),
     poAmountTolerancePct: z.number().min(0).max(0.25),
-    poAmountToleranceMinCents: z.number().int().min(0).max(100_000),
+    poAmountToleranceMinCents: z.number().int().min(0).max(10_000_000),
     linePriceTolerancePct: z.number().min(0).max(0.25),
     arithmeticToleranceCents: z.number().int().min(0).max(100),
     vendorMatchMinScore: z.number().min(0.5).max(1),
@@ -87,7 +87,7 @@ export function parseRulesSubmission(
       formData,
       "poAmountToleranceMinCents",
       0,
-      100_000,
+      10_000_000,
       errors,
     ),
     linePriceTolerancePct: parsePercentField(
@@ -227,7 +227,7 @@ function parseMoneyField(
   const value = parseMoneyToCents(raw);
 
   if (value === null) {
-    errors[key] = "Enter a valid dollar amount.";
+    errors[key] = "Enter a valid rupee amount.";
     return 0;
   }
 
@@ -269,7 +269,10 @@ function parseDaysField(
 }
 
 function moneyValue(cents: number): string {
-  return (cents / 100).toFixed(2);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+  }).format(cents / 100);
 }
 
 export {

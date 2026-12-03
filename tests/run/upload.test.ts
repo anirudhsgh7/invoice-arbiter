@@ -8,6 +8,7 @@ import {
   formatEventTime,
   formatFileSize,
   formatInboxTime,
+  formatMetricCents,
   shortHash,
 } from "../../lib/run/format";
 import {
@@ -122,13 +123,15 @@ describe("PDF signature validation", () => {
 
 describe("run formatting", () => {
   it("formats cents and confidence", () => {
-    expect(formatCents(486000, "USD")).toBe("$4,860.00");
+    expect(formatCents(47_200_000)).toBe("₹4,72,000.00");
     expect(formatCents(null)).toBe("—");
-    expect(formatCompactCents(486000, "USD")).toBe("$4,860");
-    expect(formatCompactCents(720000, "USD")).toBe("$7,200");
-    expect(formatCompactCents(2452000, "USD")).toBe("$24,520");
-    expect(formatCompactCents(25050, "USD")).toBe("$250.50");
+    expect(formatCompactCents(47_200_000)).toBe("₹4,72,000");
+    expect(formatCompactCents(72_000_000)).toBe("₹7,20,000");
+    expect(formatCompactCents(245_200_000)).toBe("₹24,52,000");
+    expect(formatCompactCents(25050)).toBe("₹250.50");
     expect(formatCompactCents(null)).toBe("—");
+    expect(formatMetricCents(363_500_000)).toBe("₹36.35L");
+    expect(formatMetricCents(245_200_000)).toBe("₹24.52L");
     expect(formatConfidence(1)).toEqual({
       percent: "100.0%",
       exact: "1.000",

@@ -16,7 +16,7 @@ export function buildSeedMetricsRows(): DashboardMetricsRow[] {
     status: "completed",
     decision: run.decision,
     totalCents: run.totalCents,
-    currency: "USD",
+    currency: "INR",
     createdAt: run.createdAt,
     completedAt: run.completedAt,
   }));
@@ -47,7 +47,7 @@ export function buildSeedRunRows(): DashboardRunRow[] {
         status: "completed" as const,
         confidence: Number(run.confidence),
         totalCents: run.totalCents,
-        currency: "USD",
+        currency: "INR",
         createdAt: run.createdAt,
       };
     });
@@ -73,7 +73,7 @@ export function buildSeedExceptionRows(): DashboardExceptionRow[] {
         fileName: `${run.key}.pdf`,
         vendorName: vendor?.name ?? null,
         totalCents: run.totalCents,
-        currency: "USD",
+        currency: "INR",
         decision: run.decision,
         reasonsJson: run.reasonCodes.map((code) => ({ code })),
         createdAt: run.createdAt,
@@ -103,7 +103,7 @@ export function buildSeedPoRows(): DashboardPoRow[] {
         vendorName: vendor?.name ?? "Unknown vendor",
         status: po.status,
         totalCents: po.totalCents,
-        currency: "USD",
+        currency: "INR",
         billedCents,
       };
     });
@@ -117,7 +117,7 @@ export function makeMetricsRow(
     status: "completed",
     decision: "auto_approved",
     totalCents: 100000,
-    currency: "USD",
+    currency: "INR",
     createdAt: "2026-11-22T10:00:00.000Z",
     completedAt: "2026-11-22T10:00:05.000Z",
     ...overrides,
@@ -133,7 +133,7 @@ export function makeExceptionRow(
     fileName: "test.pdf",
     vendorName: "Test Vendor",
     totalCents: 100000,
-    currency: "USD",
+    currency: "INR",
     decision: "needs_review",
     reasonsJson: [{ code: "MISSING_INVOICE_DATE" }],
     createdAt: "2026-11-22T10:00:00.000Z",
@@ -150,7 +150,7 @@ export function makePoRow(
     vendorName: "Test Vendor",
     status: "open",
     totalCents: 100000,
-    currency: "USD",
+    currency: "INR",
     billedCents: 50000,
     ...overrides,
   };

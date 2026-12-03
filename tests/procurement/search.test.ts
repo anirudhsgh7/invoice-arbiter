@@ -11,22 +11,22 @@ import {
 const purchaseOrders: PurchaseOrderSearchRow[] = [
   {
     poNumber: "PO-3011",
-    vendorName: "Cascade Facility Services",
-    description: "Facilities services — Q4",
+    vendorName: "Cascade Facility Services Pvt. Ltd.",
+    description: "Mumbai facilities services — Q4",
     issuedAt: "2026-10-28",
     status: "open",
   },
   {
     poNumber: "PO-6004",
-    vendorName: "Summit Components",
-    description: "October components order",
+    vendorName: "Sahyadri Components Pvt. Ltd.",
+    description: "Pune components order — October",
     issuedAt: "2026-10-25",
     status: "closed",
   },
   {
     poNumber: "PO-4108",
-    vendorName: "Brightline Office Co.",
-    description: "Task chair refresh",
+    vendorName: "Brightline Office Solutions Pvt. Ltd.",
+    description: "Gurugram task chair refresh",
     issuedAt: "2026-11-01",
     status: "open",
   },
@@ -37,24 +37,24 @@ const vendors: VendorSearchRow[] = [
     name: "Bluepeak IT Services",
     normalizedName: "bluepeak it services",
     aliases: ["Bluepeak"],
-    country: "US",
-    taxId: "US-88-1042208",
+    country: "IN",
+    taxId: "36AAACB1234H1Z9",
     status: "approved",
   },
   {
     name: "Verdant Packaging",
     normalizedName: "verdant packaging",
     aliases: ["Verdant"],
-    country: "US",
-    taxId: "US-88-1042209",
+    country: "IN",
+    taxId: "29AAACV5678J1Z6",
     status: "pending",
   },
   {
     name: "Apex Global Traders",
     normalizedName: "apex global traders",
     aliases: ["Apex Global"],
-    country: "US",
-    taxId: "US-88-1042210",
+    country: "IN",
+    taxId: "07AAACA9012K1Z2",
     status: "blocked",
   },
 ];
@@ -122,6 +122,22 @@ describe("filterPurchaseOrderRows", () => {
     expect(
       poNumbers(
         filterPurchaseOrderRows(purchaseOrders, {
+          query: "mumbai",
+          status: "all",
+        }),
+      ),
+    ).toEqual(["PO-3011"]);
+    expect(
+      poNumbers(
+        filterPurchaseOrderRows(purchaseOrders, {
+          query: "pune",
+          status: "all",
+        }),
+      ),
+    ).toEqual(["PO-6004"]);
+    expect(
+      poNumbers(
+        filterPurchaseOrderRows(purchaseOrders, {
           query: "2026-10",
           status: "all",
         }),
@@ -141,14 +157,14 @@ describe("filterPurchaseOrderRows", () => {
     expect(
       poNumbers(
         filterPurchaseOrderRows(purchaseOrders, {
-          query: "summit",
+          query: "sahyadri",
           status: "closed",
         }),
       ),
     ).toEqual(["PO-6004"]);
     expect(
       filterPurchaseOrderRows(purchaseOrders, {
-        query: "summit",
+        query: "sahyadri",
         status: "open",
       }),
     ).toEqual([]);
@@ -186,7 +202,7 @@ describe("filterVendorRows", () => {
     expect(
       vendorNames(
         filterVendorRows(vendors, {
-          query: "88-1042208",
+          query: "36AAACB1234H1Z9",
           status: "all",
         }),
       ),
@@ -194,7 +210,7 @@ describe("filterVendorRows", () => {
     expect(
       vendorNames(
         filterVendorRows(vendors, {
-          query: "us",
+          query: "in",
           status: "all",
         }),
       ),

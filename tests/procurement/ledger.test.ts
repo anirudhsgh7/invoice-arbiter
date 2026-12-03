@@ -24,17 +24,17 @@ describe("purchase order ledger", () => {
     const ledger = buildPurchaseOrderLedger(E3_BEFORE_INPUT);
 
     expect(ledger).toMatchObject({
-      totalCents: 1_200_000,
-      approvedCents: 600_000,
+      totalCents: 120_000_000,
+      approvedCents: 60_000_000,
       pendingCents: 0,
       rejectedCents: 0,
-      remainingCents: 600_000,
-      toleranceCents: 24_000,
+      remainingCents: 60_000_000,
+      toleranceCents: 2_400_000,
       utilizationPct: 50,
       currentOverRemainingCents: 0,
       currentOverToleranceCents: 0,
-      projectedCents: 600_000,
-      projectedRemainingCents: 600_000,
+      projectedCents: 60_000_000,
+      projectedRemainingCents: 60_000_000,
       projectedOverRemainingCents: 0,
       projectedOverToleranceCents: 0,
     });
@@ -44,17 +44,17 @@ describe("purchase order ledger", () => {
     const ledger = buildPurchaseOrderLedger(E3_AFTER_INPUT);
 
     expect(ledger).toMatchObject({
-      approvedCents: 600_000,
-      pendingCents: 630_000,
+      approvedCents: 60_000_000,
+      pendingCents: 63_000_000,
       rejectedCents: 0,
-      remainingCents: 600_000,
-      toleranceCents: 24_000,
+      remainingCents: 60_000_000,
+      toleranceCents: 2_400_000,
       utilizationPct: 50,
-      projectedCents: 1_230_000,
-      projectedRemainingCents: -30_000,
+      projectedCents: 123_000_000,
+      projectedRemainingCents: -3_000_000,
       projectedUtilizationPct: 102.5,
-      projectedOverRemainingCents: 30_000,
-      projectedOverToleranceCents: 6_000,
+      projectedOverRemainingCents: 3_000_000,
+      projectedOverToleranceCents: 600_000,
     });
     expect(ledger.currentOverRemainingCents).toBe(0);
     expect(ledger.currentOverToleranceCents).toBe(0);
@@ -63,37 +63,37 @@ describe("purchase order ledger", () => {
   it("widens the E3 tolerance to 3% without an over-tolerance projection", () => {
     const ledger = buildPurchaseOrderLedger(E3_AFTER_INPUT, {
       poAmountTolerancePct: 0.03,
-      poAmountToleranceMinCents: 10_000,
+      poAmountToleranceMinCents: 1_000_000,
     });
 
-    expect(ledger.toleranceCents).toBe(36_000);
-    expect(ledger.projectedOverRemainingCents).toBe(30_000);
+    expect(ledger.toleranceCents).toBe(3_600_000);
+    expect(ledger.projectedOverRemainingCents).toBe(3_000_000);
     expect(ledger.projectedOverToleranceCents).toBe(0);
   });
 
   it("narrows the E3 tolerance to 1%", () => {
     const ledger = buildPurchaseOrderLedger(E3_AFTER_INPUT, {
       poAmountTolerancePct: 0.01,
-      poAmountToleranceMinCents: 10_000,
+      poAmountToleranceMinCents: 1_000_000,
     });
 
-    expect(ledger.toleranceCents).toBe(12_000);
-    expect(ledger.projectedOverRemainingCents).toBe(30_000);
-    expect(ledger.projectedOverToleranceCents).toBe(18_000);
+    expect(ledger.toleranceCents).toBe(1_200_000);
+    expect(ledger.projectedOverRemainingCents).toBe(3_000_000);
+    expect(ledger.projectedOverToleranceCents).toBe(1_800_000);
   });
 
   it("projects PO-6002 over balance and tolerance", () => {
     const ledger = seedLedger("po-6002");
 
     expect(ledger).toMatchObject({
-      totalCents: 280_000,
-      approvedCents: 275_000,
-      pendingCents: 125_000,
-      toleranceCents: 10_000,
-      remainingCents: 5_000,
-      projectedCents: 400_000,
-      projectedOverRemainingCents: 120_000,
-      projectedOverToleranceCents: 110_000,
+      totalCents: 28_000_000,
+      approvedCents: 27_500_000,
+      pendingCents: 12_500_000,
+      toleranceCents: 1_000_000,
+      remainingCents: 500_000,
+      projectedCents: 40_000_000,
+      projectedOverRemainingCents: 12_000_000,
+      projectedOverToleranceCents: 11_000_000,
     });
   });
 
@@ -101,13 +101,13 @@ describe("purchase order ledger", () => {
     const ledger = seedLedger("po-6003");
 
     expect(ledger).toMatchObject({
-      totalCents: 750_000,
-      approvedCents: 720_000,
-      pendingCents: 25_000,
-      toleranceCents: 15_000,
-      remainingCents: 30_000,
-      projectedCents: 745_000,
-      projectedRemainingCents: 5_000,
+      totalCents: 75_000_000,
+      approvedCents: 72_000_000,
+      pendingCents: 2_500_000,
+      toleranceCents: 1_500_000,
+      remainingCents: 3_000_000,
+      projectedCents: 74_500_000,
+      projectedRemainingCents: 500_000,
       projectedOverRemainingCents: 0,
       projectedOverToleranceCents: 0,
     });
@@ -117,13 +117,13 @@ describe("purchase order ledger", () => {
     const ledger = seedLedger("po-6001");
 
     expect(ledger).toMatchObject({
-      totalCents: 420_000,
-      approvedCents: 390_000,
+      totalCents: 42_000_000,
+      approvedCents: 39_000_000,
       pendingCents: 0,
-      rejectedCents: 390_000,
+      rejectedCents: 39_000_000,
       approvedRunCount: 1,
       rejectedRunCount: 1,
-      remainingCents: 30_000,
+      remainingCents: 3_000_000,
       utilizationPct: 92.9,
     });
   });
@@ -136,9 +136,9 @@ describe("purchase order ledger", () => {
 
     expect(fixture?.status).toBe("closed");
     expect(ledger).toMatchObject({
-      totalCents: 150_000,
-      approvedCents: 148_000,
-      remainingCents: 2_000,
+      totalCents: 15_000_000,
+      approvedCents: 14_800_000,
+      remainingCents: 200_000,
       utilizationPct: 98.7,
     });
   });
@@ -155,24 +155,24 @@ describe("purchase order ledger", () => {
     expect(ledger.utilizationPct).toBeNull();
     expect(ledger.projectedUtilizationPct).toBeNull();
     expect(ledger.remainingCents).toBe(0);
-    expect(ledger.toleranceCents).toBe(10_000);
+    expect(ledger.toleranceCents).toBe(1_000_000);
   });
 
   it("reports approved spend already over the PO total", () => {
     const ledger = buildPurchaseOrderLedger({
-      totalCents: 100_000,
-      approvedCents: 130_000,
+      totalCents: 10_000_000,
+      approvedCents: 13_000_000,
       pendingCents: 0,
       rejectedCents: 0,
     });
 
-    expect(ledger.remainingCents).toBe(-30_000);
+    expect(ledger.remainingCents).toBe(-3_000_000);
     expect(ledger.utilizationPct).toBe(130);
-    expect(ledger.currentOverRemainingCents).toBe(30_000);
-    expect(ledger.currentOverToleranceCents).toBe(20_000);
+    expect(ledger.currentOverRemainingCents).toBe(3_000_000);
+    expect(ledger.currentOverToleranceCents).toBe(2_000_000);
   });
 
-  it("uses the $100 tolerance minimum below 2%", () => {
+  it("uses the ₹10,000 tolerance minimum below 2%", () => {
     const ledger = buildPurchaseOrderLedger({
       totalCents: 400_000,
       approvedCents: 0,
@@ -180,15 +180,15 @@ describe("purchase order ledger", () => {
       rejectedCents: 0,
     });
 
-    expect(ledger.toleranceCents).toBe(10_000);
+    expect(ledger.toleranceCents).toBe(1_000_000);
     expect(
       buildPurchaseOrderLedger({
-        totalCents: 1_000_000,
+        totalCents: 100_000_000,
         approvedCents: 0,
         pendingCents: 0,
         rejectedCents: 0,
       }).toleranceCents,
-    ).toBe(20_000);
+    ).toBe(2_000_000);
   });
 
   it("preserves run counts and rounds utilization to one decimal", () => {

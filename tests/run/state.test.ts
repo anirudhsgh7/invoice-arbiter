@@ -47,7 +47,7 @@ describe("run view state", () => {
       runCreatedEvent(1),
       stageStartedEvent("intake", 2),
       stageCompletedEvent("intake", 3, 12, {
-        fileName: "01-northwind-clean.pdf",
+        fileName: "01-sundara-clean.pdf",
       }),
       stageStartedEvent("read", 4),
       stageCompletedEvent("read", 5, 8, {

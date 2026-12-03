@@ -20,8 +20,8 @@ const CASCADE_VENDOR: ReportVendor = {
   normalizedName: "cascade facility services",
   aliases: ["Cascade Facilities", "Cascade"],
   status: "approved",
-  taxId: "US-88-1042204",
-  country: "US",
+  taxId: "27AAACC3456D1Z4",
+  country: "IN",
 };
 
 const PO_3011: ReportPurchaseOrderSource = {
@@ -30,7 +30,7 @@ const PO_3011: ReportPurchaseOrderSource = {
   vendorId: "vendor-cascade",
   description: "Facilities services — Q4",
   totalCents: 1200000,
-  currency: "USD",
+  currency: "INR",
   issuedAt: "2026-10-28",
   status: "open",
 };
@@ -60,8 +60,8 @@ const MERIDIAN_VENDOR: ReportVendor = {
   normalizedName: "meridian industrial supply",
   aliases: ["Meridian Industrial", "Meridian"],
   status: "approved",
-  taxId: "US-88-1042205",
-  country: "US",
+  taxId: "33AAACM7890E1Z1",
+  country: "IN",
 };
 
 function splitOverrunSource(): ReportSource {
@@ -156,7 +156,7 @@ function splitOverrunSource(): ReportSource {
           score: 1,
           vendorConsistent: true,
           status: "open",
-          currency: "USD",
+          currency: "INR",
           billedCents: 600000,
           remainingCents: 600000,
           toleranceCents: 24000,
@@ -321,7 +321,7 @@ function ambiguousSource(): ReportSource {
           score: 0.966,
           vendorConsistent: true,
           status: null,
-          currency: "USD",
+          currency: "INR",
           billedCents: null,
           remainingCents: null,
           toleranceCents: null,
@@ -335,7 +335,7 @@ function ambiguousSource(): ReportSource {
               vendorId: MERIDIAN_VENDOR.id,
               vendorName: MERIDIAN_VENDOR.name,
               status: "open",
-              currency: "USD",
+              currency: "INR",
               score: 0.966,
               amountScore: 0.999,
               dateScore: 1,
@@ -354,7 +354,7 @@ function ambiguousSource(): ReportSource {
               vendorId: MERIDIAN_VENDOR.id,
               vendorName: MERIDIAN_VENDOR.name,
               status: "open",
-              currency: "USD",
+              currency: "INR",
               score: 0.963,
               amountScore: 0.996,
               dateScore: 1,
@@ -459,13 +459,13 @@ describe("run report builder", () => {
     expect(report.purchaseOrder?.poNumber).toBe("PO-1042");
     expect(report.poPosition?.source).toBe("decision");
     expect(report.poPosition?.billedCents).toBe(0);
-    expect(report.poPosition?.remainingCents).toBe(500000);
-    expect(report.poPosition?.toleranceCents).toBe(10000);
+    expect(report.poPosition?.remainingCents).toBe(50_000_000);
+    expect(report.poPosition?.toleranceCents).toBe(1_000_000);
     expect(report.poPosition?.withinTolerance).toBe(true);
     expect(report.poPosition?.currentBilledCents).toBe(0);
 
     expect(report.audit.model).toBe("gemini-3.5-flash-lite");
-    expect(report.audit.promptVersion).toBe("extract-v1");
+    expect(report.audit.promptVersion).toBe("extract-v2");
     expect(report.audit.rulesVersion).toBe(1);
     expect(report.audit.matchingOptions?.poInferenceMinMargin).toBe(
       0.08,
@@ -515,7 +515,7 @@ describe("run report builder", () => {
       confidence: 0.99,
     });
     expect(field(report, "invoiceNumber")).toMatchObject({
-      value: "NW-2026-0417",
+      value: "SIS-2026-0417",
       source: "extraction",
     });
     expect(field(report, "taxMode")).toMatchObject({
@@ -523,17 +523,17 @@ describe("run report builder", () => {
       source: "extraction",
     });
     expect(field(report, "subtotal")).toMatchObject({
-      value: "4500.00",
+      value: "400000.00",
       source: "extraction",
     });
     expect(field(report, "total")).toMatchObject({
-      value: "4860.00",
+      value: "472000.00",
       source: "extraction",
     });
 
     expect(check(report, "total_arithmetic").details).toContainEqual({
       label: "Difference",
-      value: "$0.00",
+      value: "₹0.00",
     });
     expect(check(report, "extraction_quality").details).toContainEqual(
       {
@@ -670,7 +670,7 @@ describe("run report builder", () => {
     ]);
 
     expect(field(report, "vendorName")).toMatchObject({
-      value: "Brightline Office Co.",
+      value: "Brightline Office Solutions Pvt. Ltd.",
       source: "extraction",
     });
     expect(field(report, "documentType")).toMatchObject({
@@ -682,22 +682,22 @@ describe("run report builder", () => {
       source: "missing",
     });
     expect(field(report, "subtotal")).toMatchObject({
-      value: "$1,240.00",
+      value: "₹1,24,000.00",
       source: "run",
     });
 
     expect(report.lineItems).toHaveLength(1);
     expect(report.lineItems[0]).toMatchObject({
       description: "Ergonomic Task Chair",
-      unitPriceCents: 6200,
-      amountCents: 124000,
+      unitPriceCents: 620_000,
+      amountCents: 12_400_000,
     });
     expect(report.lineMatches).toHaveLength(0);
     expect(report.poPosition).toMatchObject({
       source: "current",
-      poTotalCents: 250000,
-      billedCents: 124000,
-      remainingCents: 126000,
+      poTotalCents: 25_000_000,
+      billedCents: 12_400_000,
+      remainingCents: 12_600_000,
       toleranceCents: null,
       withinTolerance: null,
     });

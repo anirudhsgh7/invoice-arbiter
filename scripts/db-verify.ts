@@ -91,7 +91,7 @@ async function main() {
       `insert into vendors (name, normalized_name, aliases, country)
        values ($1, $2, $3, $4)
        returning id, status, aliases, created_at`,
-      [vendorName, vendorName, ["Verification Vendor"], "US"],
+      [vendorName, vendorName, ["Verification Vendor"], "IN"],
     );
 
     const vendor = vendorResult.rows[0];
@@ -155,7 +155,7 @@ async function main() {
         "INV-VERIFY-1",
         "inv-verify-1",
         "2026-11-27",
-        "USD",
+        "INR",
         115_741,
         9_259,
         125_000,

@@ -118,7 +118,7 @@ function expectedFromProbe(probe: EvalProbe): ExpectedExtraction {
     invoiceDate: probe.expected.invoiceDate,
     dueDate: probe.expected.dueDate,
     poNumber: probe.expected.poNumber,
-    currency: "USD",
+    currency: "INR",
     subtotalCents: probe.expected.subtotalCents,
     taxCents: probe.expected.taxCents,
     shippingCents: probe.expected.shippingCents,
@@ -390,7 +390,7 @@ async function main(): Promise<void> {
           : `${result.totalTokens} tok`,
         result.totalCents === null
           ? "—"
-          : formatCents(result.totalCents, "USD"),
+          : formatCents(result.totalCents),
         result.ok ? "PASS" : "FAIL",
         result.failures.length > 0
           ? result.failures.join(", ")

@@ -119,25 +119,25 @@ describe("reason policy", () => {
 
   it("rejects a closed purchase order", () => {
     const raw = rawFromSample("happy");
-    raw.vendorName.value = "Summit Components";
+    raw.vendorName.value = "Sahyadri Components Pvt. Ltd.";
     raw.poNumber.value = "PO-6004";
     raw.invoiceNumber.value = "SC-9999";
     raw.invoiceDate.value = "2026-11-16";
     raw.dueDate.value = "2026-12-16";
     raw.lineItems = [
       {
-        description: "Summit components order (closed)",
+        description: "Sahyadri components — October",
         quantity: "1",
-        unitPrice: "1480.00",
-        amount: "1480.00",
+        unitPrice: "148000.00",
+        amount: "148000.00",
         confidence: 0.98,
         evidence: "line",
       },
     ];
-    raw.subtotal.value = "1480.00";
+    raw.subtotal.value = "148000.00";
     raw.tax.value = "0.00";
     raw.shipping.value = "0.00";
-    raw.total.value = "1480.00";
+    raw.total.value = "148000.00";
     raw.taxMode.value = "separated";
 
     const result = decideRaw(raw);

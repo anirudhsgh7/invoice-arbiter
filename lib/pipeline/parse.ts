@@ -31,7 +31,9 @@ export function parseMoneyToCents(value: string | null): number | null {
   }
 
   const cleaned = trimmed
-    .replace(/\$/g, "")
+    .replace(/₹/g, "")
+    .replace(/\binr\b/gi, "")
+    .replace(/\brs\.?/gi, "")
     .replace(/,/g, "")
     .replace(/\s+/g, "");
 
@@ -141,7 +143,7 @@ function parseCurrencyField(
   return parsed;
 }
 
-function inferCurrencyFromDollarEvidence(
+function inferCurrencyFromRupeeEvidence(
   extraction: InvoiceExtraction,
   parsedCurrency: string | null,
   warnings: string[],
@@ -166,11 +168,11 @@ function inferCurrencyFromDollarEvidence(
     ]),
   ].join(" ");
 
-  if (/\$\s*\d/.test(evidence)) {
+  if (/(?:₹|rs\.?|inr)\s*\d/i.test(evidence)) {
     warnings.push(
-      "Currency code was not printed; inferred USD from dollar amounts.",
+      "Currency code was not printed; inferred INR from rupee amounts.",
     );
-    return "USD";
+    return "INR";
   }
 
   return null;
@@ -233,7 +235,7 @@ export function parseExtraction(
     extraction.documentType.value ?? "other";
   const taxMode: TaxMode = extraction.taxMode.value ?? "unknown";
   const parsedCurrency = parseCurrencyField(extraction.currency.value, warnings);
-  const currency = inferCurrencyFromDollarEvidence(
+  const currency = inferCurrencyFromRupeeEvidence(
     extraction,
     parsedCurrency,
     warnings,

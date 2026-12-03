@@ -26,11 +26,11 @@ export function VendorSummaryStrip({
       </p>
       <p
         className="text-small text-muted-foreground"
-        title="USD approved spend"
+        title="INR approved spend"
       >
         Approved spend{" "}
         <span className="font-mono text-foreground tabular-nums">
-          {formatCompactCents(summary.approvedSpendCents, "USD")}
+          {formatCompactCents(summary.approvedSpendCents)}
         </span>
       </p>
     </div>

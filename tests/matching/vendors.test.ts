@@ -30,12 +30,12 @@ function matchForVendor(vendorName: string) {
 describe("vendor matching", () => {
   it("matches an exact normalized vendor name", () => {
     const result = matchVendor(
-      "northwind supply",
+      "sundara industrial supplies",
       buildMatchingDataset().vendors,
     );
 
     expect(result.matched).toBe(true);
-    expect(result.vendorId).toBe("vendor-northwind");
+    expect(result.vendorId).toBe("vendor-sundara");
     expect(result.status).toBe("approved");
     expect(result.score).toBe(1);
     expect(result.method).toBe("exact_name");
@@ -43,24 +43,24 @@ describe("vendor matching", () => {
 
   it("matches an exact alias", () => {
     const result = matchVendor(
-      "northwind",
+      "sundara",
       buildMatchingDataset().vendors,
     );
 
     expect(result.matched).toBe(true);
-    expect(result.vendorId).toBe("vendor-northwind");
+    expect(result.vendorId).toBe("vendor-sundara");
     expect(result.score).toBe(1);
     expect(result.method).toBe("exact_alias");
   });
 
   it("matches a fuzzy typo above the threshold", () => {
     const result = matchVendor(
-      "northwnd supply",
+      "sundara industrial suplies",
       buildMatchingDataset().vendors,
     );
 
     expect(result.matched).toBe(true);
-    expect(result.vendorId).toBe("vendor-northwind");
+    expect(result.vendorId).toBe("vendor-sundara");
     expect(result.method).toBe("fuzzy");
     expect(result.score).toBeGreaterThanOrEqual(0.82);
   });

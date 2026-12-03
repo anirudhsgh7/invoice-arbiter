@@ -28,7 +28,7 @@ export const purchaseOrders = pgTable(
       .references(() => vendors.id, { onDelete: "restrict" }),
     description: text("description"),
     totalCents: bigint("total_cents", { mode: "number" }).notNull(),
-    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    currency: varchar("currency", { length: 3 }).notNull().default("INR"),
     issuedAt: date("issued_at", { mode: "string" }).notNull(),
     status: purchaseOrderStatusEnum("status").notNull().default("open"),
     createdAt: timestamp("created_at", { withTimezone: true })

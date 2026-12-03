@@ -1,8 +1,8 @@
 import type { DashboardSummary } from "@/lib/dashboard/types";
 import { formatPercent } from "@/lib/report/format";
 import {
-  formatCompactCents,
   formatInteger,
+  formatMetricCents,
 } from "@/lib/run/format";
 
 type Metric = {
@@ -14,8 +14,8 @@ type Metric = {
 export function MetricsBand({ summary }: { summary: DashboardSummary }) {
   const rate = summary.autoApprovedRate;
   const currencyNote =
-    summary.nonUsdDecisions > 0
-      ? ` · ${formatInteger(summary.nonUsdDecisions)} non-USD excluded`
+    summary.nonInrDecisions > 0
+      ? ` · ${formatInteger(summary.nonInrDecisions)} non-INR excluded`
       : "";
   const metrics: Metric[] = [
     {
@@ -32,9 +32,9 @@ export function MetricsBand({ summary }: { summary: DashboardSummary }) {
           : "No completed decisions",
     },
     {
-      label: "Decision value · USD",
-      value: formatCompactCents(summary.valueProcessedCents, "USD"),
-      detail: `Approved ${formatCompactCents(summary.approvedValueCents, "USD")} · all time${currencyNote}`,
+      label: "Decision value · INR",
+      value: formatMetricCents(summary.valueProcessedCents),
+      detail: `Approved ${formatMetricCents(summary.approvedValueCents)} · all time${currencyNote}`,
     },
     {
       label: "Exceptions",

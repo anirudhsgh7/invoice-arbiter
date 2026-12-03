@@ -71,12 +71,12 @@ describe("line matching", () => {
     const line = raw.lineItems[0];
     expect(line).toBeDefined();
     if (line) {
-      line.unitPrice = "6360.00";
-      line.amount = "6360.00";
+      line.unitPrice = "636000.00";
+      line.amount = "636000.00";
     }
-    raw.subtotal.value = "6360.00";
+    raw.subtotal.value = "636000.00";
     raw.tax.value = "0.00";
-    raw.total.value = "6360.00";
+    raw.total.value = "636000.00";
 
     const validation = validateExtraction(inputFromRaw(raw), {
       today: TODAY,
@@ -97,12 +97,12 @@ describe("line matching", () => {
     expect(line).toBeDefined();
     if (line) {
       line.quantity = "2";
-      line.unitPrice = "3150.00";
-      line.amount = "6300.00";
+      line.unitPrice = "315000.00";
+      line.amount = "630000.00";
     }
-    raw.subtotal.value = "6300.00";
+    raw.subtotal.value = "630000.00";
     raw.tax.value = "0.00";
-    raw.total.value = "6300.00";
+    raw.total.value = "630000.00";
 
     const validation = validateExtraction(inputFromRaw(raw), {
       today: TODAY,
@@ -153,8 +153,8 @@ describe("line matching", () => {
       description: "Shelving units and storage bins",
       quantity: "60",
       quantityMilli: 60_000,
-      unitPriceCents: 7500,
-      amountCents: 450_000,
+      unitPriceCents: 666_667,
+      amountCents: 40_000_000,
       confidence: 0.98,
       evidence: "bundle",
     };
@@ -174,8 +174,8 @@ describe("line matching", () => {
       description: "Shelving units and storage bins",
       quantity: "60",
       quantityMilli: 60_000,
-      unitPriceCents: 7500,
-      amountCents: 450_006,
+      unitPriceCents: 666_667,
+      amountCents: 40_000_006,
       confidence: 0.98,
       evidence: "bundle",
     };

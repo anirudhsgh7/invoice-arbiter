@@ -61,7 +61,7 @@ describe("pipeline intake", () => {
 
     expect(result.source).toBe("sample");
     expect(result.sampleId).toBe("happy");
-    expect(result.fileName).toBe("01-northwind-clean.pdf");
+    expect(result.fileName).toBe("01-sundara-clean.pdf");
     expect(result.sizeBytes).toBeGreaterThan(0);
   });
 

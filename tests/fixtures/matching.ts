@@ -35,7 +35,7 @@ export function buildMatchingDataset(): MatchingDataset {
       normalizedPoNumber: po.normalizedPoNumber,
       vendorId: vendorIdFor(po.vendorKey),
       totalCents: po.totalCents,
-      currency: "USD",
+      currency: "INR",
       issuedAt: po.issuedAt,
       status: po.status,
       lineItems: po.lines.map((line): MatchingPoLine => ({

@@ -22,7 +22,6 @@ export function VendorCard({ vendor }: { vendor: VendorListRow }) {
   const metadata = vendorMetadataLine(vendor);
   const approvedSpend = formatCompactCents(
     vendor.approvedSpendCents,
-    "USD",
   );
   const poLabel = `${formatInteger(vendor.openPoCount)} / ${formatInteger(vendor.poCount)}`;
   const poTitle = `${formatInteger(vendor.openPoCount)} open of ${formatInteger(vendor.poCount)} total`;

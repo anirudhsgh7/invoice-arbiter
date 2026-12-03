@@ -43,18 +43,18 @@ async function expectReadError(
 describe("PDF reading", () => {
   it("reads a digital sample with the text method", async () => {
     const result = await readPdf(
-      await sampleBytes("01-northwind-clean.pdf"),
+      await sampleBytes("01-sundara-clean.pdf"),
     );
 
     expect(result.method).toBe("text");
     expect(result.pageCount).toBe(1);
     expect(result.visibleTextLength).toBeGreaterThan(80);
-    expect(result.text).toContain("Northwind Supply Co.");
+    expect(result.text).toContain("Sundara Industrial Supplies Pvt. Ltd.");
   });
 
   it("routes an image-only scan to vision", async () => {
     const result = await readPdf(
-      await sampleBytes("02-helios-scan-missing-number.pdf"),
+      await sampleBytes("02-meghdoot-scan-missing-number.pdf"),
     );
 
     expect(result.method).toBe("vision");

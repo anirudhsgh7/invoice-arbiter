@@ -1,4 +1,4 @@
-import { formatCents } from "../run/format";
+import { DEFAULT_CURRENCY, formatCents } from "../run/format";
 
 import type { RuleSource } from "./types";
 
@@ -11,11 +11,11 @@ export function formatRuleMargin(fraction: number): string {
 }
 
 export function formatRuleMoney(cents: number): string {
-  return formatCents(cents, "USD");
+  return formatCents(cents, DEFAULT_CURRENCY);
 }
 
 export function formatRuleDays(days: number): string {
-  return `${days.toLocaleString("en-US")} ${days === 1 ? "day" : "days"}`;
+  return `${days.toLocaleString("en-IN")} ${days === 1 ? "day" : "days"}`;
 }
 
 export function formatRuleSource(source: RuleSource): string {

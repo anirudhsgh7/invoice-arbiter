@@ -40,7 +40,7 @@ describe("arithmetic", () => {
 
   it("passes a total difference of exactly 5 cents", () => {
     const raw = rawFromSample("happy");
-    raw.total.value = "4860.05";
+    raw.total.value = "472000.05";
 
     const input = inputFromRaw(raw);
 
@@ -50,7 +50,7 @@ describe("arithmetic", () => {
 
   it("fails a total difference of 6 cents", () => {
     const raw = rawFromSample("happy");
-    raw.total.value = "4860.06";
+    raw.total.value = "472000.06";
 
     const input = inputFromRaw(raw);
 
@@ -62,7 +62,7 @@ describe("arithmetic", () => {
     const raw = rawFromSample("happy");
     const firstLine = raw.lineItems[0];
     expect(firstLine).toBeDefined();
-    if (firstLine) firstLine.amount = "3000.05";
+    if (firstLine) firstLine.amount = "240000.05";
 
     const input = inputFromRaw(raw);
 
@@ -74,7 +74,7 @@ describe("arithmetic", () => {
     const raw = rawFromSample("happy");
     const firstLine = raw.lineItems[0];
     expect(firstLine).toBeDefined();
-    if (firstLine) firstLine.amount = "3000.06";
+    if (firstLine) firstLine.amount = "240000.06";
 
     const input = inputFromRaw(raw);
 
@@ -91,7 +91,7 @@ describe("arithmetic", () => {
       (check) => check.code === "subtotal_arithmetic",
     );
 
-    expect(result.normalized.subtotalCents).toBe(450_000);
+    expect(result.normalized.subtotalCents).toBe(40_000_000);
     expect(subtotalCheck?.status).toBe("pass");
     expect(subtotalCheck?.details?.derived).toBe(true);
     expect(result.issues).toEqual([]);
@@ -109,6 +109,7 @@ describe("arithmetic", () => {
 
   it("flags an exempt invoice with a nonzero tax amount", () => {
     const raw = rawFromSample("split-overrun");
+    raw.taxMode.value = "exempt";
     raw.tax.value = "10.00";
 
     expect(issueCodes(inputFromRaw(raw))).toContain("TAX_MODE_MISMATCH");

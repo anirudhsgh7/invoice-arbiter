@@ -51,7 +51,7 @@ describe("explicit PO matching", () => {
     expect(result.purchaseOrder.poId).toBe("po-po-1042");
     expect(result.purchaseOrder.poNumber).toBe("PO-1042");
     expect(result.purchaseOrder.method).toBe("explicit");
-    expect(result.purchaseOrder.remainingCents).toBe(500_000);
+    expect(result.purchaseOrder.remainingCents).toBe(50_000_000);
     expect(result.purchaseOrder.overRemainingCents).toBe(0);
     expect(result.issues).toEqual([]);
     expect(result.reviewRequired).toBe(false);
@@ -60,9 +60,9 @@ describe("explicit PO matching", () => {
   it("matches E1 to PO-2087 without a matching issue", () => {
     const result = matchSample("missing-number-scan");
 
-    expect(result.vendor.vendorId).toBe("vendor-helios");
+    expect(result.vendor.vendorId).toBe("vendor-meghdoot");
     expect(result.purchaseOrder.poId).toBe("po-po-2087");
-    expect(result.purchaseOrder.remainingCents).toBe(360_000);
+    expect(result.purchaseOrder.remainingCents).toBe(36_000_000);
     expect(result.issues).toEqual([]);
   });
 
@@ -71,8 +71,8 @@ describe("explicit PO matching", () => {
 
     expect(result.vendor.vendorId).toBe("vendor-brightline");
     expect(result.purchaseOrder.poId).toBe("po-po-4108");
-    expect(result.purchaseOrder.billedCents).toBe(124_000);
-    expect(result.purchaseOrder.remainingCents).toBe(126_000);
+    expect(result.purchaseOrder.billedCents).toBe(12_400_000);
+    expect(result.purchaseOrder.remainingCents).toBe(12_600_000);
     expect(result.issues).toEqual([]);
   });
 
@@ -80,11 +80,11 @@ describe("explicit PO matching", () => {
     const result = matchSample("split-overrun");
 
     expect(result.purchaseOrder.poId).toBe("po-po-3011");
-    expect(result.purchaseOrder.billedCents).toBe(600_000);
-    expect(result.purchaseOrder.remainingCents).toBe(600_000);
-    expect(result.purchaseOrder.toleranceCents).toBe(24_000);
-    expect(result.purchaseOrder.overRemainingCents).toBe(30_000);
-    expect(result.purchaseOrder.overToleranceCents).toBe(6_000);
+    expect(result.purchaseOrder.billedCents).toBe(60_000_000);
+    expect(result.purchaseOrder.remainingCents).toBe(60_000_000);
+    expect(result.purchaseOrder.toleranceCents).toBe(2_400_000);
+    expect(result.purchaseOrder.overRemainingCents).toBe(3_000_000);
+    expect(result.purchaseOrder.overToleranceCents).toBe(600_000);
     expect(result.purchaseOrder.withinTolerance).toBe(false);
     expect(result.issues.map((issue) => issue.code)).toContain(
       "PO_OVER_REMAINING",
@@ -102,7 +102,7 @@ describe("explicit PO matching", () => {
       poAmountTolerancePct: 0.03,
     });
 
-    expect(wide.purchaseOrder.toleranceCents).toBe(36_000);
+    expect(wide.purchaseOrder.toleranceCents).toBe(3_600_000);
     expect(wide.purchaseOrder.overToleranceCents).toBe(0);
     expect(wide.purchaseOrder.withinTolerance).toBe(true);
     expect(wide.issues.map((issue) => issue.code)).not.toContain(
@@ -114,8 +114,8 @@ describe("explicit PO matching", () => {
       poAmountTolerancePct: 0.01,
     });
 
-    expect(narrow.purchaseOrder.toleranceCents).toBe(12_000);
-    expect(narrow.purchaseOrder.overToleranceCents).toBe(18_000);
+    expect(narrow.purchaseOrder.toleranceCents).toBe(1_200_000);
+    expect(narrow.purchaseOrder.overToleranceCents).toBe(1_800_000);
     expect(narrow.purchaseOrder.withinTolerance).toBe(false);
     expect(narrow.issues.map((issue) => issue.code)).toContain(
       "PO_OVER_REMAINING",
@@ -137,7 +137,7 @@ describe("explicit PO matching", () => {
 
   it("flags an explicit PO from another vendor", () => {
     const raw = rawFromSample("happy");
-    raw.vendorName.value = "Brightline Office Co.";
+    raw.vendorName.value = "Brightline Office Solutions Pvt. Ltd.";
 
     const result = matchRaw(raw);
 
@@ -150,25 +150,25 @@ describe("explicit PO matching", () => {
 
   it("flags a closed PO", () => {
     const raw = rawFromSample("happy");
-    raw.vendorName.value = "Summit Components";
+    raw.vendorName.value = "Sahyadri Components Pvt. Ltd.";
     raw.poNumber.value = "PO-6004";
     raw.invoiceNumber.value = "SC-9999";
     raw.invoiceDate.value = "2026-11-16";
     raw.dueDate.value = "2026-12-16";
     raw.lineItems = [
       {
-        description: "Summit components order (closed)",
+        description: "Sahyadri components — October",
         quantity: "1",
-        unitPrice: "1480.00",
-        amount: "1480.00",
+        unitPrice: "148000.00",
+        amount: "148000.00",
         confidence: 0.98,
         evidence: "line",
       },
     ];
-    raw.subtotal.value = "1480.00";
+    raw.subtotal.value = "148000.00";
     raw.tax.value = "0.00";
     raw.shipping.value = "0.00";
-    raw.total.value = "1480.00";
+    raw.total.value = "148000.00";
     raw.taxMode.value = "separated";
 
     const result = matchRaw(raw);

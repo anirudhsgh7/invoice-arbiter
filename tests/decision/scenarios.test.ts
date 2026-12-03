@@ -112,6 +112,11 @@ describe("decision scenarios", () => {
       "duplicate",
       "split-overrun",
       "ambiguous-po",
+      "price-variance",
+      "quantity-mismatch",
+      "gst-mismatch",
+      "missing-po",
+      "closed-po",
     ] as const) {
       const { decision } = decideSample(id);
 
@@ -120,6 +125,45 @@ describe("decision scenarios", () => {
       expect(decision.reasons.length).toBeGreaterThan(0);
       expect(decision.nextAction.length).toBeGreaterThan(0);
       expect(decision.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("routes the new edge-case samples to their expected outcomes", () => {
+    const cases = [
+      {
+        id: "price-variance",
+        status: "needs_review",
+        reason: "LINE_PRICE_VARIANCE",
+      },
+      {
+        id: "quantity-mismatch",
+        status: "needs_review",
+        reason: "LINE_QTY_EXCEEDED",
+      },
+      {
+        id: "gst-mismatch",
+        status: "needs_review",
+        reason: "ARITHMETIC_MISMATCH",
+      },
+      {
+        id: "missing-po",
+        status: "needs_review",
+        reason: "PO_NOT_FOUND",
+      },
+      {
+        id: "closed-po",
+        status: "rejected",
+        reason: "PO_CANCELED",
+      },
+    ] as const;
+
+    for (const testCase of cases) {
+      const { decision } = decideSample(testCase.id);
+
+      expect(decision.status).toBe(testCase.status);
+      expect(decision.reasons.map((reason) => reason.code)).toContain(
+        testCase.reason,
+      );
     }
   });
 });

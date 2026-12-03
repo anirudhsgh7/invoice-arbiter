@@ -34,9 +34,9 @@ describe("dashboard summary", () => {
       exceptions: 5,
       processing: 0,
       failed: 0,
-      valueProcessedCents: 3635000,
-      approvedValueCents: 2452000,
-      nonUsdDecisions: 0,
+      valueProcessedCents: 363_500_000,
+      approvedValueCents: 245_200_000,
+      nonInrDecisions: 0,
     });
     expect(summary.autoApprovedRate).toBeCloseTo(0.583, 3);
   });
@@ -75,7 +75,7 @@ describe("dashboard summary", () => {
     expect(empty.autoApprovedRate).toBeNull();
     expect(empty.valueProcessedCents).toBe(0);
     expect(empty.approvedValueCents).toBe(0);
-    expect(empty.nonUsdDecisions).toBe(0);
+    expect(empty.nonInrDecisions).toBe(0);
 
     const withNull = buildDashboardSummary([
       makeMetricsRow({ totalCents: null }),
@@ -84,7 +84,7 @@ describe("dashboard summary", () => {
     expect(withNull.valueProcessedCents).toBe(0);
   });
 
-  it("keeps the USD value KPI separate from other currencies", () => {
+  it("keeps the INR value KPI separate from other currencies", () => {
     const summary = buildDashboardSummary([
       ...buildSeedMetricsRows(),
       makeMetricsRow({
@@ -96,9 +96,9 @@ describe("dashboard summary", () => {
 
     expect(summary.runsProcessed).toBe(13);
     expect(summary.approved).toBe(8);
-    expect(summary.valueProcessedCents).toBe(3635000);
-    expect(summary.approvedValueCents).toBe(2452000);
-    expect(summary.nonUsdDecisions).toBe(1);
+    expect(summary.valueProcessedCents).toBe(363_500_000);
+    expect(summary.approvedValueCents).toBe(245_200_000);
+    expect(summary.nonInrDecisions).toBe(1);
   });
 });
 
@@ -245,7 +245,7 @@ describe("exceptions queue", () => {
     expect(items[0]).toMatchObject({
       invoiceNumber: "BP-1184",
       decision: "needs_review",
-      totalCents: 25000,
+      totalCents: 2_500_000,
       reasonCodes: ["ARITHMETIC_MISMATCH"],
     });
     expect(items[2]).toMatchObject({
@@ -312,18 +312,18 @@ describe("PO utilization", () => {
       "PO-3011",
     ]);
     expect(pos[0]).toMatchObject({
-      billedCents: 275000,
-      totalCents: 280000,
-      remainingCents: 5000,
+      billedCents: 27_500_000,
+      totalCents: 28_000_000,
+      remainingCents: 500_000,
       utilizationPct: 98.2,
     });
     expect(pos[2]).toMatchObject({
       utilizationPct: 96,
-      remainingCents: 30000,
+      remainingCents: 3_000_000,
     });
     expect(pos[4]).toMatchObject({
       utilizationPct: 50,
-      remainingCents: 600000,
+      remainingCents: 60_000_000,
     });
   });
 
